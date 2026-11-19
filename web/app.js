@@ -29,7 +29,7 @@ function syncFrozenRoster(study) {
 function log(s,event,detail){s.log.push({time:now(),event,detail});}
 async function commit(next,event,detail=""){
  next.revision=state.revision+1;log(next,event,detail);
- await dbWrite(key,next,state.revision);state=next;formDirty=false;metricsCache.clear();
+ await saveWorkspace(key,next);state=next;formDirty=false;metricsCache.clear();
 }
 function toast(s){notice=s;const n=document.getElementById("toast");if(n)n.textContent=s;clearTimeout(toast.timer);toast.timer=setTimeout(()=>{notice="";if(n)n.textContent="";},5500);}
 function modal(title,body,actions){const d=document.getElementById("dialog");d.innerHTML='<h2>'+title+'</h2>'+body+'<div class="actions">'+actions+'</div>';d.showModal();const c=d.querySelector("[data-close]");if(c)c.onclick=()=>d.close();}
@@ -122,7 +122,7 @@ function adjudicationForm({u,ratings}){
 function exportsView(){
  return head("Research exports")+
  '<div class="guides"><section class="card"><h2>Study backup</h2><p class="panelnote">Restorable study JSON.</p>'+btn("backup","Download study backup","btn primary")+'</section><section class="card"><h2>Research bundle</h2><p class="panelnote">Sample, original ratings, agreement, consensus labels and methods.</p>'+btn("bundle","Export research ZIP")+'</section></div>'+
- '<section class="card sectionGap"><h2>Workspace management</h2><p class="panelnote">Back up this browser workspace before switching studies or clearing browser data.</p><div class="actions">'+btn("restore","Restore study backup")+btn("newStudy","Start a new study")+'<input type="file" accept=".json" id="restoreFile" hidden></div></section>'+
+ '<section class="card sectionGap"><h2>Workspace management</h2><p class="panelnote">Save a private backup before switching studies.</p><div class="actions">'+btn("restore","Restore study backup")+btn("newStudy","Start a new study")+'<input type="file" accept=".json" id="restoreFile" hidden></div></section>'+
  '<section class="card"><div class="cardhead"><h2>Study history</h2><span class="tag">'+fmt(state.log.length)+' events</span></div><div class="tablewrap"><table><tr><th>Time</th><th>Event</th><th>Detail</th></tr>'+state.log.slice(-20).reverse().map(e=>'<tr><td>'+esc(elapsedDate(e.time))+'</td><td>'+esc(e.event)+'</td><td class="long">'+esc(e.detail)+'</td></tr>').join('')+'</table></div></section>';
 }
 function render(){
@@ -301,7 +301,7 @@ async function exportBundle(){
  if(!response.ok)throw Error("Could not open the checkout’s frozen protocol.");
  released=await response.json();
  checkoutPhase=released?.rounds.main?"main":"pilot";
- state=await dbRead(key);
+ state=await readWorkspace(key);
  if(!state){
  state=fresh();
  if(released){verifyStudy(released);await commit(released,"Frozen protocol opened","From this checkout");}
@@ -311,4 +311,4 @@ async function exportBundle(){
    const updated=copy(state);
    if(syncFrozenRoster(updated))await commit(updated,"Rater names updated","From the frozen checkout roster");
  }
- phase=currentPhase();render();}catch(e){document.getElementById("app").innerHTML='<main class="packet"><h1>Workspace unavailable</h1><p class="hint">'+esc(e.message)+'</p><p>Open in a current browser with IndexedDB enabled. Study backups can be restored from Research exports on a different browser profile.</p></main>';}})();
+ phase=currentPhase();render();}catch(e){document.getElementById("app").innerHTML='<main class="packet"><h1>Workspace unavailable</h1><p class="hint">'+esc(e.message)+'</p><p>Restart the coordinator command in the same clone and reload. To recover in a new clone, use Research exports → Restore study backup.</p></main>';}})();

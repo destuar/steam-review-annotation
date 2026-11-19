@@ -5,8 +5,10 @@ import gzip
 import hashlib
 import json
 import os
+import sqlite3
 import tempfile
 import uuid
+from contextlib import closing, contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
@@ -50,6 +52,38 @@ def atomic_json(path, value, immutable=False):
         tmp.unlink(missing_ok=True)
 
 
+@contextmanager
+def checkpoint_db():
+    folder = ROOT / ".local"
+    folder.mkdir(mode=0o700, exist_ok=True)
+    with closing(sqlite3.connect(folder / "progress.sqlite3")) as db, db:
+        db.execute("PRAGMA synchronous = FULL")
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE IF NOT EXISTS checkpoints "
+                   "(scope TEXT PRIMARY KEY, revision INTEGER NOT NULL, data TEXT NOT NULL)")
+        yield db
+
+
+def load_checkpoint(db, scope):
+    row = db.execute("SELECT revision, data FROM checkpoints WHERE scope = ?", (scope,)).fetchone()
+    return {"revision": row[0], "data": json.loads(row[1])} if row else {"revision": 0, "data": None}
+
+
+def save_checkpoint(db, scope, expected, data):
+    if type(expected) is not int or expected < 0:
+        raise ValueError("Invalid checkpoint revision.")
+    row = db.execute("SELECT revision FROM checkpoints WHERE scope = ?", (scope,)).fetchone()
+    if expected != (row[0] if row else 0):
+        raise ValueError("Another save reached disk first. Reload to see the saved work before editing.")
+    db.execute("INSERT OR REPLACE INTO checkpoints VALUES (?, ?, ?)",
+               (scope, expected + 1, json.dumps(data, ensure_ascii=False, allow_nan=False)))
+    return {"revision": expected + 1}
+
+
+def checkout_id():
+    return hashlib.sha256(str(ROOT).encode()).hexdigest()
+
+
 def round_dir(study_id, phase):
     if str(uuid.UUID(study_id)) != study_id or phase not in ("pilot", "main"):
         raise ValueError("Invalid study ID or round.")
@@ -75,9 +109,13 @@ def check_final(study, phase, slot, value):
     if len(answers) != len(expected_ids) or {a["id"] for a in answers} != expected_ids:
         raise ValueError("Exactly one rating per assigned review is required.")
     for a in answers:
-        if (type(a["label"]) is not int or a["label"] not in (0,1) or
+        check_answer(a)
+
+
+def check_answer(a):
+    if (type(a["label"]) is not int or a["label"] not in (0,1) or
             type(a["flag"]) is not bool or not isinstance(a["note"],str) or len(a["note"]) > 4000 or not a.get("time")):
-            raise ValueError("Invalid rating.")
+        raise ValueError("Invalid rating.")
 
 
 def release(study, phase):
@@ -127,7 +165,7 @@ def coordinator_page():
     with gzip.open(data/"sts2.clean.jsonl.gz","rt",encoding="utf-8") as f:
         practice = [json.loads(line) for line in f]
     core = base64.b64encode(asset("core.js").encode()).decode()
-    return page(data_tag("checkout-id",hashlib.sha256(str(ROOT).encode()).hexdigest()) + data_tag("audit",read_json(data/"cleaning-report.json")) + data_tag("practice",practice) +
+    return page(data_tag("checkout-id",checkout_id()) + data_tag("audit",read_json(data/"cleaning-report.json")) + data_tag("practice",practice) +
                 f'<script id="core-source" type="application/octet-stream">{core}</script>', "app.js")
 
 
@@ -190,16 +228,50 @@ class Handler(BaseHTTPRequestHandler):
             req = json.loads(self.rfile.read(length))
             with self.server.write_lock:
                 return self.handle_action(req)
-        except (KeyError,TypeError,IndexError,ValueError,OSError) as exc:
+        except (KeyError,TypeError,IndexError,ValueError,OSError,sqlite3.Error) as exc:
             self.reply(400,{"error":str(exc)})
 
     def handle_action(self, req):
         slot = self.server.slot
+        if self.path in ("/api/checkpoint/read", "/api/checkpoint/save"):
+            client_key = "coordinator:" + checkout_id()
+            scope = "coordinator"
+            if slot is not None:
+                study, phase = self.server.assignment
+                scope = client_key = "packet:" + study["rounds"][phase]["tokens"][slot]
+            if req["key"] != client_key:
+                raise ValueError("The open page belongs to a different workspace. Reopen the assignment.")
+            with checkpoint_db() as db:
+                if self.path.endswith("/read"):
+                    result = load_checkpoint(db, scope)
+                else:
+                    state = req["data"]
+                    if slot is not None:
+                        final = round_dir(study["id"], phase) / "returns" / f"rater-{slot+1}.json"
+                        if final.exists():
+                            raise ValueError("This assignment has been finalized. Reload to see the final return.")
+                        units = {unit["id"] for unit in study["draw"][phase]}
+                        if (type(state["index"]) is not int or not 0 <= state["index"] < len(units)
+                                or not isinstance(state["answers"], dict) or state.get("final") is not None):
+                            raise ValueError("Invalid assignment progress.")
+                        for uid, answer in state["answers"].items():
+                            if uid not in units or answer["id"] != uid:
+                                raise ValueError("Progress contains an unassigned review.")
+                            check_answer(answer)
+                    elif state["type"] != "rwb-study-v1":
+                        raise ValueError("Invalid coordinator workspace.")
+                    result = save_checkpoint(db, scope, req["expected"], state)
+            return self.reply(200, result)
         if slot is not None and self.path == "/api/final":
             study,phase = self.server.assignment
             check_final(study,phase,slot,req)
             dest = round_dir(study["id"],phase)/"returns"/f"rater-{slot+1}.json"
-            atomic_json(dest,req,immutable=True)
+            with checkpoint_db() as db:
+                scope = "packet:" + study["rounds"][phase]["tokens"][slot]
+                draft = load_checkpoint(db, scope)["data"]
+                if draft and draft["answers"] != {a["id"]: a for a in req["answers"]}:
+                    raise ValueError("Saved ratings have changed. Reload and check them before finalizing.")
+                atomic_json(dest,req,immutable=True)
             return self.reply(200,{"path":dest.relative_to(ROOT).as_posix()})
         if slot is None and self.path == "/api/release":
             return self.reply(200,{"path":release(req["study"],req["phase"])})

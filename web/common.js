@@ -28,10 +28,23 @@ function openDB(){
  req.onupgradeneeded=()=>{req.result.createObjectStore("records");};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
 }
 async function dbRead(key){const db=await openDB();try{return await new Promise((resolve,reject)=>{const r=db.transaction("records").objectStore("records").get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}finally{db.close();}}
-async function dbWrite(key,item,expected){const db=await openDB();
- try{return await new Promise((resolve,reject)=>{const tx=db.transaction("records","readwrite"),s=tx.objectStore("records"),r=s.get(key);
- let conflict=false;r.onsuccess=()=>{if((r.result?.revision??0)!==expected){conflict=true;tx.abort();return;}s.put(item,key);};
- tx.oncomplete=resolve;tx.onabort=()=>reject(Error(conflict?"Another tab changed this workspace. Reload before continuing.":"Browser storage could not save this change. Check free space and browser permissions."));tx.onerror=()=>{};});}finally{db.close();}}
+// Read older browser-only work once, before the first checkpoint in this checkout.
+let checkoutRevision = 0;
+async function readWorkspace(key) {
+  const saved = await localAction("checkpoint/read", {key});
+  checkoutRevision = saved.revision;
+  if (saved.data !== null) return saved.data;
+  let legacy;
+  try { legacy = await dbRead(key); } catch { return null; }
+  if (legacy) await saveWorkspace(key, legacy);
+  return legacy;
+}
+
+async function saveWorkspace(key, data) {
+  const result = await localAction("checkpoint/save", {key, expected:checkoutRevision, data});
+  checkoutRevision = result.revision;
+}
+
 function validVotes(answers, units){
  const ids=new Set(units.map(u=>u.id));
  if(!Array.isArray(answers)||answers.length!==ids.size)throw Error("The return must contain one completed rating per assigned review.");
@@ -40,11 +53,16 @@ function validVotes(answers, units){
 const elapsedDate=x=>new Date(x).toLocaleString();
 
 async function localAction(route, body) {
-  const response = await fetch("/api/" + route, {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify(body)
-  });
+  let response;
+  try {
+    response = await fetch("/api/" + route, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body)
+    });
+  } catch {
+    throw Error("The local server did not confirm the request. Restart the same command and check your saved work.");
+  }
   const result = await response.json();
   if (!response.ok) throw Error(result.error || "Local server request failed.");
   return result;

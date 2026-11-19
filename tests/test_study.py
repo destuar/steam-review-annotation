@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import evaluate
 import run
@@ -16,6 +17,25 @@ class RaterNameTests(unittest.TestCase):
             self.assertEqual(run.rater_slot(str(slot + 1), names), slot)
         with self.assertRaisesRegex(ValueError, "Unknown rater"):
             run.rater_slot("unknown", names)
+
+
+class CheckpointTests(unittest.TestCase):
+    def test_reopen_abort_and_stale_saves_keep_committed_work(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(run, "ROOT", Path(folder)):
+            saved = {"answers": {"a": {"label": 0, "flag": True, "note": "example"}}, "index": 1}
+            with run.checkpoint_db() as db:
+                self.assertEqual(run.load_checkpoint(db, "diego")["revision"], 0)
+                run.save_checkpoint(db, "diego", 0, saved)
+            with self.assertRaisesRegex(ValueError, "Reload"):
+                with run.checkpoint_db() as db:
+                    run.save_checkpoint(db, "diego", 0, {})
+            with self.assertRaises(RuntimeError):
+                with run.checkpoint_db() as db:
+                    run.save_checkpoint(db, "diego", 1, {})
+                    raise RuntimeError("interrupt before commit")
+            with run.checkpoint_db() as db:
+                self.assertEqual(run.load_checkpoint(db, "diego"), {"revision": 1, "data": saved})
+                self.assertIsNone(run.load_checkpoint(db, "chen")["data"])
 
 
 class EvaluationTests(unittest.TestCase):

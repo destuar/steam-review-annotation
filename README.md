@@ -22,10 +22,20 @@ On Windows, use `py -3` in place of `python3`. Choose your own name from the tab
 | Chen | `python3 run.py --rater chen` | http://127.0.0.1:8002 | `rater-2.json` |
 | Ninja | `python3 run.py --rater ninja` | http://127.0.0.1:8003 | `rater-3.json` |
 
-1. Open your browser address. Open **Codebook** before you begin. **Useful (1)** means the review contains at least one concrete observation about a feature, problem, or experience a developer could investigate or preserve. **Not useful (0)** covers reactions without such an observation. Praise and criticism can both qualify.
-2. Choose a label and click **Save rating** for each review. You can flag ambiguous cases and add a note. Work independently until everyone finalizes. You can stop the server with Ctrl+C and resume using the same command, browser profile and URL. **Download progress** provides a portable backup of saved ratings.
-3. After all 100 are saved, click **Finalize assignment**. This writes a single file inside your clone at `studies/<study-id>/main/returns/rater-N.json`. The completion screen gives the exact Git commands for your slot.
-4. Have everyone finalize locally before anyone pushes or inspects another person's ratings. Then run the commands shown on the completion screen. Each person commits only their own file. The team uses the `main` branch for returns.
+Open the address for your name and read **Codebook**. Choose **Useful (1)** when the review contains a concrete observation about a feature, problem, or experience a developer could investigate or preserve. Choose **Not useful (0)** for reactions without such an observation. Praise and criticism can both qualify.
+
+## Save, pause, and resume
+
+1. **Save each review.** Choose a label, add any flag or coding note, and click **Save rating**. Wait for **Rating saved**. The local server has then written the label, note, flag and your place to disk. Edits marked **Unsaved edits** still need a click on **Save rating**. If you see an error, keep the tab open, restart the server if needed, and verify the review before moving on.
+2. **Pause and back up.** Click **Download progress** at the end of each session. Keep the JSON somewhere private that survives loss of the computer, such as your individual backed-up drive. Then close the tab and stop the server with Ctrl+C.
+3. **Resume.** In the **same clone**, rerun your named command from the table and open the printed address. Check the labeled count. Saved work lives in `.local/progress.sqlite3`, so a browser change, server restart or normal `git pull` preserves it. Git ignores this file. Deleting the clone also deletes its local copy.
+4. **Recover on another computer or in a fresh clone.** Open the same round as the same rater, click **Restore progress**, and select your downloaded JSON. Check the labeled count before continuing. A backup contains the ratings saved through its download time. The app rejects conflicting ratings and preserves the existing work. Keep draft backups private while coding.
+
+**Already started on the older browser-only version?** Before updating, download progress in the browser profile and address you used to code. Close the old tab, stop the server, pull the update, then restart with the same command and open that address in the original profile. The app copies old work from that profile if the clone has no checkpoint for that assignment. Check the count and use **Restore progress** if needed. Coordinators can do the same with **Research exports → Download study backup**.
+
+## Finalize and send to GitHub
+
+After all 100 are saved and you have checked your ratings, click **Finalize assignment**. This locks your return and writes `studies/<study-id>/main/returns/rater-N.json` in your clone. Tell the team you are finished. Once **all three** have finalized locally, each person runs the commands on their own completion screen. This keeps ratings independent. **GitHub receives your ratings only after a successful push.**
 
 Diego can push completed ratings for the included study with these commands.
 
@@ -36,7 +46,7 @@ git pull --rebase origin main
 git push origin main
 ```
 
-If a teammate pushes between your pull and push, repeat the last two commands. A conflict on the same rater file means two people may have used the same slot. Preserve both local submissions and resolve that with the coordinator before continuing. Research data in a private Git repository is visible to collaborators. Independent coding relies on the team following the return procedure.
+After pushing, open the study’s [returns folder on GitHub](https://github.com/destuar/steam-review-annotation/tree/main/studies/d0e61dd4-84b7-4931-85c4-86438fc86587/main/returns) and verify your own filename appears on `main`. If a teammate pushes between your pull and push, repeat the last two commands. A conflict on the same rater file means two people may have used the same slot. Preserve both local submissions and resolve that with the coordinator before continuing. Research data in a private Git repository is visible to collaborators. Independent coding relies on the team following the return procedure.
 
 ## Coordinator
 
@@ -46,7 +56,7 @@ If a teammate pushes between your pull and push, repeat the last two commands. A
 python3 run.py
 ```
 
-Open http://127.0.0.1:8000. A new browser workspace loads the active protocol from this clone. The rater command opens the independent coding screen.
+Open http://127.0.0.1:8000. The dashboard reopens the saved coordinator workspace for this clone. On first use it loads the active protocol. The rater command opens the independent coding screen.
 
 **Change the sample, roster or codebook before coding.** In **Research exports**, choose **Start a new study**. Set the sample sizes, corpus, seed, design and names under **Study setup**, then save the codebook. **Draw and freeze sample** creates a new study ID. In **Rater assignments**, select **Write frozen round to checkout**, then commit and push the files named on screen. Teammates pull and restart their rater servers to enter the new round. If you want calibration, configure an additional pilot and use those separate reviews to refine the rubric. Keep the main 100 for evaluation.
 
@@ -56,7 +66,7 @@ Open http://127.0.0.1:8000. A new browser workspace loads the active protocol fr
 2. In **Rater assignments**, click **Import ratings from checkout**. The app verifies the study, version, slot and complete set of review IDs. The agreement view opens when it has all three final returns.
 3. In **Agreement**, record the pre-adjudication results. Review every disagreement and every flagged review, including flagged unanimous cases. Save the team's decision, rationale and recorder. The original independent labels are retained.
 4. In **Research exports**, select **Export research ZIP** and save the downloaded file as `results/gold/research.zip` in the clone. Create those folders if needed. The ZIP includes original judgments, decision history, consensus labels, agreement, sampling details, methods and a recoverable study backup. You can also download the study JSON separately.
-5. Commit the completed research ZIP once your team has locked its model prompt and predictions. Use `git add results/gold/research.zip`, commit, pull with rebase, and push. Coordinator work between imports and exports lives in that browser profile. Export a backup after each adjudication session.
+5. Commit the completed research ZIP once your team has locked its model prompt and predictions. Use `git add results/gold/research.zip`, commit, pull with rebase, and push. Coordinator saves, including imports and adjudication decisions, also go to `.local/progress.sqlite3`. After each session, use **Research exports → Download study backup** and store the JSON privately off the computer. To recover in a new clone, start the coordinator and choose **Research exports → Restore study backup**.
 
 ## Evaluate an LLM
 

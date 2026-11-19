@@ -5,7 +5,7 @@ const key = "packet:" + packet.token;
 const root = document.getElementById("app");
 const at = id => document.getElementById(id);
 let work = {revision:0, index:0, answers:{}, final:null, created:now()};
-let durable = true, busy = false, dirty = false;
+let busy = false, dirty = false;
 
 function submission(finalTime) {
   return {
@@ -16,10 +16,8 @@ function submission(finalTime) {
 }
 
 async function persist(next) {
-  if (durable) {
-    next.revision = work.revision + 1;
-    await dbWrite(key, next, work.revision);
-  }
+  next.revision = work.revision + 1;
+  await saveWorkspace(key, next);
   work = next;
 }
 
@@ -63,7 +61,6 @@ function renderPacket() {
           <div class="actions"><button class="btn primary" type="submit">Save rating</button><span class="editStatus" id="editStatus" aria-live="polite"></span></div>
         </form>
         <p id="packetError" class="hint" role="alert" hidden></p>
-        ${durable?'':'<p class="hint">Browser saving is unavailable. Download progress before closing.</p>'}
         <footer class="packetFoot">
           <div class="backupTools"><button class="linkbtn" id="draft">Download progress</button><button class="linkbtn" id="restore">Restore progress</button></div>
           <button class="btn" id="finish" ${count<total?'disabled':''}>Finalize assignment</button>
@@ -86,6 +83,8 @@ function renderPacket() {
   async function change(action, message="") {
     if (busy) return;
     busy = true;
+    const form = at("vote");
+    form.inert = true;
     try {
       await action();
       renderPacket();
@@ -98,6 +97,7 @@ function renderPacket() {
       at("packetError").textContent = error.message;
       at("packetError").hidden = false;
     } finally {
+      form.inert = false;
       busy = false;
     }
   }
@@ -141,7 +141,7 @@ function renderPacket() {
       const answers = {...work.answers};
       for (const a of d.answers) {
         if (answers[a.id] && JSON.stringify(answers[a.id])!==JSON.stringify(a))
-          throw Error("This file conflicts with saved ratings. Restore it in a fresh browser profile.");
+          throw Error("This file conflicts with saved ratings. Keep both copies. Use a separate clone to inspect this backup.");
         answers[a.id] = a;
       }
       await persist({...work,answers,index:Math.max(0,packet.units.findIndex(u=>!answers[u.id]))});
@@ -159,10 +159,16 @@ function renderPacket() {
 
 window.onbeforeunload = event => { if (dirty) { event.preventDefault(); event.returnValue=""; } };
 (async () => {
-  try { const saved = await dbRead(key); if (saved) work=saved; } catch { durable=false; }
-  if (packet.previous) {
-    work.answers=Object.fromEntries(packet.previous.answers.map(a=>[a.id,a]));
-    work.final=packet.previous.submitted;
+  try {
+    if (packet.previous) {
+      work.answers = Object.fromEntries(packet.previous.answers.map(a => [a.id, a]));
+      work.final = packet.previous.submitted;
+    } else {
+      const saved = await readWorkspace(key);
+      if (saved) work = saved;
+    }
+    renderPacket();
+  } catch (error) {
+    root.innerHTML = '<main class="packet"><h1>Assignment unavailable</h1><p role="alert">'+esc(error.message)+'</p><p>Restart the rater command in the same clone and reload.</p></main>';
   }
-  renderPacket();
 })();
