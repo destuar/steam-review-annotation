@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+.local/
+*-progress.json
+research-*.zip
+study-*-rev*.json

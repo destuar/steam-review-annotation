@@ -1,0 +1,106 @@
+{
+  "schema": "review-frame/1",
+  "bands": [
+    "Up to 2 h",
+    "Over 2–12 h",
+    "Over 12–24 h",
+    "Over 24 h",
+    "Missing"
+  ],
+  "corpora": [
+    {
+      "key": "starfield",
+      "name": "Starfield",
+      "appid": 1716740,
+      "source": "starfield_english_all.jsonl",
+      "source_sha256": "b489178b21566f7b82fccf54bb1e3209427c30c7e719f6cc0c26b0b3103baf60",
+      "file": "starfield.clean.jsonl.gz",
+      "file_sha256": "15135ec3691c7f9912aad7f8d9a3c5ac92355b29a830c897e18db88d312a92ac",
+      "frame_sha256": "748357dd3db645030c4d2347fae95a363b2585a35a509729761a73395c3d7683",
+      "eligible": 118863,
+      "counts": {
+        "source_rows": 119183,
+        "missing_id": 0,
+        "other_language_tag": 0,
+        "empty_text": 320,
+        "duplicate_id": 0,
+        "symbol_only": 739,
+        "missing_author": 0,
+        "text_normalized": 24480,
+        "recommended": 66654
+      },
+      "author_groups": 118863,
+      "repeated_text_rows_beyond_first": 8969,
+      "bands": [
+        4078,
+        17276,
+        14446,
+        83063,
+        0
+      ],
+      "posted_range": [
+        "2023-09-06",
+        "2026-11-17"
+      ],
+      "collection": {
+        "state_file": "starfield_english_all.state.json",
+        "sha256": "6b5ab3c30aed0a4834b0f068d31fa15c6510d02a1597209f7b1dd4d512a0eebd",
+        "params": {
+          "appid": 1716740,
+          "languages": [
+            "english"
+          ],
+          "filter": 1,
+          "review_type": 0,
+          "purchase_type": 1,
+          "num_per_page": 100,
+          "filter_offtopic_activity": false
+        },
+        "pages": 1193,
+        "saved": 119183,
+        "done": true
+      }
+    },
+    {
+      "key": "sts2",
+      "name": "Slay the Spire 2",
+      "appid": 2868840,
+      "source": "sts2_reviews_english_3.json",
+      "source_sha256": "4bf48c912bee5adfe70ba71019d847caa9e752d3138b133547684bf2c75b8752",
+      "file": "sts2.clean.jsonl.gz",
+      "file_sha256": "f44892f5d368c2f7247ade9c7d3be38c7b82f8a95fe636b38f54752a8bc90d69",
+      "frame_sha256": "2631cf0c47dcaa8c3340c1c4f7f571dfbe18fcaa2687d047119cbca012895208",
+      "eligible": 3,
+      "counts": {
+        "source_rows": 3,
+        "missing_id": 0,
+        "other_language_tag": 0,
+        "empty_text": 0,
+        "duplicate_id": 0,
+        "symbol_only": 0,
+        "missing_author": 0,
+        "text_normalized": 0,
+        "recommended": 3
+      },
+      "author_groups": 3,
+      "repeated_text_rows_beyond_first": 0,
+      "bands": [
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      "posted_range": [
+        "2026-11-06",
+        "2026-11-06"
+      ]
+    }
+  ],
+  "unit": "One Steam recommendation ID within a game. First eligible occurrence retained.",
+  "text": "English-tagged, nonempty after HTML entity decoding, NFC normalization, known Steam formatting removal, line cleanup and replacement of web links, email addresses and Steam account IDs. Spelling, sentiment, emoji and symbol-only reviews retained.",
+  "privacy": "Account IDs replaced by within-corpus sequential groups. Hardware and developer replies omitted. Review IDs and free text can still be linked to public Steam pages.",
+  "duplicates": "Distinct review IDs with the same cleaned text are retained. text_group is a SHA-256 of the exact cleaned text for grouping during model evaluation.",
+  "playtime": "Minutes at posting; cutoffs inclusive at 120, 720 and 1440. Missing/invalid values form their own group. Playtime measures exposure, not completion.",
+  "coverage": "These are supplied Steam snapshots. English is reviewer-selected. Collection filters, selection into Steam reviewing and edits limit generalization. The three-row STS2 file is a practice frame."
+}
