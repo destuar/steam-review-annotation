@@ -2,7 +2,7 @@ const audit=JSON.parse(document.getElementById("audit").textContent);
 const practice=JSON.parse(document.getElementById("practice").textContent);
 const sections={overview:["Study overview","overview"],corpus:["Corpus profile","corpus"],setup:["Study setup","setup"],book:["Codebook","book"],team:["Rater assignments","team"],reliability:["Agreement","chart"],exports:["Research exports","export"]};
 const key="coordinator:"+JSON.parse(document.getElementById("checkout-id").textContent);
-let released, state,screen="overview",phase="pilot",frame=null,frameKey=null,busy=false,notice="",formDirty=false,metricsCache=new Map();
+let released, checkoutPhase, state,screen="overview",phase="pilot",frame=null,frameKey=null,busy=false,notice="",formDirty=false,metricsCache=new Map();
 const fresh=()=>({type:"rwb-study-v1",id:crypto.randomUUID(),revision:0,created:now(),plan:{title:"Steam review usefulness · LLM gold set",corpus:"starfield",seed:"IST332-2026",main:100,pilot:0,design:"stratified",names:["Diego","Chen","Ninja"],rationale:"Three raters independently evaluate 100 shared reviews. Resolve disputed and flagged cases before comparing a fixed LLM classifier with the human reference."},book:copy(defaultBook),draw:null,rounds:{},log:[]});
 const meta=()=>audit.corpora.find(c=>c.key===state.plan.corpus);
 const hasDraw=()=>Boolean(state.draw);
@@ -12,17 +12,15 @@ const kappa=v=>v===null?"Undefined":v.toFixed(3);
 const sectionButton=(text,to,primary=false)=>'<button class="btn '+(primary?'primary':'')+'" data-nav="'+to+'">'+text+'</button>';
 const btn=(id,title,kind="btn")=>'<button type="button" class="'+kind+'" id="'+id+'">'+title+'</button>';
 const actionBtn=(act,title)=>'<button type="button" class="linkbtn" data-nav="'+act+'">'+title+'</button>';
-const metric=(i,label,value,sub)=>'<div class="metric"><div class="metricTop"><span class="metricIcon">'+icon(i)+'</span>'+label+'</div><strong>'+value+'</strong><small>'+sub+'</small></div>';
+const metric=(label,value,sub="")=>'<div class="metric"><div class="metricTop">'+label+'</div><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
 const field=(title,body,wide=false)=>'<label class="field '+(wide?'wide':'')+'">'+title+body+'</label>';
 const input=(id,v,more='')=>'<input id="'+id+'" value="'+esc(v)+'" '+more+'>';
-const pairsOf=(rows,fun)=>rows.map(fun).join('');
 const describeDesign=()=>state.plan.design==="stratified"?"Proportional by playtime":"Simple random";
 function currentPhase(){return state.rounds.main?"main":state.rounds.pilot?"pilot":state.plan.pilot?"pilot":"main";}
 function stepStatus(){if(!hasDraw())return "Draft";if(!state.rounds.main)return complete(state.rounds.pilot)?"Pilot review":"Pilot coding";if(!complete(state.rounds.main))return "Main coding";return unresolved("main").length?"Adjudication":"Completed";}
-function head(title,sub,action=""){return '<div class="pagehead"><div><h1>'+title+'</h1><p>'+sub+'</p></div>'+action+'</div>';}
-function tile(i){return '<span class="tile">'+icon(i)+'</span>';}
-function row(i,title,sub,action){return '<div class="row"><div class="rowContent">'+tile(i)+'<div><h3>'+title+'</h3><p>'+sub+'</p></div></div>'+action+'</div>';}
-function blank(i,title,desc,action){return '<section class="card empty">'+tile(i)+'<h2>'+title+'</h2><p>'+desc+'</p>'+action+'</section>';}
+function head(title,sub="",action=""){return '<div class="pagehead"><div><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+action+'</div>';}
+function row(title,sub,action){return '<div class="row"><div class="rowContent"><h3>'+title+'</h3><p>'+sub+'</p></div>'+action+'</div>';}
+function blank(title,desc,action){return '<section class="card empty"><h2>'+title+'</h2><p>'+desc+'</p>'+action+'</section>';}
 function syncFrozenRoster(study) {
  if (!study.draw || study.id !== released?.id || study.plan.names.every((name,i)=>name===released.plan.names[i])) return false;
  study.plan.names=[...released.plan.names];
@@ -39,29 +37,27 @@ async function guarded(fn){if(busy)return;busy=true;document.body.setAttribute("
  try{await fn();}catch(e){console.error(e);const d=document.getElementById("dialog");if(d?.open)d.close();modal("Action needs attention",'<p>'+esc(e.message||e)+'</p>','<button data-close class="btn">Close</button>');}
  finally{busy=false;document.body.removeAttribute("aria-busy");}}
 function nav(to){if(!sections[to])return;if(formDirty&&!confirm("Leave without saving these edits?"))return;formDirty=false;screen=to;notice="";render();window.scrollTo(0,0);}
-function frameChart(){const c=meta();return '<section class="card chartcard"><div class="charthead"><h2>Playtime at review</h2><span class="tag">'+esc(c.name)+'</span></div><p class="muted small">Distribution of the eligible sampling frame</p>'+audit.bands.map((b,i)=>'<div class="barrow"><span>'+esc(b)+'</span><div class="track"><div class="fill" style="width:'+c.bands[i]/c.eligible*100+'%"></div></div><output>'+pct(c.bands[i]/c.eligible)+'</output></div>').join('')+'<div class="chartfoot"><span>Source · Steam reviews</span><span>'+fmt(c.eligible)+' reviews</span></div></section>';}
+function frameChart(){const c=meta();return '<section class="card chartcard"><div class="charthead"><h2>Playtime at review</h2><span class="tag">'+esc(c.name)+'</span></div><p class="muted small">Eligible reviews</p>'+audit.bands.map((b,i)=>'<div class="barrow"><span>'+esc(b)+'</span><div class="track"><div class="fill" style="width:'+c.bands[i]/c.eligible*100+'%"></div></div><output>'+pct(c.bands[i]/c.eligible)+'</output></div>').join('')+'<div class="chartfoot"><span>'+fmt(c.eligible)+' reviews</span></div></section>';}
 function overview(){
- const c=meta(),p=state.plan;
- const active=currentPhase(),r=state.rounds[active],rc=r?r.returns.filter(Boolean).length:0;
- return head("Study overview",esc(p.title)+" · "+esc(c.name),sectionButton((hasDraw()?icon("team")+" Open assignments":icon("setup")+" Configure study"),hasDraw()?"team":"setup",true))+
- '<div class="metrics">'+metric("corpus","Eligible reviews",fmt(c.eligible),"English-tagged · cleaned")+metric("sample","Main sample",fmt(p.main),(hasDraw()?"Frozen":"Planned")+" · "+fmt(p.pilot)+" in separate pilot")+metric("team","Independent raters","3","Every review coded by all three")+'</div><div class="grid">'+frameChart()+
- '<section class="card"><div class="cardhead"><h2>Study workflow</h2><span class="tag">'+stepStatus()+'</span></div>'+
- row("setup","Sampling plan",describeDesign(),actionBtn("setup",hasDraw()?"View":"Edit"))+
- row("book","Coding protocol",r?esc(r.version)+" frozen":"Draft usefulness codebook",actionBtn("book",r?"View":"Edit"))+
- row("team","Independent coding",r?rc+" of 3 "+active+" returns":"Waiting for sample draw",actionBtn("team","Open"))+
- row("chart","Agreement review",r&&complete(r)?"Ready for inspection":"After three completed returns",actionBtn("reliability","View"))+'</section></div>'+
- '<section class="card sectionGap"><div class="cardhead"><h2>Research team</h2>'+actionBtn("setup","Study settings")+'</div><div class="roster">'+p.names.map((n,i)=>'<div class="person"><span class="initial tone'+i+'">'+String.fromCharCode(65+i)+'</span><div><b>'+esc(n)+'</b><small>Independent rater</small></div></div>').join('')+'</div></section>';
+ const p=state.plan,c=meta(),round=state.rounds[currentPhase()];
+ const received=round?round.returns.filter(Boolean).length:0;
+ const action=sectionButton(hasDraw()?"Open assignments":"Configure study",hasDraw()?"team":"setup",true);
+ return head("Study overview",esc(p.title),action)+
+ '<div class="metrics">'+metric("Eligible reviews",fmt(c.eligible),esc(c.name))+metric("Main sample",fmt(p.main),p.pilot?fmt(p.pilot)+" additional pilot reviews":"")+metric("Final returns",received+" / 3",round?esc(currentPhase())+" round":"")+'</div>'+
+ '<div class="grid"><section class="card"><div class="cardhead"><h2>Study</h2><span class="tag">'+stepStatus()+'</span></div>'+
+ row("Sampling",describeDesign(),actionBtn("setup","View plan"))+row("Codebook",round?esc(round.version)+" · frozen":"Draft",actionBtn("book","View rules"))+
+ '</section><section class="card"><div class="cardhead"><h2>Raters</h2></div>'+p.names.map((name,i)=>'<div class="row"><span>'+esc(name)+'</span><span class="small">'+(round?(round.returns[i]?"Received":"Awaiting return"):"Unassigned")+'</span></div>').join("")+'</section></div>';
 }
 function corpus(){
  const c=meta();
- return head("Corpus profile","Eligibility, provenance and cleaning decisions for the selected game.")+
- '<div class="metrics">'+metric("layers","Source rows",fmt(c.counts.source_rows),esc(c.name))+metric("check","Eligible reviews",fmt(c.eligible),"One row per review ID")+metric("user","Reviewer groups",fmt(c.author_groups),"Pseudonymous within corpus")+'</div><div class="grid">'+frameChart()+
+ return head("Corpus profile")+
+ '<div class="metrics">'+metric("Source rows",fmt(c.counts.source_rows),esc(c.name))+metric("Eligible reviews",fmt(c.eligible),"One row per review ID")+metric("Reviewer groups",fmt(c.author_groups),"Pseudonymous within corpus")+'</div><div class="grid">'+frameChart()+
  '<section class="card"><h2>Cleaning ledger</h2>'+[["Empty after cleaning",c.counts.empty_text],["Repeated review IDs excluded",c.counts.duplicate_id],["Missing IDs / other language",c.counts.missing_id+c.counts.other_language_tag],["Symbol-only texts retained",c.counts.symbol_only],["Repeated wording beyond first",c.repeated_text_rows_beyond_first]].map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+fmt(v)+'</b></div>').join('')+'</section></div><section class="card sectionGap"><h2>Source and preparation</h2><p class="panelnote">'+esc(c.source)+' · Steam app '+c.appid+' · Posted '+c.posted_range.join(' to ')+' (UTC)</p>'+
- [audit.text,audit.duplicates,audit.privacy,audit.coverage].map(p=>'<p class="panelnote">'+esc(p)+'</p>').join('')+'<details><summary>Frame fingerprint and collection record</summary><pre class="textblock small">'+esc(JSON.stringify({sha256:c.frame_sha256,collection:c.collection??"Three supplied reviews"},null,2))+'</pre></details>'+btn("cleanReport","Download cleaning report")+'</section>';
+ '<details><summary>Cleaning and coverage</summary>'+[audit.text,audit.duplicates,audit.privacy,audit.coverage].map(p=>'<p class="panelnote">'+esc(p)+'</p>').join('')+'</details><details><summary>Frame fingerprint and collection record</summary><pre class="textblock small">'+esc(JSON.stringify({sha256:c.frame_sha256,collection:c.collection??"Three supplied reviews"},null,2))+'</pre></details>'+btn("cleanReport","Download cleaning report")+'</section>';
 }
 function settings(){
  const p=state.plan,c=meta(),locked=hasDraw(),dis=locked?'disabled':'',sampleCount=p.main+p.pilot;
- return head("Study setup","Choose the sampling frame and pre-specify how the team will draw and code reviews.")+
+ return head("Study setup")+
  '<form id="planForm"><section class="card"><div class="cardhead"><h2>Sampling plan</h2><span class="tag">'+(locked?"Frozen":"Draft")+'</span></div><div class="formgrid">'+
  field("Study title",input("title",p.title,'maxlength="120" required '+dis),true)+field("Sampling frame",'<select id="dataset" '+dis+'>'+audit.corpora.map(c=>'<option value="'+c.key+'" '+(c.key===p.corpus?'selected':'')+'>'+esc(c.name)+(c.key==="sts2"?" · practice":"")+'</option>').join('')+'</select>')+
  field("Sampling design",'<select id="design" '+dis+'><option value="stratified" '+(p.design==="stratified"?'selected':'')+'>Proportional by playtime</option><option value="simple" '+(p.design==="simple"?'selected':'')+'>Simple random</option></select>')+
@@ -69,11 +65,10 @@ function settings(){
  field("Additional pilot size",input("pilotN",p.pilot,'type="number" min="0" max="'+(c.eligible-1)+'" required '+dis))+
  field("Random seed",input("seed",p.seed,'maxlength="120" required '+dis),true)+
  field("Sample-size rationale and decision criteria",'<textarea id="rationale" maxlength="8000" '+dis+' placeholder="Record the precision, class balance or workload assumptions behind the sample size.">'+esc(p.rationale)+'</textarea>',true)+
- '</div><p class="hint">All three raters code the same reviews in different orders. The main sample is drawn first. The pilot uses separate review IDs from the remaining frame.</p></section>'+
+ '</div><p class="hint">All raters code the same reviews. Pilot and main samples use different review IDs.</p></section>'+
  '<section class="card"><h2>Rater names</h2><div class="roster sectionGap">'+p.names.map((n,i)=>field("Rater "+String.fromCharCode(65+i),input("name"+i,n,'required maxlength="60" '+dis))).join('')+'</div></section>'+
  '<section class="card"><h2>Draw preview</h2><div id="allocation"><p class="panelnote">'+fmt(sampleCount)+' unique reviews · '+fmt(sampleCount*3)+' independent ratings · '+esc(c.name)+'</p>'+allocationTable()+'</div>'+
- (locked?'<p class="hint">The sample membership, seed and frame are frozen. Restore the study backup to resume this draw on another device.</p>':
- '<p class="panelnote">The cleaned frame is included in this checkout.</p>'+
+ (locked?'':
  '<div class="actions"><button class="btn" type="submit">Save settings</button>'+btn("freeze",icon("lock")+" Draw and freeze sample","btn primary")+'</div>')+'</section></form>';
 }
 function allocationTable(p=state.plan){
@@ -83,21 +78,22 @@ function allocationTable(p=state.plan){
 }
 function codebook(){
  const p=currentPhase(),r=state.rounds[p],editable=!hasDraw()||(complete(state.rounds.pilot)&&!state.rounds.main);
- return head("Codebook","Define the coding question, decision rules and examples each rater will receive.")+
+ return head("Codebook")+
  '<section class="card"><div class="cardhead"><h2>'+(!hasDraw()?"Draft protocol":editable?"Main-round draft":"Frozen protocol")+'</h2><span class="tag">'+(editable?"Editable":esc(r.version))+'</span></div>'+
  (editable?'<form id="bookForm"><div class="formgrid">'+bookFields.map(([k,n])=>field(n,'<textarea id="b-'+k+'" required maxlength="10000">'+esc(state.book[k])+'</textarea>',true)).join('')+'</div><div class="actions"><button class="btn primary">Save codebook</button></div></form>':bookView(r.book))+'</section>'+
  (state.rounds.pilot&&editable?'<section class="card"><details><summary>Frozen pilot codebook · P1</summary>'+bookView(state.rounds.pilot.book)+'</details></section>':'')+
- (editable&&hasDraw()?'<section class="card"><h2>Launch the main round</h2><p class="panelnote">After reviewing pilot agreement, save any revisions above. Launching freezes this codebook for all main assignments.</p>'+btn("launchMain","Freeze main codebook","btn primary")+'</section>':'');
+ (editable&&hasDraw()?'<section class="card"><h2>Launch the main round</h2><p class="panelnote">Save any revisions before freezing the main codebook.</p>'+btn("launchMain","Freeze main codebook","btn primary")+'</section>':'');
 }
-function roundTabs(){const phases=PHASES.filter(p=>state.rounds[p]);return '<div class="tabs">'+phases.map(p=>'<button class="btn tiny" data-phase="'+p+'" aria-pressed="'+(phase===p)+'">'+(p==="pilot"?"Pilot round":"Main round")+'</button>').join('')+'</div>';}
+function roundTabs(){const phases=PHASES.filter(p=>state.rounds[p]);if(phases.length<2)return "";return '<div class="tabs">'+phases.map(p=>'<button class="btn tiny" data-phase="'+p+'" aria-pressed="'+(phase===p)+'">'+(p==="pilot"?"Pilot round":"Main round")+'</button>').join('')+'</div>';}
 function team(){
- if(!hasDraw())return head("Rater assignments","Distribute one independent assignment to each researcher.")+blank("team","Assignments open after the draw","Freeze the sampling plan and codebook to create the shared Git assignment.",sectionButton("Configure study","setup",true));
+ if(!hasDraw())return head("Rater assignments")+blank("Assignments open after the draw","Freeze the sampling plan and codebook to create the shared Git assignment.",sectionButton("Configure study","setup",true));
  const r=state.rounds[phase],n=state.draw[phase].length;
- return head("Rater assignments","Each teammate opens their assigned slot from their own Git checkout.")+roundTabs()+
- '<section class="card"><div class="cardhead"><h2>Local assignments</h2><span class="tag">'+esc(r.version)+' · '+fmt(n)+' reviews each</span></div>'+
- state.plan.names.map((name,i)=>row("user",esc(name),r.returns[i]?"Final return received":"Awaiting final return",'<code>python3 run.py --rater '+(/^[a-z][a-z0-9_-]*$/i.test(name)?name.toLowerCase():i+1)+'</code>')).join('')+
- '<p class="hint">When creating a study, write this frozen round to the repository and push it to GitHub. All three raters pull that same commit before coding.</p>'+btn("release","Write frozen round to checkout")+'</section>'+
- '<section class="card"><h2>Collect committed ratings</h2><p class="panelnote">After all three raters finish independently and push their files, pull the latest commits and import the returns from this checkout.</p>'+btn("collect","Import ratings from checkout","btn primary")+'</section>'+
+ const inCheckout=released?.id===state.id && checkoutPhase===phase && released.rounds[phase]?.frozen===r.frozen;
+ return head("Rater assignments")+roundTabs()+
+ '<section class="card"><div class="cardhead"><h2>'+ (phase==="main"?"Main assignments":"Pilot assignments") +'</h2><span class="tag">'+esc(r.version)+' · '+fmt(n)+' reviews each</span></div>'+
+ state.plan.names.map((name,i)=>row(esc(name),r.returns[i]?"Final return received":"Awaiting final return",'<code>python3 run.py --rater '+(/^[a-z][a-z0-9_-]*$/i.test(name)?name.toLowerCase():i+1)+'</code>')).join('')+
+ (inCheckout?"":'<p class="hint">Write and push this round before raters pull.</p>'+btn("release","Write frozen round to checkout"))+'</section>'+
+ '<section class="card"><h2>Collect committed ratings</h2><p class="panelnote">After all three raters push, run <code>git pull --ff-only</code>, then import.</p>'+btn("collect","Import ratings from checkout","btn primary")+'</section>'+
  (complete(r)?sectionButton("Inspect agreement","reliability",true):'');
 }
 function dataFor(p){const r=state.rounds[p];if(!complete(r))return [];const votes=r.returns.map(v=>new Map(v.answers.map(a=>[a.id,a])));return state.draw[p].map(u=>({u,ratings:votes.map(m=>m.get(u.id))}));}
@@ -110,35 +106,36 @@ function agreement(p){
  metricsCache.set(p,s);return s;
 }
 function reliability(){
- if(!hasDraw())return head("Agreement","Inspect independent ratings before recording consensus decisions.")+blank("chart","Agreement is waiting for ratings","The three raters must finish the same round before its agreement results are available.",sectionButton("Configure study","setup"));
- const r=state.rounds[phase],intro=head("Agreement","Pre-adjudication reliability for three independent raters.")+roundTabs();
- if(!complete(r))return intro+blank("lock","Independent coding in progress",r.returns.filter(Boolean).length+" of 3 final returns received for this round. The first results appear when all three are in.",sectionButton("Open assignments","team"));
+ if(!hasDraw())return head("Agreement")+blank("Agreement is waiting for ratings","Freeze a sample and collect its three returns.",sectionButton("Configure study","setup"));
+ const r=state.rounds[phase],intro=head("Agreement",(phase==="main"?"Main":"Pilot")+" round · independent ratings")+roundTabs();
+ if(!complete(r))return intro+blank("Independent coding in progress",r.returns.filter(Boolean).length+" of 3 returns received. Agreement opens after the third.",sectionButton("Open assignments","team"));
  const s=agreement(phase),remaining=unresolved(phase),ci=s.ci.interval;
- return intro+'<div class="metrics">'+metric("chart","Fleiss’ kappa",kappa(s.fleiss_kappa),ci?'95% CI '+ci.map(kappa).join(' to '):'Interval unavailable')+metric("team","Pairwise agreement",pct(s.observed),"Mean across all three pairs")+metric("check","Unanimous reviews",fmt(s.unanimous),fmt(s.n)+" fully rated reviews")+'</div><div class="grid"><section class="card"><h2>Rater pairs</h2><div class="tablewrap"><table><tr><th>Raters</th><th>Agreement</th><th>Cohen’s κ</th></tr>'+s.pairwise.map(v=>'<tr><td>'+esc(state.plan.names[v.a])+' / '+esc(state.plan.names[v.b])+'</td><td>'+pct(v.agreement)+'</td><td>'+kappa(v.cohen_kappa)+'</td></tr>').join('')+'</table></div></section><section class="card"><h2>Label frequencies</h2><table><tr><th>Rater</th><th>Useful</th><th>Not useful</th></tr>'+s.positive.map((v,i)=>'<tr><td>'+esc(state.plan.names[i])+'</td><td>'+fmt(v)+'</td><td>'+fmt(s.n-v)+'</td></tr>').join('')+'</table></section></div>'+
- '<p class="panelnote">Kappa is undefined when chance agreement is 1. The 95% percentile interval resamples whole reviews within sampled strata. '+fmt(s.ci.defined)+' of '+fmt(s.ci.requested)+' replicates were defined. At least 95% must be defined to display an interval. Estimates describe this round’s sample.</p>'+
+ return intro+'<div class="metrics">'+metric("Fleiss’ kappa",kappa(s.fleiss_kappa),ci?'95% CI '+ci.map(kappa).join(' to '):'Interval unavailable')+metric("Pairwise agreement",pct(s.observed),"Mean across all three pairs")+metric("Unanimous reviews",fmt(s.unanimous),fmt(s.n)+" fully rated reviews")+'</div><div class="grid"><section class="card"><h2>Rater pairs</h2><div class="tablewrap"><table><tr><th>Raters</th><th>Agreement</th><th>Cohen’s κ</th></tr>'+s.pairwise.map(v=>'<tr><td>'+esc(state.plan.names[v.a])+' / '+esc(state.plan.names[v.b])+'</td><td>'+pct(v.agreement)+'</td><td>'+kappa(v.cohen_kappa)+'</td></tr>').join('')+'</table></div></section><section class="card"><h2>Label frequencies</h2><table><tr><th>Rater</th><th>Useful</th><th>Not useful</th></tr>'+s.positive.map((v,i)=>'<tr><td>'+esc(state.plan.names[i])+'</td><td>'+fmt(v)+'</td><td>'+fmt(s.n-v)+'</td></tr>').join('')+'</table></section></div>'+
+ '<details><summary>Interval and calculation details</summary><p class="panelnote">Kappa is undefined when chance agreement is 1. The 95% percentile interval resamples whole reviews within sampled strata. '+fmt(s.ci.defined)+' of '+fmt(s.ci.requested)+' replicates were defined. At least 95% must be defined to display an interval. Estimates describe this round’s sample.</p></details>'+
  '<section class="card"><div class="cardhead"><h2>Adjudication</h2><span class="tag">'+fmt(remaining.length)+' awaiting decision</span></div>'+
- (remaining.length?adjudicationForm(remaining[0]):'<p class="muted">Every disagreement and flagged review has a recorded decision. Unflagged unanimous reviews retain their shared label.</p>')+'</section>'+
+ (remaining.length?adjudicationForm(remaining[0]):'<p class="muted">All consensus labels are resolved.</p>')+'</section>'+
  (phase==="pilot"&&!state.rounds.main?sectionButton("Review main codebook","book",true):'');
 }
 function adjudicationForm({u,ratings}){
  return '<p class="small">Review '+esc(u.id)+'</p><div class="review textblock">'+esc(u.text)+'</div>'+ratings.map((v,i)=>'<div class="row"><div><b>'+esc(state.plan.names[i])+' · '+LABELS[v.label]+'</b><p class="textblock">'+(v.flag?'Flagged for discussion. ':'')+esc(v.note)+'</p></div></div>').join('')+'<form id="decision" data-unit="'+esc(u.id)+'"><div class="formgrid sectionGap">'+field("Consensus label",'<select id="resolution" required><option value="">Choose a label</option><option value="1">Useful</option><option value="0">Not useful</option></select>')+field("Recorded by",input("recorder","",'required maxlength="100"'))+field("Reason for the decision",'<textarea id="reason" required maxlength="4000"></textarea>',true)+'</div><div class="actions"><button class="btn primary">Record decision</button></div></form>';
 }
 function exportsView(){
- return head("Research exports","Keep a recoverable study copy and a reproducible record of the analysis.")+
- '<div class="guides"><section class="card">'+tile("save")+'<h2 class="sectionGap">Study backup</h2><p class="panelnote">Save the plan, frozen samples, codebooks, returns, decisions and event history. Restore this JSON on another device.</p>'+btn("backup","Download study backup","btn primary")+'</section><section class="card">'+tile("export")+'<h2 class="sectionGap">Research bundle</h2><p class="panelnote">Download the sampling manifest, original ratings for completed rounds, reliability estimates, decisions, consensus labels and methods in one ZIP.</p>'+btn("bundle","Export research ZIP")+'</section></div>'+
- '<section class="card sectionGap"><h2>Workspace management</h2><p class="panelnote">This coordinator workspace saves in this browser. Download a backup before switching studies or clearing browser data. Raters push their own finalized JSON files to the private repository.</p><div class="actions">'+btn("restore","Restore study backup")+btn("newStudy","Start a new study")+'<input type="file" accept=".json" id="restoreFile" hidden></div></section>'+
+ return head("Research exports")+
+ '<div class="guides"><section class="card"><h2>Study backup</h2><p class="panelnote">Restorable study JSON.</p>'+btn("backup","Download study backup","btn primary")+'</section><section class="card"><h2>Research bundle</h2><p class="panelnote">Sample, original ratings, agreement, consensus labels and methods.</p>'+btn("bundle","Export research ZIP")+'</section></div>'+
+ '<section class="card sectionGap"><h2>Workspace management</h2><p class="panelnote">Back up this browser workspace before switching studies or clearing browser data.</p><div class="actions">'+btn("restore","Restore study backup")+btn("newStudy","Start a new study")+'<input type="file" accept=".json" id="restoreFile" hidden></div></section>'+
  '<section class="card"><div class="cardhead"><h2>Study history</h2><span class="tag">'+fmt(state.log.length)+' events</span></div><div class="tablewrap"><table><tr><th>Time</th><th>Event</th><th>Detail</th></tr>'+state.log.slice(-20).reverse().map(e=>'<tr><td>'+esc(elapsedDate(e.time))+'</td><td>'+esc(e.event)+'</td><td class="long">'+esc(e.detail)+'</td></tr>').join('')+'</table></div></section>';
 }
 function render(){
  if(hasDraw()&&!state.rounds[phase])phase=currentPhase();
- const group=(label,items)=>'<div class="navgroup"><div class="navlabel">'+label+'</div>'+items.map(k=>'<button class="navbtn '+(screen===k?'active':'')+'" data-nav="'+k+'" '+(screen===k?'aria-current="page"':'')+'>'+icon(sections[k][1])+sections[k][0]+'</button>').join('')+'</div>';
- document.getElementById("app").innerHTML='<div class="shell"><aside class="sidebar" aria-label="Study navigation">'+brand+
- group("Workspace",["overview","corpus"])+group("Study design",["setup","book"])+group("Annotation",["team","reliability","exports"])+
- '<div class="sidefoot"><div class="avatar">'+icon("user")+'</div><div><b>Study coordinator</b><span>Three-rater workspace</span></div></div></aside><div><header class="topbar"><button class="mobileMenu" id="menu" aria-label="Open navigation">'+icon("menu")+'</button><span>Workspace</span><span class="crumbSlash">/</span><b>'+sections[screen][0]+'</b><span class="saved">'+icon("save")+' Saved on this device</span></header><main class="content">'+
- ({overview,corpus,setup:settings,book:codebook,team,reliability,exports:exportsView}[screen]())+'</main></div></div>';
+ const navItems=Object.entries(sections).map(([key,[title,glyph]])=>
+   '<button class="navbtn '+(screen===key?'active':'')+'" data-nav="'+key+'" '+(screen===key?'aria-current="page"':'')+'>'+icon(glyph)+title+'</button>').join('');
+ document.getElementById("app").innerHTML='<header class="mobilebar">'+brand+'<button class="btn tiny" id="menu" aria-controls="studyNav" aria-expanded="false">'+icon("menu")+' Menu</button></header>'+
+ '<div class="shell"><aside class="sidebar" id="studyNav">'+brand+'<nav aria-label="Study navigation">'+navItems+'</nav><span class="sidefoot">Coordinator</span></aside><main class="content">'+
+ ({overview,corpus,setup:settings,book:codebook,team,reliability,exports:exportsView}[screen]())+'</main></div>';
  document.querySelectorAll("[data-nav]").forEach(el=>el.onclick=()=>nav(el.dataset.nav));
  document.querySelectorAll("[data-phase]").forEach(el=>el.onclick=()=>{phase=el.dataset.phase;render();});
- document.getElementById("menu").onclick=()=>document.querySelector(".shell").classList.toggle("menuOpen");
+ const menu=document.getElementById("menu");
+ menu.onclick=()=>menu.setAttribute("aria-expanded",String(document.querySelector(".shell").classList.toggle("menuOpen")));
  bindControls();
 }
 const at=id=>document.getElementById(id);
@@ -212,6 +209,7 @@ function bindControls(){
  }));
  on("release","click",()=>guarded(async()=>{
    const result=await localAction("release",{study:state,phase});
+   released=copy(state);checkoutPhase=phase;render();
    modal("Frozen round saved",'<p>Commit the active pointer and protocol on the main branch so teammates can pull this round.</p><pre class="textblock">git add studies/active.json '+esc(result.path)+'\ngit commit -m "Release frozen annotation round"\ngit push</pre>','<button class="btn" data-close>Close</button>');
  }));
  on("collect","click",()=>guarded(async()=>{
@@ -302,6 +300,7 @@ async function exportBundle(){
  const response=await fetch("/api/protocol");
  if(!response.ok)throw Error("Could not open the checkout’s frozen protocol.");
  released=await response.json();
+ checkoutPhase=released?.rounds.main?"main":"pilot";
  state=await dbRead(key);
  if(!state){
  state=fresh();

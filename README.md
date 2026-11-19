@@ -22,7 +22,7 @@ On Windows, use `py -3` in place of `python3`. Choose your own name from the tab
 | Chen | `python3 run.py --rater chen` | http://127.0.0.1:8002 | `rater-2.json` |
 | Ninja | `python3 run.py --rater ninja` | http://127.0.0.1:8003 | `rater-3.json` |
 
-1. Open your browser address. Expand **Read the frozen codebook** before you begin. **Useful (1)** means the review contains at least one concrete observation about a feature, problem, or experience a developer could investigate or preserve. **Not useful (0)** covers reactions without such an observation. Praise and criticism can both qualify.
+1. Open your browser address. Open **Codebook** before you begin. **Useful (1)** means the review contains at least one concrete observation about a feature, problem, or experience a developer could investigate or preserve. **Not useful (0)** covers reactions without such an observation. Praise and criticism can both qualify.
 2. Choose a label and click **Save rating** for each review. You can flag ambiguous cases and add a note. Work independently until everyone finalizes. You can stop the server with Ctrl+C and resume using the same command, browser profile and URL. **Download progress** provides a portable backup of saved ratings.
 3. After all 100 are saved, click **Finalize assignment**. This writes a single file inside your clone at `studies/<study-id>/main/returns/rater-N.json`. The completion screen gives the exact Git commands for your slot.
 4. Have everyone finalize locally before anyone pushes or inspects another person's ratings. Then run the commands shown on the completion screen. Each person commits only their own file. The team uses the `main` branch for returns.
