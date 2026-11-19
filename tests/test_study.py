@@ -8,6 +8,16 @@ import evaluate
 import run
 
 
+class RaterNameTests(unittest.TestCase):
+    def test_names_follow_the_frozen_roster_and_share_numeric_slots(self):
+        names = ["Chen", "Ninja", "Diego"]
+        for slot, name in enumerate(names):
+            self.assertEqual(run.rater_slot(name.lower(), names), slot)
+            self.assertEqual(run.rater_slot(str(slot + 1), names), slot)
+        with self.assertRaisesRegex(ValueError, "Unknown rater"):
+            run.rater_slot("unknown", names)
+
+
 class EvaluationTests(unittest.TestCase):
     def setUp(self):
         self.study = {"id":"fixture","frameFingerprint":"abc","draw":{"main":[{"id":"a"},{"id":"b"}]},"rounds":{}}

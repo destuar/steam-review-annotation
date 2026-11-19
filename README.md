@@ -11,27 +11,27 @@ You need Git, Python 3.9 or newer, a current desktop Chrome or Edge browser, and
 ```sh
 git clone https://github.com/destuar/steam-review-annotation.git
 cd steam-review-annotation
-python3 run.py --rater 1
+python3 run.py --rater diego
 ```
 
-On Windows, use `py -3` in place of `python3`. Agree on your three slot assignments once. Write down who holds each slot in the team study log. The coordinator also takes one slot.
+On Windows, use `py -3` in place of `python3`. Choose your own name from the table. The coordinator also uses their named assignment when coding.
 
-| Your slot | Launch command | Browser address |
-| --- | --- | --- |
-| Rater 1 | `python3 run.py --rater 1` | http://127.0.0.1:8001 |
-| Rater 2 | `python3 run.py --rater 2` | http://127.0.0.1:8002 |
-| Rater 3 | `python3 run.py --rater 3` | http://127.0.0.1:8003 |
+| Researcher | Launch command | Browser address | Final return |
+| --- | --- | --- | --- |
+| Diego | `python3 run.py --rater diego` | http://127.0.0.1:8001 | `rater-1.json` |
+| Chen | `python3 run.py --rater chen` | http://127.0.0.1:8002 | `rater-2.json` |
+| Ninja | `python3 run.py --rater ninja` | http://127.0.0.1:8003 | `rater-3.json` |
 
 1. Open your browser address. Expand **Read the frozen codebook** before you begin. **Useful (1)** means the review contains at least one concrete observation about a feature, problem, or experience a developer could investigate or preserve. **Not useful (0)** covers reactions without such an observation. Praise and criticism can both qualify.
 2. Choose a label and click **Save rating** for each review. You can flag ambiguous cases and add a note. Work independently until everyone finalizes. You can stop the server with Ctrl+C and resume using the same command, browser profile and URL. **Download progress** provides a portable backup of saved ratings.
 3. After all 100 are saved, click **Finalize assignment**. This writes a single file inside your clone at `studies/<study-id>/main/returns/rater-N.json`. The completion screen gives the exact Git commands for your slot.
 4. Have everyone finalize locally before anyone pushes or inspects another person's ratings. Then run the commands shown on the completion screen. Each person commits only their own file. The team uses the `main` branch for returns.
 
-For example, the commands for **Rater 1 in the included study** are:
+Diego can push completed ratings for the included study with these commands.
 
 ```sh
 git add studies/d0e61dd4-84b7-4931-85c4-86438fc86587/main/returns/rater-1.json
-git commit -m "Finalize rater 1 ratings"
+git commit -m "Finalize Diego ratings"
 git pull --rebase origin main
 git push origin main
 ```

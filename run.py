@@ -212,20 +212,38 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404,{"error":"Unknown action for this role."})
 
 
+def rater_slot(value, names):
+    if value in ("1", "2", "3"):
+        return int(value) - 1
+    for slot, name in enumerate(names):
+        if value.strip().casefold() == name.strip().casefold():
+            return slot
+    raise ValueError("Unknown rater. Choose one of: " + ", ".join(names))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rater",type=int,choices=(1,2,3),help="Open your assigned slot. Default opens the coordinator.")
+    parser.add_argument("--rater", metavar="NAME", help="Open your assignment by roster name (e.g. diego, chen, ninja). Omit for the coordinator.")
     parser.add_argument("--port",type=int,help="Default is 8000 for the coordinator and 8001–8003 for raters.")
     args = parser.parse_args()
-    assignment = current() if args.rater else None
-    if args.rater and not assignment:
+    assignment = current() if args.rater is not None else None
+    if args.rater is not None and not assignment:
         parser.exit(1,"No released study. Pull the coordinator’s release, then restart.\n")
-    port = args.port if args.port is not None else 8000+(args.rater or 0)
+    slot = None
+    role = "Coordinator"
+    if assignment:
+        study, phase = assignment
+        names = study["plan"]["names"]
+        try:
+            slot = rater_slot(args.rater, names)
+        except ValueError as exc:
+            parser.error(str(exc))
+        role = f"{names[slot]} · {phase} round"
+    port = args.port if args.port is not None else (8000 if slot is None else 8001 + slot)
     with ThreadingHTTPServer(("127.0.0.1",port), Handler) as server:
-        server.slot = None if args.rater is None else args.rater-1
+        server.slot = slot
         server.assignment = assignment
         server.write_lock = Lock()
-        role = "Coordinator" if args.rater is None else f"Rater {args.rater} · {assignment[1]} round"
         print(f"{role}   http://127.0.0.1:{server.server_port}/",flush=True)
         try:
             server.serve_forever()

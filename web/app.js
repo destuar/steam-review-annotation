@@ -2,8 +2,8 @@ const audit=JSON.parse(document.getElementById("audit").textContent);
 const practice=JSON.parse(document.getElementById("practice").textContent);
 const sections={overview:["Study overview","overview"],corpus:["Corpus profile","corpus"],setup:["Study setup","setup"],book:["Codebook","book"],team:["Rater assignments","team"],reliability:["Agreement","chart"],exports:["Research exports","export"]};
 const key="coordinator:"+JSON.parse(document.getElementById("checkout-id").textContent);
-let state,screen="overview",phase="pilot",frame=null,frameKey=null,busy=false,notice="",formDirty=false,metricsCache=new Map();
-const fresh=()=>({type:"rwb-study-v1",id:crypto.randomUUID(),revision:0,created:now(),plan:{title:"Steam review usefulness · LLM gold set",corpus:"starfield",seed:"IST332-2026",main:100,pilot:0,design:"stratified",names:["Rater 1","Rater 2","Rater 3"],rationale:"Three raters independently evaluate 100 shared reviews. Resolve disputed and flagged cases before comparing a fixed LLM classifier with the human reference."},book:copy(defaultBook),draw:null,rounds:{},log:[]});
+let released, state,screen="overview",phase="pilot",frame=null,frameKey=null,busy=false,notice="",formDirty=false,metricsCache=new Map();
+const fresh=()=>({type:"rwb-study-v1",id:crypto.randomUUID(),revision:0,created:now(),plan:{title:"Steam review usefulness · LLM gold set",corpus:"starfield",seed:"IST332-2026",main:100,pilot:0,design:"stratified",names:["Diego","Chen","Ninja"],rationale:"Three raters independently evaluate 100 shared reviews. Resolve disputed and flagged cases before comparing a fixed LLM classifier with the human reference."},book:copy(defaultBook),draw:null,rounds:{},log:[]});
 const meta=()=>audit.corpora.find(c=>c.key===state.plan.corpus);
 const hasDraw=()=>Boolean(state.draw);
 const complete=r=>Boolean(r&&r.returns.every(Boolean));
@@ -23,6 +23,11 @@ function head(title,sub,action=""){return '<div class="pagehead"><div><h1>'+titl
 function tile(i){return '<span class="tile">'+icon(i)+'</span>';}
 function row(i,title,sub,action){return '<div class="row"><div class="rowContent">'+tile(i)+'<div><h3>'+title+'</h3><p>'+sub+'</p></div></div>'+action+'</div>';}
 function blank(i,title,desc,action){return '<section class="card empty">'+tile(i)+'<h2>'+title+'</h2><p>'+desc+'</p>'+action+'</section>';}
+function syncFrozenRoster(study) {
+ if (!study.draw || study.id !== released?.id || study.plan.names.every((name,i)=>name===released.plan.names[i])) return false;
+ study.plan.names=[...released.plan.names];
+ return true;
+}
 function log(s,event,detail){s.log.push({time:now(),event,detail});}
 async function commit(next,event,detail=""){
  next.revision=state.revision+1;log(next,event,detail);
@@ -90,7 +95,7 @@ function team(){
  const r=state.rounds[phase],n=state.draw[phase].length;
  return head("Rater assignments","Each teammate opens their assigned slot from their own Git checkout.")+roundTabs()+
  '<section class="card"><div class="cardhead"><h2>Local assignments</h2><span class="tag">'+esc(r.version)+' · '+fmt(n)+' reviews each</span></div>'+
- state.plan.names.map((name,i)=>row("user",esc(name),r.returns[i]?"Final return received":"Awaiting final return",'<code>python3 run.py --rater '+(i+1)+'</code>')).join('')+
+ state.plan.names.map((name,i)=>row("user",esc(name),r.returns[i]?"Final return received":"Awaiting final return",'<code>python3 run.py --rater '+(/^[a-z][a-z0-9_-]*$/i.test(name)?name.toLowerCase():i+1)+'</code>')).join('')+
  '<p class="hint">When creating a study, write this frozen round to the repository and push it to GitHub. All three raters pull that same commit before coding.</p>'+btn("release","Write frozen round to checkout")+'</section>'+
  '<section class="card"><h2>Collect committed ratings</h2><p class="panelnote">After all three raters finish independently and push their files, pull the latest commits and import the returns from this checkout.</p>'+btn("collect","Import ratings from checkout","btn primary")+'</section>'+
  (complete(r)?sectionButton("Inspect agreement","reliability",true):'');
@@ -231,7 +236,7 @@ function bindControls(){
  on("restore","click",()=>at("restoreFile").click());
  on("restoreFile","change",e=>guarded(async()=>{const f=e.target.files[0];e.target.value="";if(!f)return;const incoming=JSON.parse(await f.text());verifyStudy(incoming);
  modal("Restore this study?",'<p>Open '+esc(incoming.plan.title)+' from the selected backup. Your current workspace will download as a backup before it is replaced.</p>','<button data-close class="btn">Cancel</button>'+btn("confirmRestore","Back up and restore","btn primary"));
- at("confirmRestore").onclick=()=>guarded(async()=>{at("dialog").close();saveBackup();await commit(incoming,"Study restored","From revision "+incoming.revision);frame=null;frameKey=null;phase=currentPhase();nav("overview");toast("Study restored");});
+ at("confirmRestore").onclick=()=>guarded(async()=>{at("dialog").close();saveBackup();syncFrozenRoster(incoming);await commit(incoming,"Study restored","From revision "+incoming.revision);frame=null;frameKey=null;phase=currentPhase();nav("overview");toast("Study restored");});
  }));
  on("newStudy","click",()=>{modal("Start another study?",'<p>Your current study will download as a backup before a fresh draft opens.</p>','<button data-close class="btn">Cancel</button>'+btn("confirmNew","Back up and start study","btn primary"));
  at("confirmNew").onclick=()=>guarded(async()=>{at("dialog").close();saveBackup();await commit(fresh(),"Study created","New workspace");phase="pilot";nav("setup");});});
@@ -293,11 +298,18 @@ async function exportBundle(){
  files["consensus-labels.csv"]=asCSV(analysis,["round","id","text","author_group","text_group","playtime_band","label","status","codebook"]);
  fileDownload("research-"+s.id.slice(0,8)+"-rev"+s.revision+".zip",zipFiles(files));toast("Research bundle exported");
 }
-(async()=>{try{state=await dbRead(key);if(!state){
+(async()=>{try{
  const response=await fetch("/api/protocol");
  if(!response.ok)throw Error("Could not open the checkout’s frozen protocol.");
- const released=await response.json();
+ released=await response.json();
+ state=await dbRead(key);
+ if(!state){
  state=fresh();
  if(released){verifyStudy(released);await commit(released,"Frozen protocol opened","From this checkout");}
  else await commit(copy(state),"Study created","Editable protocol and sampling plan");
- }else verifyStudy(state);phase=currentPhase();render();}catch(e){document.getElementById("app").innerHTML='<main class="packet"><h1>Workspace unavailable</h1><p class="hint">'+esc(e.message)+'</p><p>Open in a current browser with IndexedDB enabled. Study backups can be restored from Research exports on a different browser profile.</p></main>';}})();
+ }else{
+   verifyStudy(state);
+   const updated=copy(state);
+   if(syncFrozenRoster(updated))await commit(updated,"Rater names updated","From the frozen checkout roster");
+ }
+ phase=currentPhase();render();}catch(e){document.getElementById("app").innerHTML='<main class="packet"><h1>Workspace unavailable</h1><p class="hint">'+esc(e.message)+'</p><p>Open in a current browser with IndexedDB enabled. Study backups can be restored from Research exports on a different browser profile.</p></main>';}})();

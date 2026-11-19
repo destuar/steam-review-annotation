@@ -11,9 +11,9 @@
     "pilot": 0,
     "design": "stratified",
     "names": [
-      "Rater 1",
-      "Rater 2",
-      "Rater 3"
+      "Diego",
+      "Chen",
+      "Ninja"
     ],
     "rationale": "Three raters independently evaluate 100 shared reviews. Resolve disputed and flagged cases before comparing a fixed LLM classifier with the human reference."
   },
