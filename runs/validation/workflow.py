@@ -152,13 +152,18 @@ def score_all(study, gold, inputs):
     rows = study["draw"]["main"]
     if require_lock(INPUTS) != inputs:
         raise ValueError("Locked inputs differ from the validation assignment.")
+    history = committed(ROOT / "runs/prompt-history.csv", EXTENDED_FAMILY_COMMIT)
+    development = {r["version"]: r for r in csv.DictReader(io.StringIO(history.decode()))}
+    if tuple(development) != VERSIONS:
+        raise ValueError("Development history does not cover the 15 versions in order.")
+    gold_hash = evaluate.digest(require_lock(GOLD))
     bands = {}
     for row in rows:
         bands.setdefault(row["band"], []).append(row["id"])
     rng = random.Random(33206)
     draws = [[uid for group in bands.values() for uid in rng.choices(group, k=len(group))]
              for _ in range(2000)]
-    table, details, boot = [], {}, {}
+    table, details, boot, observed = [], {}, {}, {}
     for version in VERSIONS:
         pred, fingerprint = locked_predictions(version, study, inputs, rows)
         valid = {uid: value for uid, value in pred.items() if value is not None}
@@ -168,20 +173,49 @@ def score_all(study, gold, inputs):
         samples = [f1(gold, pred, ids) for ids in draws] if complete else [None] * len(draws)
         boot[version] = samples
         lo, hi = interval(samples)
+        observed[version] = useful.get("f1") if complete else None
+        dev_f1 = float(development[version]["useful_f1"])
+        _, prompt, _ = materials(version, study, inputs)
+        prompt_hash = evaluate.digest(prompt)
+        if prompt_hash != development[version]["prompt_sha256"]:
+            raise ValueError(f"{version} differs from the indexed development prompt.")
+        (tn, fp), (fn, tp) = metrics["confusion"]["counts"] if metrics else [[0, 0], [0, 0]]
         table.append([version, len(gold), len(valid), useful.get("precision"), useful.get("recall"),
-                      useful.get("f1") if complete else None, lo, hi])
-        details[version] = {"predictions_sha256": fingerprint, "covered_metrics": metrics,
+                      observed[version], lo, hi, dev_f1,
+                      observed[version] - dev_f1 if observed[version] is not None else None,
+                      tn, fp, fn, tp, metrics["accuracy"] if metrics else None,
+                      metrics["macro_f1"] if metrics else None])
+        details[version] = {"version": version, "study": study["id"], "n": len(gold),
+                            "valid": len(valid), "gold_useful": sum(gold.values()), "gold_sha256": gold_hash,
+                            "prompt_sha256": prompt_hash, "predictions_sha256": fingerprint,
+                            "covered_metrics": metrics, "useful_f1": observed[version],
+                            "useful_f1_bootstrap_95": [lo, hi], "development_useful_f1": dev_f1,
                             "invalid_ids": [uid for uid in gold if uid not in valid]}
-    observed = {r[0]: r[5] for r in table}
-    diffs = [b-a if a is not None and b is not None else None for a,b in zip(boot["v1"], boot["v6"])]
-    delta = observed["v6"] - observed["v1"] if all(observed[v] is not None for v in ("v1","v6")) else None
-    report = {"study": study["id"], "family_commit": FAMILY_COMMIT, "gold_sha256": evaluate.digest(GOLD.read_bytes()),
+
+    def paired_change(version):
+        diffs = [b - a if a is not None and b is not None else None
+                 for a, b in zip(boot["v1"], boot[version])]
+        a, b = observed["v1"], observed[version]
+        return {"difference": b - a if a is not None and b is not None else None,
+                "paired_bootstrap_95": interval(diffs),
+                "defined_paired_replicates": sum(d is not None for d in diffs)}
+
+    primary = paired_change("v6")
+    report = {"study": study["id"], "family_commit": FAMILY_COMMIT,
+              "extended_family_commit": EXTENDED_FAMILY_COMMIT, "gold_sha256": gold_hash,
               "inputs_sha256": evaluate.digest(inputs), "gold_useful": sum(gold.values()), "versions": details,
-              "v6_minus_v1_useful_f1": delta, "paired_bootstrap_95": interval(diffs),
-              "bootstrap_replicates": len(draws), "defined_paired_replicates": sum(d is not None for d in diffs)}
+              "v6_minus_v1_useful_f1": primary["difference"], "paired_bootstrap_95": primary["paired_bootstrap_95"],
+              "defined_paired_replicates": primary["defined_paired_replicates"],
+              "primary_v6_minus_v1": primary, "secondary_v15_minus_v1": paired_change("v15"),
+              "bootstrap_replicates": len(draws), "bootstrap_seed": 33206, "bootstrap_strata": "playtime band"}
+    for version, detail in details.items():
+        runner.publish(HERE / ("validation-sol-6.2-" + version) / "metrics.json", json_bytes(detail))
     runner.publish(HERE / "metrics.json", json_bytes(report))
     runner.publish(HERE / "scores.csv", csv_bytes(
-        ["version","n","valid","covered_useful_precision","covered_useful_recall","useful_f1","lower_95","upper_95"], table))
+        ["version", "n", "valid", "covered_useful_precision", "covered_useful_recall", "useful_f1",
+         "lower_95", "upper_95", "development_useful_f1", "validation_minus_development_f1",
+         "true_negatives", "false_positives", "false_negatives", "true_positives",
+         "covered_accuracy", "covered_macro_f1"], table))
 
 
 def main():

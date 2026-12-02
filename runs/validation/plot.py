@@ -32,8 +32,10 @@ else:
         rows = list(csv.DictReader(handle))
     if [r["version"] for r in rows] != versions:
         parser.exit(1, "Expected scores for the 15 frozen versions.\n")
+    if any(float(r["development_useful_f1"]) != development[r["version"]] for r in rows):
+        parser.exit(1, "The development history differs from the scored comparison.\n")
     scores = [float(r["useful_f1"]) if r["useful_f1"] else float("nan") for r in rows]
-    ax.plot(x, scores, "s-", color="#175578", label="Validation · 100 reviews")
+    ax.plot(x, scores, "s-", color="#175578", label="Validation · 100 reviews (95% CI)")
     for i, row in zip(x, rows):
         if row["lower_95"] and row["upper_95"]:
             low, high = float(row["lower_95"]), float(row["upper_95"])
