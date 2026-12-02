@@ -1,0 +1,7 @@
+# Iterative prompt optimization · Round 6
+
+**Development target.** Retrieve all 28 majority-useful reviews as v4 did, while retaining as much of v5’s reduction in false positives as possible. Compare the single new run directly with v5, and separately with v4 as the full-recall reference. Keep each version regardless of its observed score.
+
+V5 missed one unanimous useful review that briefly identified a property of a particular part of the game, and one split useful review that linked a broad design choice to a weakened experience. It correctly removed five v4 positives about scope, satisfaction or preference. V6 replaces the borderline check with a two-step reading rule. First look for a specific qualitative property or design effect, including one expressed briefly or in an aside. Then apply the existing exclusion for bare verdicts, activity lists and personal tastes. All original examples, the synthetic examples from v5, the human M1 codebook, model and inference settings are retained. [V5 error analysis](../sol-6.2-v5/RESULTS.md) · [Exact v6 prompt](prompt.txt)
+
+Freeze v6 before inference and lock predictions before joining them to the gold standard. Report useful precision, recall, F1, confusion counts and paired changes. This run uses only the original 100 development reviews. Freeze v1–v6 as the comparison family before any validation inference. The validation sample is reserved for independent human annotation and one subsequent blinded evaluation of these frozen versions.
