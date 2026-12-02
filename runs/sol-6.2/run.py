@@ -237,8 +237,10 @@ def main(run_dir=HERE, inputs_path=HERE/"inputs.jsonl", key=None, remember=False
 
 
 if __name__=="__main__":
+    versions = ["v1"] + sorted((p.parent.name.split("-")[-1] for p in HERE.parent.glob("sol-6.2-v[0-9]*/config.json")
+                                if p.parent.name.split("-")[-1][1:].isdigit()), key=lambda v: int(v[1:]))
     args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument("--version", choices=["v1","v2","v3","v4","v5","v6","v7"], default="v1")
+    args.add_argument("--version", choices=versions, default="v1")
     args.add_argument("--remember-key", action="store_true", help="Save the study key to macOS Keychain on first use.")
     options = args.parse_args()
     version = options.version

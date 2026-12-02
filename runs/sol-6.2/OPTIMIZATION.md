@@ -1,0 +1,7 @@
+# Iterative prompt optimization on the development sample
+
+The team set the stopping rule after reviewing v6 and before scoring v7. Stop at the first new version with **useful-class F1 strictly greater than 0.95** on the original 100 reviews, with 100 valid classifications. Calculate the stopping decision from integer confusion counts using `40 × TP > 19 × (2 × TP + FP + FN)`. With 28 gold positives, this criterion allows at most two total classification errors. An F1 of 1.000 is the aspirational target. The separate threshold for false positives is nine or fewer.
+
+Use the three-rater majority as recorded. Review both types of error on the development set and identify a transferable distinction between positive and negative calls. Write each revision in a new version directory. Keep the original M1 codebook, review order, API settings and output schema fixed. Exclude review IDs, item-specific exceptions, target class counts and quotations from the evaluation reviews from the candidate instructions. Use invented examples when helpful.
+
+Freeze the candidate, configuration and rationale in Git. Make one blinded model call per review, lock the response audit and predictions in a second commit, then score, check and archive all 100 outcomes. Keep versions that lose accuracy or miss the target. Resume interrupted jobs from their local journals. Evaluate the stop criterion after each complete run. This is adaptive development on a reused sample. The independent validation experiment already specifies v1–v6 and a v6-minus-v1 primary comparison.

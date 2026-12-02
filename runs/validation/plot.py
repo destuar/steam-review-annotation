@@ -13,7 +13,7 @@ parser.add_argument("--development-only", action="store_true")
 args = parser.parse_args()
 with (HERE.parent / "prompt-history.csv").open(newline="") as handle:
     development = {row["version"]: float(row["useful_f1"]) for row in csv.DictReader(handle)}
-versions = [f"v{i}" for i in range(1, 7)]
+versions = list(development) if args.development_only else [f"v{i}" for i in range(1, 7)]
 x = list(range(1, len(versions)+1))
 fig, ax = plt.subplots(figsize=(7.2, 4.4), layout="constrained")
 ax.plot(x, [development[v] for v in versions], "o--", color="#535962", label="Development · 100 reviews")
@@ -41,7 +41,7 @@ else:
     ax.set_title("Useful-review F1 on development and validation reviews", loc="left", fontweight="bold")
     filename = HERE / "useful-f1.png"
 ax.set(xticks=x, xticklabels=[v.upper() for v in versions], ylim=(0, 1.02),
-       xlim=(.65,6.35), xlabel="Frozen prompt version", ylabel="Useful-class F1")
+       xlim=(.65,len(versions)+.35), xlabel="Frozen prompt version", ylabel="Useful-class F1")
 ax.set_axisbelow(True)
 ax.grid(axis="y", color="#dfe2e5", linewidth=.7)
 ax.spines[["right","top"]].set_visible(False)
