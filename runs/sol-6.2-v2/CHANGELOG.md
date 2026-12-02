@@ -8,6 +8,8 @@
 
 **Evidence behind the change.** The case audit covers every v1 false positive. All 29 cases lacked rater notes. In 17, one human also chose useful. The audit distinguishes the majority label, the observed vote count and the analyst’s interpretation of missing or present evidence. Several reviews gave a defensible reason for 1, including a direct report of a launch failure. The revision therefore avoids forcing every disputed example to match its majority label. [Review-level audit](ERROR-REVIEW.md)
 
+**Development rerun.** V2 corrected eight of the original 29 false positives and kept all 27 true positives on these 100 reviews. [Paired results and run record](RESULTS.md)
+
 **How to evaluate.** Any rerun on these 100 is a paired development comparison because their errors informed the revision. Compare FP, FN, TP, TN, retention, useful precision/recall/F1 and macro-F1. Report both directions of label change, including how many prior false positives were corrected and how many previous true positives were lost. A prompt that suppresses almost all useful predictions could have very few false positives and little practical value.
 
 To assess generalization, lock both prompts and the evaluation settings before drawing a new disjoint human-coded sample. Exclude development review IDs and check for overlapping author groups and duplicate or near-duplicate texts. Independently label the new reviews under M1, apply the same majority rule, then compare both prompts on the same new reviews. Document the sampling frame and uncertainty, and agree on acceptable precision and recall for triage before inspecting the new results. A new Starfield sample can test transfer within that corpus; claims about other games need reviews from those games.
