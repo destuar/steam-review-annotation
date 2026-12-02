@@ -1,4 +1,5 @@
 """Run the pre-specified text-only OpenAI condition. No gold file is opened here."""
+import argparse
 import csv
 import getpass
 import hashlib
@@ -14,7 +15,7 @@ import time
 from datetime import datetime, timezone
 
 HERE = Path(__file__).resolve().parent
-JOURNAL = HERE.parents[1] / ".local" / "sol-6.2-attempts"
+
 URL_HOST = "api.openai.com"
 
 
@@ -99,11 +100,11 @@ def call(body, key, timeout):
         conn.close()
 
 
-def classify(row, config, prompt, key, signature):
+def classify(row, config, prompt, key, signature, journal):
     body = encoded({**config["request"], "instructions":prompt, "input":row["text"]})
     review_id = row["id"]
     prior = []
-    for path in sorted(JOURNAL.glob(review_id+".*.json")):
+    for path in sorted(journal.glob(review_id+".*.json")):
         event=json.loads(path.read_bytes())
         if event["request_sha256"] != digest(body) or event["protocol_sha256"] != signature:
             raise ValueError("Prior attempt used different inputs or settings.")
@@ -117,7 +118,7 @@ def classify(row, config, prompt, key, signature):
     limit = config["max_transient_attempts"]
     while transient_count < limit:
         attempt = len(prior)+1
-        path = JOURNAL/f"{review_id}.{attempt:04d}.json"
+        path = journal/f"{review_id}.{attempt:04d}.json"
         event = {"id":review_id,"attempt":attempt,"started_utc":now(),"request_sha256":digest(body),
                  "protocol_sha256":signature,"outcome":"started"}
         with path.open("xb") as f:
@@ -146,11 +147,12 @@ def classify(row, config, prompt, key, signature):
     raise ValueError(f"Transport/rate-limit attempts exhausted for {review_id}.")
 
 
-def main():
-    config_bytes=(HERE/"config.json").read_bytes()
+def main(run_dir=HERE):
+    journal = HERE.parents[1] / ".local" / (run_dir.name+"-attempts")
+    config_bytes=(run_dir/"config.json").read_bytes()
     config=json.loads(config_bytes)
     inputs=(HERE/"inputs.jsonl").read_bytes()
-    prompt=(HERE/"prompt.txt").read_bytes()
+    prompt=(run_dir/"prompt.txt").read_bytes()
     if digest(inputs)!=config["inputs_sha256"] or digest(prompt)!=config["prompt_sha256"]:
         raise ValueError("The inputs or prompt differ from the frozen hashes.")
     rows=[json.loads(s) for s in inputs.splitlines()]
@@ -162,26 +164,30 @@ def main():
     key=os.environ.get("OPENAI_API_KEY") or getpass.getpass("OpenAI project API key (hidden): ").strip()
     if not key.startswith("sk-") or any(c.isspace() for c in key):
         raise ValueError("Enter the complete secret API key beginning with sk-. A tracking ID cannot authenticate.")
-    JOURNAL.mkdir(mode=0o700,parents=True,exist_ok=True)
+    journal.mkdir(mode=0o700,parents=True,exist_ok=True)
     history=[]
     pred_buffer=io.StringIO(newline="")
     writer=csv.writer(pred_buffer,lineterminator="\n")
     writer.writerow(["id","prediction"])
     for row in rows:
-        events=classify(row,config,prompt.decode(),key,digest(config_bytes))
+        events=classify(row,config,prompt.decode(),key,digest(config_bytes),journal)
         history.extend(events)
         last=events[-1]
         writer.writerow([row["id"],last["prediction"]])
-    publish(HERE/"attempts.jsonl",b"".join(encoded(e) for e in history))
-    publish(HERE/"predictions.csv",pred_buffer.getvalue().encode())
+    publish(run_dir/"attempts.jsonl",b"".join(encoded(e) for e in history))
+    publish(run_dir/"predictions.csv",pred_buffer.getvalue().encode())
     print(f"Locked predictions for {len(rows)} reviews.",flush=True)
 
 
 if __name__=="__main__":
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument("--version", choices=["v1","v2"], default="v1")
+    version = args.parse_args().version
+    run_dir = HERE if version == "v1" else HERE.with_name("sol-6.2-v2")
     try:
-        main()
+        main(run_dir)
     except (ValueError,OSError) as e:
-        diagnostic = HERE.parents[1] / ".local" / "sol-6.2-status.txt"
+        diagnostic = HERE.parents[1] / ".local" / (run_dir.name+"-status.txt")
         diagnostic.parent.mkdir(parents=True,exist_ok=True)
         diagnostic.write_text(now()+" "+str(e)+"\n")
         print(str(e),file=sys.stderr)
