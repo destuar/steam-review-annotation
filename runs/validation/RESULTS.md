@@ -2,7 +2,9 @@
 
 V15 was the stopping version selected on the original 100 development reviews. Its useful-class F1 was **0.966 on development** and **0.767 on the 100 held-out reviews** (95% bootstrap CI 0.630–0.871). It identified 23 of the 24 useful reviews, missed 1, and classified 13 of the 76 non-useful reviews as useful.
 
-![Useful-class F1 for the same 15 frozen prompts on development and validation, with pointwise 95% validation intervals](useful-f1.png)
+![Useful-class F1 for 15 prompts. Validation peaks at V9 at 0.852. At V15, development reaches 0.966 and validation reaches 0.767. The pale band shows each validation score’s 95% confidence interval.](useful-f1.png)
+
+[Download the vector figure for slides or print](useful-f1.svg)
 
 ## Results by frozen prompt
 
@@ -34,7 +36,9 @@ Diego, Chen and Ninja submitted 100 ratings apiece. Two or more votes for useful
 
 The draw reproduced from the cleaned Starfield frame and excluded development IDs, known authors and normalized duplicate text. The classifier received one review text per request. Every version used the same 100 reviews, archived prompt bytes and corresponding development settings. The provider reported `gpt-6.2-sol` with low reasoning effort and strict binary JSON output. Of 1,500 version–review pairs, 1,500 yielded valid predictions. The audit contains 1,500 attempt records. [Frozen protocol and inference procedure](README.md)
 
-The confidence intervals use 2,000 paired bootstrap draws within the sampled playtime bands, with seed 33206. Each draw uses the same review IDs across all 15 versions. The plotted intervals are pointwise, conditional on these gold labels and this API run. With 24 gold-positive reviews, a single missed useful review changes recall by 4.17 percentage points. These results describe the sampled Starfield frame.
+The pale band shows how much each validation F1 estimate can vary with the choice of reviews. For V15, the observed F1 was **0.767**. We drew 2,000 new samples of 100 from the validation reviews, sampling with replacement within each playtime band and preserving its original count. We kept the human labels and model predictions fixed and recalculated F1 each time. The middle 95% of those V15 scores ran from **0.630 to 0.871**. With only 24 useful reviews, missing one more changes recall by 4.17 percentage points.
+
+Each prompt has its own interval. To compare versions, we used the same resampled reviews for both prompts and calculated the change in F1 on each draw (seed 33206). The paired intervals for V6 and V15 versus V1 appear above. The development curve shows the scores used to tune the prompts. The sampling intervals apply to the held-out Starfield evaluation.
 
 ## Data and reproduction
 

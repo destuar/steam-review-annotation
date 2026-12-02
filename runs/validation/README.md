@@ -52,12 +52,12 @@ git add runs/validation/inputs.jsonl runs/validation/validation-sol-6.2-v*/
 git commit -m "Lock all 15 blinded validation prediction files and response audits"
 ```
 
-4. Score offline and make the chart. The scorer checks the prediction locks and request hashes against the frozen family. Only the chart command requires Matplotlib (`python3 -m pip install matplotlib` in your environment).
+4. Score offline and make the chart. The scorer checks the prediction locks and request hashes against the frozen family. The chart command writes a PNG and a scalable SVG. Only the chart command requires Matplotlib (`python3 -m pip install matplotlib` in your environment).
 
 ```sh
 python3 runs/validation/workflow.py score
 python3 runs/validation/plot.py
-git add runs/validation/scores.csv runs/validation/metrics.json runs/validation/validation-sol-6.2-v*/metrics.json runs/validation/useful-f1.png
+git add runs/validation/scores.csv runs/validation/metrics.json runs/validation/validation-sol-6.2-v*/metrics.json runs/validation/useful-f1.png runs/validation/useful-f1.svg
 git commit -m "Report 15-version validation scores and useful-class F1"
 git pull --rebase origin main
 git push origin main
