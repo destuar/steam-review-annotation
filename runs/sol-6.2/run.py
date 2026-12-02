@@ -181,5 +181,8 @@ if __name__=="__main__":
     try:
         main()
     except (ValueError,OSError) as e:
+        diagnostic = HERE.parents[1] / ".local" / "sol-6.2-status.txt"
+        diagnostic.parent.mkdir(parents=True,exist_ok=True)
+        diagnostic.write_text(now()+" "+str(e)+"\n")
         print(str(e),file=sys.stderr)
         sys.exit(1)
