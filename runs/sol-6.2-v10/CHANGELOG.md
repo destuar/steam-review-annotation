@@ -1,0 +1,5 @@
+# Iterative prompt optimization · Round 10
+
+Keep the highest-F1 prompt's candidate-extraction procedure and clarify what must survive it. A named technique, feature, or setup is not a finding unless the review says what happens, what should change, or what experience a design choice compromises. The correct positives support this distinction: a recurring mission structure, a specific reason characters fail to engage, or a preference between content-delivery models each gives the developer something to examine. Unlike the false positives, the missed design critique identifies both an approach and the particular experience it weakens, even without an incident or a fix.
+
+Sol reviewed all 5 development misses from v9 and contrasting correct decisions. The classifier receives the frozen M1 rubric and the new generalized instructions. The optimizer and classifier use separate requests. The development F1 stopping rule remains strictly above 0.95. [All preceding errors](../sol-6.2-v9/errors.csv) · [Optimizer request](optimization/optimizer-request.json) · [Optimizer response](optimization/optimizer-response.json)
