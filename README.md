@@ -76,6 +76,8 @@ Open http://127.0.0.1:8000. The dashboard reopens the saved coordinator workspac
 
 ## Evaluate an LLM
 
+The completed [Checkpoint 2 experiment](runs/sol-6.2/CHECKPOINT-2.md) compares GPT-6.2 Sol with the majority-vote gold set and a constant reference. It includes all 100 predictions, the confusion matrix, representative errors and instructions for replaying the analysis offline.
+
 Use the fixed main sample exactly once for the planned evaluation. Choose and record the model version, prompt, output mapping, decoding settings and invalid-output policy before seeing human labels. Develop prompts on different reviews. After a prompt is changed in light of these results, treat performance on these 100 as exploratory.
 
 **Generate model inputs** from the frozen sample. This command creates the output directory and writes only review IDs and texts. The shared codebook defines the classification task.
