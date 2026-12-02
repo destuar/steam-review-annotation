@@ -1,6 +1,6 @@
 # Prompt v3 · Reducing false positives
 
-**Status.** The prompt is frozen for evaluation. There are no v3 performance results yet.
+**Status.** The 100-review development run is complete. V3 corrected four v2 false positives, introduced one new false positive, and missed one additional useful review. [Paired results and run record](RESULTS.md)
 
 **Why revise it?** V2 called 48 of 100 reviews useful. Of those, 27 matched a useful majority label and 21 had a not-useful majority label. Useful precision was 56.25%. The false-positive rate was 21/72 (29.17%). This revision was informed by the 21 false positives. [Paired v2 results](../sol-6.2-v2/RESULTS.md)
 

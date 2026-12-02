@@ -68,3 +68,5 @@ Sol scored two percentage points below the constant reference on accuracy and 0.
 **Offline replay.** From the repository root, run `python3 runs/sol-6.2/compare.py`. It reuses the project scorer, verifies the response and input records, and checks the saved tables byte for byte. It requires no API key. A new inference run can differ because the provider returned an alias and sampling uses provider defaults. [Scoring code](compare.py) · [Inference code](run.py)
 
 **Follow-up prompt revision.** After inspecting these errors, the team requested a more conservative evidence rule. The [v2 change log](../sol-6.2-v2/CHANGELOG.md) identifies the change and the evidence behind it. Results above are for the locked v1 prompt. The [v2 development rerun](../sol-6.2-v2/RESULTS.md) corrected eight false positives on these same reviews.
+
+The [v3 development results](../sol-6.2-v3/RESULTS.md) document the next precision–recall tradeoff, all six changes from v2 and the final confusion matrix.
