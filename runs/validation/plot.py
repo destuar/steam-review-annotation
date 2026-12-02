@@ -13,7 +13,7 @@ parser.add_argument("--development-only", action="store_true")
 args = parser.parse_args()
 with (HERE.parent / "prompt-history.csv").open(newline="") as handle:
     development = {row["version"]: float(row["useful_f1"]) for row in csv.DictReader(handle)}
-versions = list(development) if args.development_only else [f"v{i}" for i in range(1, 7)]
+versions = list(development) if args.development_only else [f"v{i}" for i in range(1, 16)]
 x = list(range(1, len(versions)+1))
 width = max(7.2, len(versions) * .53)
 fig, ax = plt.subplots(figsize=(width, 4.4), layout="constrained")
@@ -27,11 +27,11 @@ if args.development_only:
 else:
     source = HERE / "scores.csv"
     if not source.exists():
-        parser.exit(1, "Validation F1 is pending. Score the six locked predictions against majority gold first.\n")
+        parser.exit(1, "Validation F1 is pending. Score the 15 locked prediction files against majority gold first.\n")
     with source.open(newline="") as handle:
         rows = list(csv.DictReader(handle))
     if [r["version"] for r in rows] != versions:
-        parser.exit(1, "Expected scores for the six frozen versions.\n")
+        parser.exit(1, "Expected scores for the 15 frozen versions.\n")
     scores = [float(r["useful_f1"]) if r["useful_f1"] else float("nan") for r in rows]
     ax.plot(x, scores, "s-", color="#175578", label="Validation · 100 reviews")
     for i, row in zip(x, rows):

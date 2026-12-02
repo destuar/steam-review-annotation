@@ -1,6 +1,6 @@
 # Independent validation on 100 Starfield reviews
 
-The validation unit is one previously uncoded English-tagged Steam review. Diego, Chen and Ninja each label the same 100 texts independently with the original M1 codebook. The development set remains the original 100. The primary validation comparison is useful-class F1 for v6 versus v1. The six-point curve, useful precision, recall, confusion counts and coverage describe all frozen versions. Full recall was the v6 development target. [Six-version development history](../PROMPT-HISTORY.md)
+The validation unit is one previously uncoded English-tagged Steam review. Diego, Chen and Ninja each label the same 100 texts independently with the original M1 codebook. The development set remains the original 100. The primary validation comparison is useful-class F1 for v6 versus v1. The original six-point curve, useful precision, recall, confusion counts and coverage describe all frozen versions. Full recall was the v6 development target. [Development history](../PROMPT-HISTORY.md)
 
 ## Start your assignment
 
@@ -19,13 +19,17 @@ On December 1, 2026 (Pacific), we drew 100 from the Starfield frame of 118,863 c
 
 The local sampler used IDs, author groups, text normalization and playtime bands. No validation review text entered the study’s development API requests or prompt revisions. Raters receive only review text and M1. Preserve all three original votes, flags and notes. Two or three useful votes give majority code 1. A tied vote is impossible with three completed binary returns.
 
-The six candidate prompts and settings are pinned to commit `40a7e215563e43cf5e6e71c5dadb531a3b8ad309`. Score them together once the human gold and all six prediction files are locked. Allow each frozen version one independent request per review, subject to the recorded retry policy. Each request contains the frozen prompt and one review text. Keep validation results closed until all six finish. Any prompt revised after inspecting this validation set needs a fresh holdout for an independent performance claim.
+The first six candidate prompts and settings are pinned to commit `40a7e215563e43cf5e6e71c5dadb531a3b8ad309`. Score the complete family together once the human gold and all 15 prediction files are locked. Allow each frozen version one independent request per review, subject to the recorded retry policy. Each request contains the frozen prompt and one review text. Keep validation results closed until all 15 finish. Any prompt revised after inspecting this validation set needs a fresh holdout for an independent performance claim.
 
 Reproduce the sampling frame, selected reviews and allocation locally using Node.js 18+.
 
 ```sh
 node scripts/verify-study.cjs studies/0a9b17e7-b5f2-46c0-9b39-98190756e622/main/protocol.json
 ```
+
+## Extension to all 15 prompts
+
+Before creating the validation gold file or running inference, the team requested scoring every archived development prompt. The v6-minus-v1 contrast and original v1–v6 family remain as registered. V7–v15 are a secondary extension frozen at development commit `5564881b994b1bf5f40a9d81c2304edcc522ef4d`. V15 was selected on development F1 before these validation scores were available. Report the secondary v15-minus-v1 change with a paired interval. Treat the highest observed point across the 15 as descriptive. Use identical validation texts, gold, classifier settings and scoring rules for each version. Up to five versions collect predictions concurrently with independent journals and the original within-version input order.
 
 ## Coordinator workflow after coding
 
@@ -38,12 +42,12 @@ git add runs/validation/gold.csv
 git commit -m "Freeze validation majority gold from three independent returns"
 ```
 
-3. Run the six frozen versions as a single batch. This step sends up to 600 initial requests and reuses the saved study credential on macOS or prompts privately for the API key once. The request runner records timestamps, provider responses, hashes, usage and retry outcomes separately for each version. Rerunning after an interruption reuses confirmed responses. An unconfirmed in-flight call requires inspecting the local journal before retrying.
+3. Run the 15 frozen versions as a single batch. This step sends up to 1,500 initial requests and reuses the saved study credential on macOS or prompts privately for the API key once. The request runner records timestamps, provider responses, hashes, usage and retry outcomes separately for each version. Rerunning after an interruption reuses confirmed responses. An unconfirmed in-flight call requires inspecting the local journal before retrying.
 
 ```sh
 python3 runs/validation/workflow.py predict
 git add runs/validation/inputs.jsonl runs/validation/validation-sol-6.2-v*/
-git commit -m "Lock all six blinded validation prediction files and response audits"
+git commit -m "Lock all 15 blinded validation prediction files and response audits"
 ```
 
 4. Score offline and make the chart. The scorer checks the prediction locks and request hashes against the frozen family. Only the chart command requires Matplotlib (`python3 -m pip install matplotlib` in your environment).
@@ -52,9 +56,9 @@ git commit -m "Lock all six blinded validation prediction files and response aud
 python3 runs/validation/workflow.py score
 python3 runs/validation/plot.py
 git add runs/validation/scores.csv runs/validation/metrics.json runs/validation/useful-f1.png
-git commit -m "Report six-version validation scores and useful-class F1"
+git commit -m "Report 15-version validation scores and useful-class F1"
 git pull --rebase origin main
 git push origin main
 ```
 
-The chart puts v1–v6 on the horizontal axis and useful F1 on the vertical axis, with separate lines for development and validation. F1 is `2TP / (2TP + FP + FN)`. Show a validation point only for a version with 100 valid predictions and a defined F1. Report coverage, invalid IDs and metrics on valid responses for every version. Validation intervals use 2,000 paired, within-playtime-band percentile bootstrap resamples (seed 33206). All six versions use the same review draws. The metrics JSON includes the paired v6-minus-v1 F1 difference and its 95% interval. Intervals require at least 95% defined replicates. They describe sampling uncertainty conditional on the frozen prompts, raters, observed API run and sampled strata.
+The chart puts v1–v15 on the horizontal axis and useful F1 on the vertical axis, with separate lines for development and validation. F1 is `2TP / (2TP + FP + FN)`. Show a validation point only for a version with 100 valid predictions and a defined F1. Report coverage, invalid IDs and metrics on valid responses for every version. Validation intervals use 2,000 paired, within-playtime-band percentile bootstrap resamples (seed 33206). All 15 versions use the same review draws. The metrics JSON includes the paired v6-minus-v1 F1 difference and its 95% interval. Intervals require at least 95% defined replicates. They describe sampling uncertainty conditional on the frozen prompts, raters, observed API run and sampled strata.

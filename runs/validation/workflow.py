@@ -1,6 +1,7 @@
-"""Lock majority gold, collect blinded validation responses, then score all six versions."""
+"""Lock majority gold, collect blinded validation responses, then score the 15 frozen versions."""
 import argparse
 import csv
+from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import io
 import json
@@ -16,7 +17,9 @@ import evaluate
 from run import check_final, current, json_bytes, round_dir
 
 FAMILY_COMMIT = "40a7e215563e43cf5e6e71c5dadb531a3b8ad309"
-VERSIONS = tuple(f"v{i}" for i in range(1, 7))
+EXTENDED_FAMILY_COMMIT = "5564881b994b1bf5f40a9d81c2304edcc522ef4d"
+ORIGINAL_VERSIONS = tuple(f"v{i}" for i in range(1, 7))
+VERSIONS = tuple(f"v{i}" for i in range(1, 16))
 GOLD = HERE / "gold.csv"
 INPUTS = HERE / "inputs.jsonl"
 BASE = ROOT / "runs/sol-6.2"
@@ -68,8 +71,9 @@ def majority(study):
 
 def materials(version, study, inputs):
     source = BASE if version == "v1" else BASE.with_name("sol-6.2-" + version)
-    prompt = committed(source / "prompt.txt", FAMILY_COMMIT)
-    cfg = json.loads(committed(source / "config.json", FAMILY_COMMIT))
+    snapshot = FAMILY_COMMIT if version in ORIGINAL_VERSIONS else EXTENDED_FAMILY_COMMIT
+    prompt = committed(source / "prompt.txt", snapshot)
+    cfg = json.loads(committed(source / "config.json", snapshot))
     if evaluate.digest(prompt) != cfg["prompt_sha256"]:
         raise ValueError("Frozen prompt hash mismatch.")
     cfg.update(study=study["id"], inputs_sha256=evaluate.digest(inputs))
@@ -79,12 +83,21 @@ def materials(version, study, inputs):
 def predict(study, inputs):
     runner.publish(INPUTS, inputs)
     key = runner.project_key()
+    batches = []
     for version in VERSIONS:
         folder, prompt, cfg = materials(version, study, inputs)
         folder.mkdir(exist_ok=True)
         runner.publish(folder / "prompt.txt", prompt)
         runner.publish(folder / "config.json", json_bytes(cfg))
+        batches.append(folder)
+
+    def collect(folder):
         runner.main(folder, INPUTS, key)
+        print(f"Completed {folder.name}", flush=True)
+
+    # Versions have separate journals. Each visits the frozen reviews in order.
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        list(pool.map(collect, batches))
 
 
 def locked_predictions(version, study, inputs, rows):
@@ -189,7 +202,7 @@ def main():
         predict(study, inputs)
     else:
         score_all(study, gold, inputs)
-        print("Wrote scores.csv and metrics.json for all six frozen versions.")
+        print("Wrote scores.csv and metrics.json for all 15 frozen versions.")
 
 
 if __name__ == "__main__":
