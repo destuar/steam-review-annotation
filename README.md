@@ -2,9 +2,11 @@
 
 Diego, Chen and Ninja coded two separate sets of 100 Starfield reviews to evaluate which feedback is useful to game developers. The team developed 15 prompts on the first set and used useful-class F1 on the second to select **V9 for corpus labeling**. V9 achieved 0.852 validation F1, with 23 true positives, seven false positives and one false negative. V15 ended prompt development at 0.966 development F1 and scored 0.767 on validation. [Selection record and chart](runs/validation/RESULTS.md) · [All 15 scores](runs/validation/scores.csv) · [Validation gold](runs/validation/gold.csv)
 
-## Corpus labeling progress
+## Completed Starfield corpus labels
 
-From the coordinator checkout, run `python3 runs/corpus-v9/corpus.py status` for a snapshot or `python3 runs/corpus-v9/corpus.py watch` for live progress. The display shows locally saved labels, outstanding reviews, provider progress and the shared $340 budget. [Run, resume and export instructions](runs/corpus-v9/README.md)
+On December 2, 2026, V9 labeled all 118,663 remaining reviews in 247 batches. It classified 46,581 (39.3%) as useful and 72,082 (60.7%) as not useful. All rows have a valid binary label. Estimated API cost was $122.51 including the 100-review Batch validation check. [Completed labels CSV](results/corpus-v9/labels.csv) · [Batch validation](runs/corpus-v9/validation-batch/RESULTS.md) · [Run and export instructions](runs/corpus-v9/README.md)
+
+Run `git pull --ff-only origin main` to get the completed CSV. Join `review_id` in the CSV to `id` in `data/starfield.clean.jsonl.gz`. A label of `1` means useful and `0` means not useful. Keep the 200 human-coded reviews separate for evaluation. [Development gold](results/gold/final-codes.csv) · [Validation gold](runs/validation/gold.csv)
 
 ## Open the validation assignment
 
