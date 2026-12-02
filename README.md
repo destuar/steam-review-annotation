@@ -83,7 +83,7 @@ Open http://127.0.0.1:8000. The dashboard reopens the saved coordinator workspac
 
 ## Evaluate an LLM
 
-The team evaluated multiple versions of GPT-6.2 Sol on the same 100 reviews during iterative prompt optimization. The history links each frozen prompt to its predictions and scores. The CSV includes full-precision metrics and commit identifiers for figures and slides. [Prompt and performance history](runs/PROMPT-HISTORY.md) · [Comparison CSV](runs/prompt-history.csv) · [Round 8 development results](runs/sol-6.2-v8/RESULTS.md)
+The team evaluated multiple versions of GPT-6.2 Sol on the same 100 reviews during iterative prompt optimization. The history links each frozen prompt to its predictions and scores. The CSV includes full-precision metrics and commit identifiers for figures and slides. [Prompt and performance history](runs/PROMPT-HISTORY.md) · [Comparison CSV](runs/prompt-history.csv) · [Round 9 development results](runs/sol-6.2-v9/RESULTS.md)
 
 On macOS, run the selected development version once with `--remember-key` to save the OpenAI project key in the login Keychain. Subsequent development and validation runs use the item named **Steam Review Annotation - OpenAI**. Use the same Python installation when running the study. macOS may request permission to read the item. You can change or remove it in Keychain Access. The runner also accepts an existing `OPENAI_API_KEY` environment variable. Human annotation requires no API key.
 
