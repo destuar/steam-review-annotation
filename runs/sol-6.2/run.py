@@ -181,7 +181,7 @@ def main(run_dir=HERE):
 
 if __name__=="__main__":
     args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument("--version", choices=["v1","v2","v3"], default="v1")
+    args.add_argument("--version", choices=["v1","v2","v3","v4"], default="v1")
     version = args.parse_args().version
     run_dir = HERE if version == "v1" else HERE.with_name("sol-6.2-"+version)
     try:
