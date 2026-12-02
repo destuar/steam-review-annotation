@@ -1,6 +1,6 @@
 # Steam review annotation
 
-Diego, Chen and Ninja coded two separate sets of 100 Starfield reviews to evaluate which feedback is useful to game developers. The team optimized 15 prompts on the first set and evaluated all 15 against majority vote on the second. The development-selected V15 scored 0.966 useful F1 on development and 0.767 on validation. [Validation results and chart](runs/validation/RESULTS.md) · [Plot-ready scores](runs/validation/scores.csv) · [Validation gold](runs/validation/gold.csv)
+Diego, Chen and Ninja coded two separate sets of 100 Starfield reviews to evaluate which feedback is useful to game developers. The team developed 15 prompts on the first set and used useful-class F1 on the second to select **V9 for corpus labeling**. V9 achieved 0.852 validation F1, with 23 true positives, seven false positives and one false negative. V15 ended prompt development at 0.966 development F1 and scored 0.767 on validation. [Selection record and chart](runs/validation/RESULTS.md) · [All 15 scores](runs/validation/scores.csv) · [Validation gold](runs/validation/gold.csv)
 
 ## Open the validation assignment
 

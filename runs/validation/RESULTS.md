@@ -2,6 +2,12 @@
 
 V15 was the stopping version selected on the original 100 development reviews. Its useful-class F1 was **0.966 on development** and **0.767 on the 100 held-out reviews** (95% bootstrap CI 0.630–0.871). It identified 23 of the 24 useful reviews, missed 1, and classified 13 of the 76 non-useful reviews as useful.
 
+## Prompt selected for corpus labeling
+
+On December 2, 2026, the team used the second set of 100 human-coded reviews to choose among the 15 frozen prompts. **V9 had the highest validation useful-class F1 (0.852)**, with 76.7% precision and 95.8% recall. V9 flagged 30 reviews and V15 flagged 36. Both found 23 of the 24 gold-positive reviews. V9 produced seven false positives and V15 produced 13. We selected the archived V9 prompt and settings for labeling the remaining 118,663 Starfield reviews. The original 200 retain their human majority labels. [Selected prompt](validation-sol-6.2-v9/prompt.txt) · [Settings](validation-sol-6.2-v9/config.json)
+
+The 0.852 figure is V9’s validation score used for selection. An independently sampled human-coded test set would estimate its performance after selection.
+
 ![Useful-class F1 for 15 prompts. Validation peaks at V9 at 0.852. At V15, development reaches 0.966 and validation reaches 0.767. The pale band shows each validation score’s 95% confidence interval.](useful-f1.png)
 
 [Download the vector figure for slides or print](useful-f1.svg)
@@ -28,7 +34,7 @@ Both sets contain 100 reviews. The team used development scores and errors to re
 | [V14](validation-sol-6.2-v14/metrics.json) | 0.903 | **0.738** | 0.604–0.849 | 0.585 | 1.000 | 17 | 0 |
 | [V15](validation-sol-6.2-v15/metrics.json) | 0.966 | **0.767** | 0.630–0.871 | 0.639 | 0.958 | 13 | 1 |
 
-The original primary comparison, V6 minus V1, was **+0.140 (paired 95% CI +0.083 to +0.207)**. The secondary comparison of the development-selected V15 with V1 was **+0.221 (paired 95% CI +0.129 to +0.313)**. The highest observed validation F1 was 0.852 (V9). Choosing a new prompt from this curve would require another untouched sample to estimate its performance independently.
+The original primary comparison, V6 minus V1, was **+0.140 (paired 95% CI +0.083 to +0.207)**. The secondary comparison of the development-selected V15 with V1 was **+0.221 (paired 95% CI +0.129 to +0.313)**.
 
 ## Reference labels and uncertainty
 
