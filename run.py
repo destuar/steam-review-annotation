@@ -90,8 +90,8 @@ def round_dir(study_id, phase):
     return STUDIES / study_id / phase
 
 
-def current():
-    pointer = STUDIES / "active.json"
+def current(validation=False):
+    pointer = STUDIES / ("validation.json" if validation else "active.json")
     if not pointer.exists():
         return None
     p = read_json(pointer)
@@ -160,19 +160,19 @@ def page(tags, script):
             '<script>'+asset("core.js")+'\n'+asset("common.js")+'\n'+asset(script)+'</script></body></html>')
 
 
-def coordinator_page():
+def coordinator_page(validation=False):
     data = ROOT / "data"
     with gzip.open(data/"sts2.clean.jsonl.gz","rt",encoding="utf-8") as f:
         practice = [json.loads(line) for line in f]
     core = base64.b64encode(asset("core.js").encode()).decode()
-    return page(data_tag("checkout-id",checkout_id()) + data_tag("audit",read_json(data/"cleaning-report.json")) + data_tag("practice",practice) +
+    return page(data_tag("checkout-id",checkout_id() + (":validation" if validation else "")) + data_tag("audit",read_json(data/"cleaning-report.json")) + data_tag("practice",practice) +
                 f'<script id="core-source" type="application/octet-stream">{core}</script>', "app.js")
 
 
 def rater_page(study, phase, slot):
     r = study["rounds"][phase]
     packet = {"study":study["id"],"phase":phase,"slot":slot,"name":study["plan"]["names"][slot],
-              "title":study["plan"]["title"],"version":r["version"],"book":r["book"],"token":r["tokens"][slot],
+              "title":study["plan"]["title"],"validation":bool(study["plan"].get("excludeStudy")),"version":r["version"],"book":r["book"],"token":r["tokens"][slot],
               "orderSeed":f'{study["plan"]["seed"]}|order|{phase}|{slot}',
               "units":[{"id":u["id"],"text":u["text"]} for u in study["draw"][phase]]}
     final = round_dir(study["id"],phase) / "returns" / f"rater-{slot+1}.json"
@@ -206,11 +206,11 @@ class Handler(BaseHTTPRequestHandler):
         slot = self.server.slot
         try:
             if path == "/":
-                html = coordinator_page() if slot is None else rater_page(*self.server.assignment,slot)
+                html = coordinator_page(self.server.validation) if slot is None else rater_page(*self.server.assignment,slot)
                 return self.reply(200,html,"text/html; charset=utf-8")
             if slot is None:
                 if path == "/api/protocol":
-                    active = current()
+                    active = current(self.server.validation)
                     return self.reply(200,active[0] if active else b"null")
                 if path == "/data/starfield.clean.jsonl.gz":
                     return self.reply(200,(ROOT/"data"/"starfield.clean.jsonl.gz").read_bytes(),"application/gzip")
@@ -236,6 +236,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/api/checkpoint/read", "/api/checkpoint/save"):
             client_key = "coordinator:" + checkout_id()
             scope = "coordinator"
+            if self.server.validation:
+                client_key += ":validation"
+                scope += ":validation"
             if slot is not None:
                 study, phase = self.server.assignment
                 scope = client_key = "packet:" + study["rounds"][phase]["tokens"][slot]
@@ -258,6 +261,8 @@ class Handler(BaseHTTPRequestHandler):
                             if uid not in units or answer["id"] != uid:
                                 raise ValueError("Progress contains an unassigned review.")
                             check_answer(answer)
+                    elif self.server.validation and state.get("id") != current(True)[0]["id"]:
+                        raise ValueError("Open a backup from this validation study.")
                     elif state["type"] != "rwb-study-v1":
                         raise ValueError("Invalid coordinator workspace.")
                     result = save_checkpoint(db, scope, req["expected"], state)
@@ -274,6 +279,8 @@ class Handler(BaseHTTPRequestHandler):
                 atomic_json(dest,req,immutable=True)
             return self.reply(200,{"path":dest.relative_to(ROOT).as_posix()})
         if slot is None and self.path == "/api/release":
+            if self.server.validation:
+                raise ValueError("The validation protocol is already frozen.")
             return self.reply(200,{"path":release(req["study"],req["phase"])})
         if slot is None and self.path == "/api/returns":
             folder = round_dir(req["study"],req["phase"])
@@ -296,9 +303,13 @@ def rater_slot(value, names):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rater", metavar="NAME", help="Open your assignment by roster name (e.g. diego, chen, ninja). Omit for the coordinator.")
-    parser.add_argument("--port",type=int,help="Default is 8000 for the coordinator and 8001–8003 for raters.")
+    parser.add_argument("--port",type=int,help="Override the localhost port printed at startup.")
+    rounds = parser.add_mutually_exclusive_group()
+    rounds.add_argument("--validation", dest="validation", action="store_true", help="Open the second study on ports 8100–8103.")
+    rounds.add_argument("--development", dest="validation", action="store_false", help="Reopen the original study or manage new studies on ports 8000–8003.")
+    parser.set_defaults(validation=(STUDIES / "validation.json").is_file())
     args = parser.parse_args()
-    assignment = current() if args.rater is not None else None
+    assignment = current(args.validation) if args.rater is not None else None
     if args.rater is not None and not assignment:
         parser.exit(1,"No released study. Pull the coordinator’s release, then restart.\n")
     slot = None
@@ -311,8 +322,13 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
         role = f"{names[slot]} · {phase} round"
+    if args.validation:
+        role += " · validation"
     port = args.port if args.port is not None else (8000 if slot is None else 8001 + slot)
+    if args.validation and args.port is None:
+        port += 100
     with ThreadingHTTPServer(("127.0.0.1",port), Handler) as server:
+        server.validation = args.validation
         server.slot = slot
         server.assignment = assignment
         server.write_lock = Lock()

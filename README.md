@@ -1,8 +1,15 @@
 # Steam review annotation
 
-Three researchers independently label the same **100 Starfield reviews** for usefulness to a game developer. After all three finish, the team measures agreement and adjudicates disagreements. The resulting 100 human labels are the held-out reference for a binary LLM evaluation.
+Diego, Chen and Ninja coded 100 Starfield reviews to develop a classifier for feedback useful to game developers. A second, independent set of 100 reviews is ready for human validation coding.
 
-The initial sample and codebook are already frozen in this repository. The initial release contains zero ratings. All three slots use the same review IDs in different orders. The default sample is proportional by playtime at posting, uses the seed `IST332-2026`, and has no separate pilot.
+## Start the new validation round
+
+```sh
+git pull --ff-only origin main
+python3 run.py --rater diego
+```
+
+Stop any older server with Ctrl+C before pulling. Chen runs `python3 run.py --rater chen` and Ninja runs `python3 run.py --rater ninja`. Open the printed address (Diego 8101, Chen 8102, Ninja 8103), label the 100 reviews independently, and follow the completion screen to push your validation return when all three raters have finalized. The validation round has separate assignments and saved progress. [Validation instructions, sampling and F1 analysis](runs/validation/README.md)
 
 ## Final codes for the 100-review study
 
@@ -10,23 +17,23 @@ After comparing the three independent submissions, Diego selected majority vote 
 
 The [final codes CSV](results/gold/final-codes.csv) gives each review ID, the original Diego, Chen and Ninja votes, and the `final_code` used for evaluation. The [research ZIP](results/gold/research.zip) includes the review texts, decision reasons and agreement before reconciliation. Use that ZIP as the scorer’s `--gold` input.
 
-## Start annotating
+## Original development assignment
 
 You need Git, Python 3.9 or newer, a current desktop Chrome or Edge browser, and collaborator write access to this private repository. The app uses the Python standard library. Every researcher uses an individual clone and their own GitHub account.
 
 ```sh
 git clone https://github.com/destuar/steam-review-annotation.git
 cd steam-review-annotation
-python3 run.py --rater diego
+python3 run.py --development --rater diego
 ```
 
 On Windows, use `py -3` in place of `python3`. Choose your own name from the table. The coordinator also uses their named assignment when coding.
 
 | Researcher | Launch command | Browser address | Final return |
 | --- | --- | --- | --- |
-| Diego | `python3 run.py --rater diego` | http://127.0.0.1:8001 | `rater-1.json` |
-| Chen | `python3 run.py --rater chen` | http://127.0.0.1:8002 | `rater-2.json` |
-| Ninja | `python3 run.py --rater ninja` | http://127.0.0.1:8003 | `rater-3.json` |
+| Diego | `python3 run.py --development --rater diego` | http://127.0.0.1:8001 | `rater-1.json` |
+| Chen | `python3 run.py --development --rater chen` | http://127.0.0.1:8002 | `rater-2.json` |
+| Ninja | `python3 run.py --development --rater ninja` | http://127.0.0.1:8003 | `rater-3.json` |
 
 Open the address for your name and read **Codebook**. Choose **Useful (1)** when the review contains a concrete observation about a feature, problem, or experience a developer could investigate or preserve. Choose **Not useful (0)** for reactions without such an observation. Praise and criticism can both qualify.
 
@@ -43,7 +50,7 @@ Open the address for your name and read **Codebook**. Choose **Useful (1)** when
 
 After all 100 are saved and you have checked your ratings, click **Finalize assignment**. This locks your return and writes `studies/<study-id>/main/returns/rater-N.json` in your clone. Tell the team you are finished. Once **all three** have finalized locally, each person runs the commands on their own completion screen. This keeps ratings independent. **GitHub receives your ratings only after a successful push.**
 
-Diego can push completed ratings for the included study with these commands.
+The completion screen uses the correct folder for the current assignment. The following manual example applies only to the original development study.
 
 ```sh
 git add studies/d0e61dd4-84b7-4931-85c4-86438fc86587/main/returns/rater-1.json
@@ -54,12 +61,12 @@ git push origin main
 
 After pushing, open the study’s [returns folder on GitHub](https://github.com/destuar/steam-review-annotation/tree/main/studies/d0e61dd4-84b7-4931-85c4-86438fc86587/main/returns) and verify your own filename appears on `main`. If a teammate pushes between your pull and push, repeat the last two commands. A conflict on the same rater file means two people may have used the same slot. Preserve both local submissions and resolve that with the coordinator before continuing. Research data in a private Git repository is visible to collaborators. Independent coding relies on the team following the return procedure.
 
-## Coordinator
+## Development study coordinator
 
 **Use the included sample.** Review the frozen codebook and the labeling unit with the team before anyone starts. Everyone pulls the same commit. Keep a record of the assignment commit using `git rev-parse HEAD`. To open the coordinator dashboard, run:
 
 ```sh
-python3 run.py
+python3 run.py --development
 ```
 
 Open http://127.0.0.1:8000. The dashboard reopens the saved coordinator workspace for this clone. On first use it loads the active protocol. The rater command opens the independent coding screen.
@@ -76,7 +83,7 @@ Open http://127.0.0.1:8000. The dashboard reopens the saved coordinator workspac
 
 ## Evaluate an LLM
 
-The team ran five versions of GPT-6.2 Sol on the same 100 reviews during iterative prompt optimization. The history links each frozen prompt to its predictions and scores. The CSV includes full-precision metrics and commit identifiers for figures and slides. [Prompt and performance history](runs/PROMPT-HISTORY.md) · [Comparison CSV](runs/prompt-history.csv) · [Round 5 results](runs/sol-6.2-v5/RESULTS.md)
+The team ran six versions of GPT-6.2 Sol on the same 100 reviews during iterative prompt optimization. The history links each frozen prompt to its predictions and scores. The CSV includes full-precision metrics and commit identifiers for figures and slides. [Prompt and performance history](runs/PROMPT-HISTORY.md) · [Comparison CSV](runs/prompt-history.csv) · [Round 6 results](runs/sol-6.2-v6/RESULTS.md)
 
 The completed [Checkpoint 2 experiment](runs/sol-6.2/CHECKPOINT-2.md) compares GPT-6.2 Sol with the majority-vote gold set and a constant reference. It includes all 100 predictions, the confusion matrix, representative errors and instructions for replaying the analysis offline.
 
@@ -103,7 +110,7 @@ The scorer verifies the frozen sample and three original submissions, reconstruc
 The repository includes 118,863 eligible Starfield reviews in a 31 MiB compressed JSONL frame and three Slay the Spire 2 reviews for rehearsal. Each application runs on loopback. Git handles team synchronization. [Corpus preparation and statistical methods](METHODS.md)
 
 - `data/` holds the cleaned frames and fingerprinted audit. `python3 scripts/clean.py /path/to/original/files` rebuilds them from the three source files.
-- `studies/active.json` points to the released round. Each immutable protocol includes the frozen sample, codebook and assignment identifiers. Each final return has a separate path.
+- `studies/active.json` points to the development round. `studies/validation.json` selects the second round for the default launcher. Each immutable protocol includes the frozen sample, codebook and assignment identifiers. Each final return has a separate path.
 - `run.py` serves the local workspace and writes protocol and final return files. `web/` contains the sampling, annotation and agreement implementation.
 - Run `python3 -m unittest discover -s tests` for Python checks and `node scripts/test-core.cjs` for statistical and sampler checks. Optional Node.js 18+ verification can replay the draw and agreement from the research bundle’s `study-backup.json` using `node scripts/verify-study.cjs path/to/study-backup.json`.
 - Software and corpus preparation were AI-assisted. Human researchers supply the reference labels. Agreement measures consistency among these raters. If claiming utility for working game developers, collect independent developer judgments as additional validity evidence.

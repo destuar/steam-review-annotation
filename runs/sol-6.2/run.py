@@ -147,11 +147,11 @@ def classify(row, config, prompt, key, signature, journal):
     raise ValueError(f"Transport/rate-limit attempts exhausted for {review_id}.")
 
 
-def main(run_dir=HERE):
+def main(run_dir=HERE, inputs_path=HERE/"inputs.jsonl", key=None):
     journal = HERE.parents[1] / ".local" / (run_dir.name+"-attempts")
     config_bytes=(run_dir/"config.json").read_bytes()
     config=json.loads(config_bytes)
-    inputs=(HERE/"inputs.jsonl").read_bytes()
+    inputs=inputs_path.read_bytes()
     prompt=(run_dir/"prompt.txt").read_bytes()
     if digest(inputs)!=config["inputs_sha256"] or digest(prompt)!=config["prompt_sha256"]:
         raise ValueError("The inputs or prompt differ from the frozen hashes.")
@@ -161,7 +161,7 @@ def main(run_dir=HERE):
         raise ValueError("Unexpected input IDs or fields.")
     if config["endpoint"]!="https://api.openai.com/v1/responses" or config["request"]["model"]!="gpt-6.2-sol":
         raise ValueError("Unexpected provider or model.")
-    key=os.environ.get("OPENAI_API_KEY") or getpass.getpass("OpenAI project API key (hidden): ").strip()
+    key=key or os.environ.get("OPENAI_API_KEY") or getpass.getpass("OpenAI project API key (hidden): ").strip()
     if not key.startswith("sk-") or any(c.isspace() for c in key):
         raise ValueError("Enter the complete secret API key beginning with sk-. A tracking ID cannot authenticate.")
     journal.mkdir(mode=0o700,parents=True,exist_ok=True)

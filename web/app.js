@@ -43,7 +43,7 @@ function overview(){
  const received=round?round.returns.filter(Boolean).length:0;
  const action=sectionButton(hasDraw()?"Open assignments":"Configure study",hasDraw()?"team":"setup",true);
  return head("Study overview",esc(p.title),action)+
- '<div class="metrics">'+metric("Eligible reviews",fmt(c.eligible),esc(c.name))+metric("Main sample",fmt(p.main),p.pilot?fmt(p.pilot)+" additional pilot reviews":"")+metric("Final returns",received+" / 3",round?esc(currentPhase())+" round":"")+'</div>'+
+ '<div class="metrics">'+metric("Eligible reviews",fmt(state.samplingFrame?.eligible ?? c.eligible),esc(c.name))+metric("Main sample",fmt(p.main),p.pilot?fmt(p.pilot)+" additional pilot reviews":"")+metric("Final returns",received+" / 3",round?esc(currentPhase())+" round":"")+'</div>'+
  '<div class="grid"><section class="card"><div class="cardhead"><h2>Study</h2><span class="tag">'+stepStatus()+'</span></div>'+
  row("Sampling",describeDesign(),actionBtn("setup","View plan"))+row("Codebook",round?esc(round.version)+" · frozen":"Draft",actionBtn("book","View rules"))+
  '</section><section class="card"><div class="cardhead"><h2>Raters</h2></div>'+p.names.map((name,i)=>'<div class="row"><span>'+esc(name)+'</span><span class="small">'+(round?(round.returns[i]?"Received":"Awaiting return"):"Unassigned")+'</span></div>').join("")+'</section></div>';
@@ -91,7 +91,7 @@ function team(){
  const inCheckout=released?.id===state.id && checkoutPhase===phase && released.rounds[phase]?.frozen===r.frozen;
  return head("Rater assignments")+roundTabs()+
  '<section class="card"><div class="cardhead"><h2>'+ (phase==="main"?"Main assignments":"Pilot assignments") +'</h2><span class="tag">'+esc(r.version)+' · '+fmt(n)+' reviews each</span></div>'+
- state.plan.names.map((name,i)=>row(esc(name),r.returns[i]?"Final return received":"Awaiting final return",'<code>python3 run.py --rater '+(/^[a-z][a-z0-9_-]*$/i.test(name)?name.toLowerCase():i+1)+'</code>')).join('')+
+ state.plan.names.map((name,i)=>row(esc(name),r.returns[i]?"Final return received":"Awaiting final return",'<code>python3 run.py '+(state.plan.excludeStudy?'':'--development ')+'--rater '+(/^[a-z][a-z0-9_-]*$/i.test(name)?name.toLowerCase():i+1)+'</code>')).join('')+
  (inCheckout?"":'<p class="hint">Write and push this round before raters pull.</p>'+btn("release","Write frozen round to checkout"))+'</section>'+
  '<section class="card"><h2>Collect committed ratings</h2><p class="panelnote">After all three raters push, run <code>git pull --ff-only</code>, then import.</p>'+btn("collect","Import ratings from checkout","btn primary")+'</section>'+
  (complete(r)?sectionButton("Inspect agreement","reliability",true):'');
@@ -122,7 +122,7 @@ function adjudicationForm({u,ratings}){
 function exportsView(){
  return head("Research exports")+
  '<div class="guides"><section class="card"><h2>Study backup</h2><p class="panelnote">Restorable study JSON.</p>'+btn("backup","Download study backup","btn primary")+'</section><section class="card"><h2>Research bundle</h2><p class="panelnote">Sample, original ratings, agreement, consensus labels and methods.</p>'+btn("bundle","Export research ZIP")+'</section></div>'+
- '<section class="card sectionGap"><h2>Workspace management</h2><p class="panelnote">Save a private backup before switching studies.</p><div class="actions">'+btn("restore","Restore study backup")+btn("newStudy","Start a new study")+'<input type="file" accept=".json" id="restoreFile" hidden></div></section>'+
+ '<section class="card sectionGap"><h2>Workspace management</h2><p class="panelnote">Save a private backup before switching studies.</p><div class="actions">'+btn("restore","Restore study backup")+(released?.plan.excludeStudy?"":btn("newStudy","Start a new study"))+'<input type="file" accept=".json" id="restoreFile" hidden></div></section>'+
  '<section class="card"><div class="cardhead"><h2>Study history</h2><span class="tag">'+fmt(state.log.length)+' events</span></div><div class="tablewrap"><table><tr><th>Time</th><th>Event</th><th>Detail</th></tr>'+state.log.slice(-20).reverse().map(e=>'<tr><td>'+esc(elapsedDate(e.time))+'</td><td>'+esc(e.event)+'</td><td class="long">'+esc(e.detail)+'</td></tr>').join('')+'</table></div></section>';
 }
 function render(){
@@ -249,7 +249,7 @@ function verifyStudy(s){
  verifyPlan(s.plan);verifyBook(s.book);
  if(!s.draw){if(Object.keys(s.rounds).length)throw Error("Invalid draft backup.");return;}
  if(s.frameFingerprint!==metaFor(s).frame_sha256)throw Error("Backup uses a different corpus snapshot.");
- const units=new Set(),sz=s.plan.design==="stratified"?metaFor(s).bands:[metaFor(s).eligible],mq=quotas(sz,s.plan.main),pq=quotas(sz.map((n,i)=>n-mq[i]),s.plan.pilot);
+ const units=new Set(),sz=s.samplingFrame?.bands ?? (s.plan.design==="stratified"?metaFor(s).bands:[metaFor(s).eligible]),mq=quotas(sz,s.plan.main),pq=quotas(sz.map((n,i)=>n-mq[i]),s.plan.pilot);
  for(const [k,v] of [["sizes",sz],["mainQ",mq],["pilotQ",pq]])if(JSON.stringify(s.draw[k])!==JSON.stringify(v))throw Error("Inconsistent sample allocation in backup.");
  for(const p of PHASES){const list=s.draw[p];if(!Array.isArray(list)||list.length!==s.plan[p])throw Error("Sample size mismatch in backup.");
  const bands=Array(sz.length).fill(0);
@@ -280,6 +280,7 @@ async function exportBundle(){
  "One unit is one eligible Steam review ID. Sampling design: "+describeDesign()+". Seed: "+s.plan.seed+".",
  "Planned main N="+s.plan.main+"; separate pilot N="+s.plan.pilot+". Rationale: "+(s.plan.rationale||"Not entered."),
  "Review IDs sorted lexicographically within strata. Largest-remainder allocation, ties in stratum order, then seeded Fisher–Yates without replacement. Main allocated first, pilot from residual strata. Manifest inclusion probabilities are marginal for the indicated round. See sampling-code.js for the exact implementation.",
+ ...(s.samplingFrame ? ["Restricted validation frame: "+JSON.stringify(s.samplingFrame)+". The manifest probabilities apply to the eligible representatives after exclusion and deduplication."] : []),
  "The same units go to all three raters, each in a deterministic per-rater order. Packets show text and the frozen codebook. Rater submissions are self-reported independent judgments. File exchange does not authenticate people or prevent coordination.",
  "Agreement uses original binary ratings for complete three-rater rounds. Fleiss kappa uses pooled category marginals; observed agreement is the mean fraction of matching pairs per item. Pairwise Cohen kappas use the two raters’ separate marginals. Undefined statistics are null. Pilot and main are reported separately.",
  "95% percentile interval for Fleiss kappa: 1000 review-level replicates within design strata, seeded by study seed and round. Replicates preserve items’ three ratings. Undefined replicates omitted; interval suppressed below 95% defined or with fewer than two units. Descriptive sample estimates are unweighted; interpret sparse strata, repeated texts, finite sampling fractions and fixed raters when reporting uncertainty.",

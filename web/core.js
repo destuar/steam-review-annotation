@@ -40,6 +40,22 @@ function quotas(sizes, n) {
   for(let i=0;i<left;i++) q[order[i].i]++;
   return q;
 }
+// Construct the validation sampling frame before drawing any labels or review texts.
+function validationFrame(rows, development) {
+  const ids = new Set(development.map(row => row.id));
+  const authors = new Set(development.map(row => row.author_group).filter(Boolean));
+  const normalized = text => text.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{Z}\s]+/gu, "");
+  const wording = new Set(development.map(row => normalized(row.text)));
+  const eligible = [];
+  for (const row of [...rows].sort((a,b) => compare(a.id,b.id))) {
+    const key = normalized(row.text);
+    if (ids.has(row.id) || (row.author_group && authors.has(row.author_group)) || wording.has(key)) continue;
+    if (row.author_group) authors.add(row.author_group);
+    wording.add(key);
+    eligible.push(row);
+  }
+  return eligible;
+}
 function draw(rows, plan) {
   if(!Number.isSafeInteger(plan.main)||plan.main<1||!Number.isSafeInteger(plan.pilot)||plan.pilot<0||plan.main+plan.pilot>rows.length) throw Error("Pilot and main sizes must fit the corpus.");
   const groups = Array.from({length:plan.design==="stratified"?5:1},()=>[]);

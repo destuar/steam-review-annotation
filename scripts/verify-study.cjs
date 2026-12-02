@@ -7,7 +7,7 @@ const zlib = require('node:zlib');
 const assert = require('node:assert/strict');
 const base = path.resolve(__dirname, '..');
 const core = fs.readFileSync(path.join(base, 'web/core.js'), 'utf8');
-const methods = vm.runInNewContext(core+';({draw,stats,bootstrap})', {TextEncoder});
+const methods = vm.runInNewContext(core+';({draw,stats,bootstrap,validationFrame})', {TextEncoder});
 async function verify(file) {
   if(!file) throw Error('Usage: node scripts/verify-study.cjs path/to/study-backup.json');
   const study = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -29,7 +29,18 @@ async function verify(file) {
   rest += decoder.decode();
   if(rest.trim()) rows.push(JSON.parse(rest));
   assert.equal(hash.digest('hex'),corpus.frame_sha256);
-  const draw = methods.draw(rows,study.plan);
+  let eligible = rows;
+  if (study.plan.excludeStudy) {
+    assert.match(study.plan.excludeStudy, /^[a-f0-9-]{36}$/);
+    const prior = JSON.parse(fs.readFileSync(path.join(base,'studies',study.plan.excludeStudy,'main/protocol.json')));
+    assert.equal(prior.frameFingerprint, study.frameFingerprint);
+    eligible = methods.validationFrame(rows, [...prior.draw.main, ...prior.draw.pilot]);
+    const idsHash = crypto.createHash('sha256').update(eligible.map(r=>r.id+'\n').join('')).digest('hex');
+    assert.equal(study.samplingFrame.ids_sha256, idsHash);
+    assert.equal(study.samplingFrame.eligible, eligible.length);
+    assert.deepEqual(study.samplingFrame.bands, study.draw.sizes);
+  }
+  const draw = methods.draw(eligible,study.plan);
   assert.deepEqual(JSON.parse(JSON.stringify(draw)),study.draw);
   const report={study:study.id,frame_sha256:study.frameFingerprint,draw_reproduced:true,rounds:{}};
   for(const phase of ['pilot','main']) {
