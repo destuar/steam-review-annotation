@@ -15,7 +15,8 @@ with (HERE.parent / "prompt-history.csv").open(newline="") as handle:
     development = {row["version"]: float(row["useful_f1"]) for row in csv.DictReader(handle)}
 versions = list(development) if args.development_only else [f"v{i}" for i in range(1, 7)]
 x = list(range(1, len(versions)+1))
-fig, ax = plt.subplots(figsize=(7.2, 4.4), layout="constrained")
+width = max(7.2, len(versions) * .53)
+fig, ax = plt.subplots(figsize=(width, 4.4), layout="constrained")
 ax.plot(x, [development[v] for v in versions], "o--", color="#535962", label="Development · 100 reviews")
 if args.development_only:
     for i, v in zip(x, versions):
