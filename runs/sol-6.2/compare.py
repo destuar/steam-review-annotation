@@ -78,7 +78,7 @@ def main(version="v1"):
         subset=[r["id"] for r in originals if (len({r["diego"],r["chen"],r["ninja"]})==1)==agree]
         grouped[key]={"correct":sum(pred.get(uid)==gold[uid] for uid in subset),"n":len(subset)}
     if paired:
-        previous_version = {"v2":"v1", "v3":"v2", "v4":"v3", "v5":"v4", "v6":"v5"}[version]
+        previous_version = {"v2":"v1", "v3":"v2", "v4":"v3", "v5":"v4", "v6":"v5", "v7":"v6"}[version]
         previous_dir = HERE if previous_version=="v1" else HERE.with_name("sol-6.2-"+previous_version)
         previous_bytes = (previous_dir/"predictions.csv").read_bytes()
         previous = evaluate.load_predictions(previous_bytes,gold)
@@ -127,6 +127,6 @@ def main(version="v1"):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version",choices=["v1","v2","v3","v4","v5","v6"],default="v1")
+    parser.add_argument("--version",choices=["v1","v2","v3","v4","v5","v6","v7"],default="v1")
     version = parser.parse_args().version
     main(version)
