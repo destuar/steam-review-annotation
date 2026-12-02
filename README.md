@@ -76,7 +76,7 @@ Open http://127.0.0.1:8000. The dashboard reopens the saved coordinator workspac
 
 ## Evaluate an LLM
 
-See the [versioned prompt and performance history](runs/PROMPT-HISTORY.md) for the four Sol runs, their exact prompts, locked predictions and scored metrics. The [comparison CSV](runs/prompt-history.csv) contains full-precision values and commit identifiers for figures and slides.
+The team ran five versions of GPT-6.2 Sol on the same 100 reviews during iterative prompt optimization. The history links each frozen prompt to its predictions and scores. The CSV includes full-precision metrics and commit identifiers for figures and slides. [Prompt and performance history](runs/PROMPT-HISTORY.md) · [Comparison CSV](runs/prompt-history.csv) · [Round 5 results](runs/sol-6.2-v5/RESULTS.md)
 
 The completed [Checkpoint 2 experiment](runs/sol-6.2/CHECKPOINT-2.md) compares GPT-6.2 Sol with the majority-vote gold set and a constant reference. It includes all 100 predictions, the confusion matrix, representative errors and instructions for replaying the analysis offline.
 
