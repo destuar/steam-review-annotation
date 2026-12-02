@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import ssl
 import sys
 import time
 from datetime import datetime, timezone
@@ -46,8 +47,15 @@ def publish(path, data):
         tmp.unlink()
 
 
+def tls_context():
+    context = ssl.create_default_context()
+    if sys.platform == "darwin" and not context.get_ca_certs() and Path("/etc/ssl/cert.pem").is_file():
+        context.load_verify_locations(cafile="/etc/ssl/cert.pem")
+    return context
+
+
 def call(body, key, timeout):
-    conn = http.client.HTTPSConnection(URL_HOST, timeout=timeout)
+    conn = http.client.HTTPSConnection(URL_HOST, timeout=timeout, context=tls_context())
     try:
         conn.request("POST", "/v1/responses", body=body, headers={
             "Authorization":"Bearer "+key, "Content-Type":"application/json"})
@@ -83,6 +91,8 @@ def call(body, key, timeout):
                 "model":data.get("model"),"service_tier":data.get("service_tier"),"provider_created_at":data.get("created_at"),
                 "status":data.get("status"),"incomplete_details":data.get("incomplete_details"),
                 "output_text":text,"refusals":refusals,"usage":data.get("usage")}
+    except ssl.SSLCertVerificationError:
+        return {"outcome":"local_tls_setup","error_code":"SSLCertVerificationError"}
     except (OSError,http.client.HTTPException) as exc:
         return {"outcome":"transient","error_code":type(exc).__name__}
     finally:
@@ -103,7 +113,7 @@ def classify(row, config, prompt, key, signature):
     terminal = {"valid","invalid"}
     if prior and prior[-1]["outcome"] in terminal:
         return prior
-    transient_count = sum(e["outcome"]=="transient" for e in prior)
+    transient_count = sum(e["outcome"]=="transient" and e.get("error_code")!="SSLCertVerificationError" for e in prior)
     limit = config["max_transient_attempts"]
     while transient_count < limit:
         attempt = len(prior)+1
