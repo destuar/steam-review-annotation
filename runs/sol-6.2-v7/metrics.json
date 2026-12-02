@@ -1,0 +1,205 @@
+{
+  "study": "d0e61dd4-84b7-4931-85c4-86438fc86587",
+  "codebook": "M1",
+  "gold_archive_sha256": "a2efbd586c517b6a7cf47abae96f1ad6308a4da7958e69e8458883e1e099d995",
+  "predictions_sha256": "b76be554b08a98f1c9cd6a1ea1b589de59b758a995808a13bffc265d2517e576",
+  "gold_support": {
+    "0": 72,
+    "1": 28
+  },
+  "constant_0": {
+    "coverage": 1.0,
+    "valid": 100,
+    "invalid": 0,
+    "invalid_by_gold": {
+      "0": 0,
+      "1": 0
+    },
+    "all_n": 100,
+    "all_correct": 72,
+    "all_accuracy": 0.72,
+    "accuracy_wilson_95": [
+      0.6251197129007884,
+      0.7986031478881379
+    ],
+    "predicted_useful": 0,
+    "covered_metrics": {
+      "n": 100,
+      "correct": 72,
+      "accuracy": 0.72,
+      "accuracy_wilson_95": [
+        0.6251197129007884,
+        0.7986031478881379
+      ],
+      "confusion": {
+        "order": [
+          "non_useful",
+          "useful"
+        ],
+        "rows": "human gold",
+        "columns": "model",
+        "counts": [
+          [
+            72,
+            0
+          ],
+          [
+            28,
+            0
+          ]
+        ]
+      },
+      "per_class": {
+        "non_useful": {
+          "support": 72,
+          "predicted": 100,
+          "precision": 0.72,
+          "recall": 1.0,
+          "f1": 0.8372093023255814
+        },
+        "useful": {
+          "support": 28,
+          "predicted": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "macro_f1": 0.4186046511627907,
+      "observed_majority_class_accuracy": 0.72,
+      "interval_note": "Approximate review-level Wilson interval; ignores stratification and repeated wording.",
+      "undefined_note": "Undefined ratios are null. Macro-F1 requires both classes in the human gold set."
+    }
+  },
+  "sol": {
+    "coverage": 1.0,
+    "valid": 100,
+    "invalid": 0,
+    "invalid_by_gold": {
+      "0": 0,
+      "1": 0
+    },
+    "all_n": 100,
+    "all_correct": 89,
+    "all_accuracy": 0.89,
+    "accuracy_wilson_95": [
+      0.8136870349691969,
+      0.9374580364293543
+    ],
+    "predicted_useful": 35,
+    "covered_metrics": {
+      "n": 100,
+      "correct": 89,
+      "accuracy": 0.89,
+      "accuracy_wilson_95": [
+        0.8136870349691969,
+        0.9374580364293543
+      ],
+      "confusion": {
+        "order": [
+          "non_useful",
+          "useful"
+        ],
+        "rows": "human gold",
+        "columns": "model",
+        "counts": [
+          [
+            63,
+            9
+          ],
+          [
+            2,
+            26
+          ]
+        ]
+      },
+      "per_class": {
+        "non_useful": {
+          "support": 72,
+          "predicted": 65,
+          "precision": 0.9692307692307692,
+          "recall": 0.875,
+          "f1": 0.9197080291970803
+        },
+        "useful": {
+          "support": 28,
+          "predicted": 35,
+          "precision": 0.7428571428571429,
+          "recall": 0.9285714285714286,
+          "f1": 0.8253968253968254
+        }
+      },
+      "macro_f1": 0.8725524272969528,
+      "observed_majority_class_accuracy": 0.72,
+      "interval_note": "Approximate review-level Wilson interval; ignores stratification and repeated wording.",
+      "undefined_note": "Undefined ratios are null. Macro-F1 requires both classes in the human gold set."
+    }
+  },
+  "accuracy_difference_percentage_points": 17.0,
+  "descriptive_by_human_agreement": {
+    "unanimous": {
+      "correct": 66,
+      "n": 69
+    },
+    "split": {
+      "correct": 23,
+      "n": 31
+    }
+  },
+  "first_example_ids": {
+    "TN": "1716740-172328455",
+    "TP": "1716740-194478977",
+    "FP": "1716740-146152491",
+    "FN": "1716740-153262129"
+  },
+  "inference": {
+    "requested_model": "gpt-6.2-sol",
+    "returned_models": [
+      "gpt-6.2-sol"
+    ],
+    "first_response_request_utc": "2026-12-02T03:42:25.765431+00:00",
+    "last_response_received_utc": "2026-12-02T03:44:26.989824+00:00",
+    "attempt_counts": {
+      "valid": 100
+    },
+    "error_counts": {},
+    "usage_on_completed_http_responses": {
+      "input_tokens": 86125,
+      "output_tokens": 1400,
+      "total_tokens": 87525
+    }
+  },
+  "v6_predictions_sha256": "ad9c1b5c0d659c0bf43431c5b92c163a41f4b916428f6cc00358c18db4959aaa",
+  "paired_outcomes": [
+    {
+      "v6": "FP",
+      "v7": "FP",
+      "count": 7
+    },
+    {
+      "v6": "FP",
+      "v7": "TN",
+      "count": 11
+    },
+    {
+      "v6": "TN",
+      "v7": "FP",
+      "count": 2
+    },
+    {
+      "v6": "TN",
+      "v7": "TN",
+      "count": 52
+    },
+    {
+      "v6": "TP",
+      "v7": "FN",
+      "count": 2
+    },
+    {
+      "v6": "TP",
+      "v7": "TP",
+      "count": 26
+    }
+  ]
+}
