@@ -4,6 +4,12 @@ Three researchers independently label the same **100 Starfield reviews** for use
 
 The initial sample and codebook are already frozen in this repository. The initial release contains zero ratings. All three slots use the same review IDs in different orders. The default sample is proportional by playtime at posting, uses the seed `IST332-2026`, and has no separate pilot.
 
+## Final codes for the 100-review study
+
+After comparing the three independent submissions, Diego selected majority vote for reconciliation. A review received code `1` (useful) if at least two raters voted useful and code `0` (not useful) otherwise. This produced **28 useful** and **72 not useful** reviews. All 31 split votes and the one flagged unanimous vote have a recorded decision.
+
+The [final codes CSV](results/gold/final-codes.csv) gives each review ID, the original Diego, Chen and Ninja votes, and the `final_code` used for evaluation. The [research ZIP](results/gold/research.zip) includes the review texts, decision reasons and agreement before reconciliation. Use that ZIP as the scorer’s `--gold` input.
+
 ## Start annotating
 
 You need Git, Python 3.9 or newer, a current desktop Chrome or Edge browser, and collaborator write access to this private repository. The app uses the Python standard library. Every researcher uses an individual clone and their own GitHub account.
