@@ -1,8 +1,8 @@
 # Independent validation on 100 Starfield reviews
 
-The validation unit is one previously uncoded English-tagged Steam review. Diego, Chen and Ninja each label the same 100 texts independently with the original M1 codebook. The development set remains the original 100. The primary validation comparison is useful-class F1 for v6 versus v1. The original six-point curve, useful precision, recall, confusion counts and coverage describe all frozen versions. Full recall was the v6 development target. [Development history](../PROMPT-HISTORY.md)
+The validation unit is one previously uncoded English-tagged Steam review. Diego, Chen and Ninja submitted 100 ratings each under the original M1 codebook. Diego confirmed he personally coded all 100, including the final 88. The development set remains the original 100. The primary validation comparison is useful-class F1 for v6 versus v1. The validation analysis reports all 15 archived versions, including the original six, with useful precision, recall, confusion counts and coverage. Full recall was the v6 development target. [Development history](../PROMPT-HISTORY.md)
 
-## Start your assignment
+## Reopen your assignment
 
 From your repository clone, run the following commands. Chen and Ninja replace `diego` with their own name.
 
@@ -31,10 +31,10 @@ node scripts/verify-study.cjs studies/0a9b17e7-b5f2-46c0-9b39-98190756e622/main/
 
 Before creating the validation gold file or running inference, the team requested scoring every archived development prompt. The v6-minus-v1 contrast and original v1–v6 family remain as registered. V7–v15 are a secondary extension frozen at development commit `5564881b994b1bf5f40a9d81c2304edcc522ef4d`. V15 was selected on development F1 before these validation scores were available. Report the secondary v15-minus-v1 change with a paired interval. Treat the highest observed point across the 15 as descriptive. Use identical validation texts, gold, classifier settings and scoring rules for each version. Up to five versions collect predictions concurrently with independent journals and the original within-version input order.
 
-## Coordinator workflow after coding
+## Reproduce the experiment
 
-1. Collect all three Git returns with `git pull --ff-only origin main`. Open `python3 run.py --validation` on port 8100 and choose **Rater assignments → Import ratings from checkout**. Record agreement before reconciliation. Apply majority vote when recording all split and flagged cases. Save the research ZIP separately from the development ZIP.
-2. Run the following commands from the repository root. The first command reconstructs the majority from three complete, committed validation returns. Commit that reference before making a model request.
+1. Pull the three finalized Git returns with `git pull --ff-only origin main`. The scorer reconstructs the majority from these original submissions. The coordinator dashboard at `python3 run.py --validation` also supports importing the returns and viewing pre-reconciliation agreement.
+2. The following sequence documents the original collection. For an offline replay from the completed checkout, skip to step 4 and run the two Python commands. The first command reconstructs the majority from three complete, committed validation returns. Commit that reference before making a model request.
 
 ```sh
 python3 runs/validation/workflow.py gold
@@ -55,10 +55,10 @@ git commit -m "Lock all 15 blinded validation prediction files and response audi
 ```sh
 python3 runs/validation/workflow.py score
 python3 runs/validation/plot.py
-git add runs/validation/scores.csv runs/validation/metrics.json runs/validation/useful-f1.png
+git add runs/validation/scores.csv runs/validation/metrics.json runs/validation/validation-sol-6.2-v*/metrics.json runs/validation/useful-f1.png
 git commit -m "Report 15-version validation scores and useful-class F1"
 git pull --rebase origin main
 git push origin main
 ```
 
-The chart puts v1–v15 on the horizontal axis and useful F1 on the vertical axis, with separate lines for development and validation. F1 is `2TP / (2TP + FP + FN)`. Show a validation point only for a version with 100 valid predictions and a defined F1. Report coverage, invalid IDs and metrics on valid responses for every version. Validation intervals use 2,000 paired, within-playtime-band percentile bootstrap resamples (seed 33206). All 15 versions use the same review draws. The metrics JSON includes the paired v6-minus-v1 F1 difference and its 95% interval. Intervals require at least 95% defined replicates. They describe sampling uncertainty conditional on the frozen prompts, raters, observed API run and sampled strata.
+The chart puts v1–v15 on the horizontal axis and useful F1 on the vertical axis, with separate lines for development and validation. F1 is `2TP / (2TP + FP + FN)`. Show a validation point only for a version with 100 valid predictions and a defined F1. Report coverage, invalid IDs and metrics on valid responses for every version. Validation intervals use 2,000 paired, within-playtime-band percentile bootstrap resamples (seed 33206). All 15 versions use the same review draws. Each version directory contains its prompt, configuration, API attempt log, predictions and metrics. `scores.csv` includes both plotted series, validation confusion counts, precision, recall, accuracy and macro-F1. The aggregate metrics JSON includes the primary v6-minus-v1 and secondary v15-minus-v1 paired differences and their 95% intervals. Intervals require at least 95% defined replicates. They describe sampling uncertainty conditional on the frozen prompts, raters, observed API run and sampled strata.

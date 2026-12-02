@@ -82,14 +82,21 @@ def materials(version, study, inputs):
 
 def predict(study, inputs):
     runner.publish(INPUTS, inputs)
-    key = runner.project_key()
     batches = []
     for version in VERSIONS:
         folder, prompt, cfg = materials(version, study, inputs)
         folder.mkdir(exist_ok=True)
         runner.publish(folder / "prompt.txt", prompt)
         runner.publish(folder / "config.json", json_bytes(cfg))
+        if (folder / "predictions.csv").is_file() and (folder / "attempts.jsonl").is_file():
+            # A pulled archive can be verified and reused without a local journal or API key.
+            read_predictions(version, study, inputs, study["draw"]["main"], Path.read_bytes)
+            continue
         batches.append(folder)
+    if not batches:
+        print("Verified all 15 archived prediction files. No API requests were needed.")
+        return
+    key = runner.project_key()
 
     def collect(folder):
         runner.main(folder, INPUTS, key)
@@ -100,11 +107,11 @@ def predict(study, inputs):
         list(pool.map(collect, batches))
 
 
-def locked_predictions(version, study, inputs, rows):
+def read_predictions(version, study, inputs, rows, read_artifact):
     folder, prompt, cfg = materials(version, study, inputs)
-    if require_lock(folder / "prompt.txt") != prompt or require_lock(folder / "config.json") != json_bytes(cfg):
+    if read_artifact(folder / "prompt.txt") != prompt or read_artifact(folder / "config.json") != json_bytes(cfg):
         raise ValueError(f"{version} differs from the frozen experiment.")
-    audit = [json.loads(line) for line in require_lock(folder / "attempts.jsonl").splitlines()]
+    audit = [json.loads(line) for line in read_artifact(folder / "attempts.jsonl").splitlines()]
     events = [e for e in audit if e["outcome"] in ("valid", "invalid")]
     if [e["id"] for e in events] != [row["id"] for row in rows]:
         raise ValueError(f"{version} has incomplete or unordered responses.")
@@ -121,7 +128,7 @@ def locked_predictions(version, study, inputs, rows):
         elif label is not None:
             raise ValueError("Invalid response has a label.")
         pairs.append((row["id"], label))
-    data = require_lock(folder / "predictions.csv")
+    data = read_artifact(folder / "predictions.csv")
     if data != csv_bytes(["id","prediction"], pairs):
         raise ValueError(f"{version} predictions differ from recorded responses.")
     return dict(pairs), evaluate.digest(data)
@@ -165,7 +172,7 @@ def score_all(study, gold, inputs):
              for _ in range(2000)]
     table, details, boot, observed = [], {}, {}, {}
     for version in VERSIONS:
-        pred, fingerprint = locked_predictions(version, study, inputs, rows)
+        pred, fingerprint = read_predictions(version, study, inputs, rows, require_lock)
         valid = {uid: value for uid, value in pred.items() if value is not None}
         metrics = evaluate.score({uid: gold[uid] for uid in valid}, valid) if valid else None
         useful = metrics["per_class"]["useful"] if metrics else {}
