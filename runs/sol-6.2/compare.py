@@ -35,8 +35,9 @@ def condition(gold, pred):
             "predicted_useful":sum(pred.values()),"covered_metrics":binary}
 
 
-def main(run_dir=HERE):
-    paired = run_dir != HERE
+def main(version="v1"):
+    paired = version != "v1"
+    run_dir = HERE if not paired else HERE.with_name("sol-6.2-"+version)
     protocol,phase=current()
     config=read_json(run_dir/"config.json")
     if phase!="main" or config["study"]!=protocol["id"]:
@@ -77,17 +78,16 @@ def main(run_dir=HERE):
         subset=[r["id"] for r in originals if (len({r["diego"],r["chen"],r["ninja"]})==1)==agree]
         grouped[key]={"correct":sum(pred.get(uid)==gold[uid] for uid in subset),"n":len(subset)}
     if paired:
-        # Use v1's recorded decisions, joined by review ID, rather than rerunning it.
-        previous = evaluate.load_predictions((HERE/"predictions.csv").read_bytes(),gold)
-        with (HERE/"comparison.csv").open(newline="") as f:
-            previous_rows = {row["id"]:row for row in csv.DictReader(f)}
-        assert set(previous_rows)==set(ids)
+        previous_version = {"v2":"v1", "v3":"v2"}[version]
+        previous_dir = HERE if previous_version=="v1" else HERE.with_name("sol-6.2-"+previous_version)
+        previous_bytes = (previous_dir/"predictions.csv").read_bytes()
+        previous = evaluate.load_predictions(previous_bytes,gold)
         transitions = Counter()
     name={0:"TN",1:"TP"}
     out=io.StringIO(newline="")
     table=csv.writer(out,lineterminator="\n")
     if paired:
-        table.writerow(["id","gold","v1_prediction","v2_prediction","v1_outcome","v2_outcome"])
+        table.writerow(["id","gold",previous_version+"_prediction",version+"_prediction",previous_version+"_outcome",version+"_outcome"])
     else:
         table.writerow(["id","gold","constant_0","sol_prediction","sol_outcome"])
     example_ids={}
@@ -95,10 +95,10 @@ def main(run_dir=HERE):
         y, guess=gold[uid],pred.get(uid)
         kind=("invalid" if guess is None else name[y] if y==guess else "FP" if guess else "FN")
         if paired:
-            old = previous_rows[uid]
-            assert int(old["gold"])==y and int(old["sol_prediction"])==previous[uid]
-            transitions[(old["sol_outcome"],kind)] += 1
-            table.writerow([uid,y,previous[uid],guess,old["sol_outcome"],kind])
+            prior = previous[uid]
+            prior_kind = name[y] if y==prior else "FP" if prior else "FN"
+            transitions[(prior_kind,kind)] += 1
+            table.writerow([uid,y,prior,guess,prior_kind,kind])
         else:
             table.writerow([uid,y,0,guess,kind])
         example_ids.setdefault(kind,uid)
@@ -118,8 +118,8 @@ def main(run_dir=HERE):
                  "error_counts":dict(Counter(e["error_code"] for e in attempts if e.get("error_code"))),
                  "usage_on_completed_http_responses":tokens}}
     if paired:
-        metrics["v1_predictions_sha256"] = evaluate.digest((HERE/"predictions.csv").read_bytes())
-        metrics["paired_outcomes"] = [{"v1":a,"v2":b,"count":n} for (a,b),n in sorted(transitions.items())]
+        metrics[previous_version+"_predictions_sha256"] = evaluate.digest(previous_bytes)
+        metrics["paired_outcomes"] = [{previous_version:a,version:b,"count":n} for (a,b),n in sorted(transitions.items())]
     save(run_dir/"comparison.csv",out.getvalue())
     save(run_dir/"metrics.json",json.dumps(metrics,indent=2,allow_nan=False)+"\n")
     print(f"{sol['all_correct']}/{len(gold)} correct. Coverage {len(pred)}/{len(gold)}.")
@@ -127,6 +127,6 @@ def main(run_dir=HERE):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version",choices=["v1","v2"],default="v1")
+    parser.add_argument("--version",choices=["v1","v2","v3"],default="v1")
     version = parser.parse_args().version
-    main(HERE if version == "v1" else HERE.with_name("sol-6.2-v2"))
+    main(version)

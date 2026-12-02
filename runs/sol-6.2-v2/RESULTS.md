@@ -39,3 +39,5 @@ Requests ran from 02:57:08 to 02:59:09 UTC on December 2 (December 1 Pacific), w
 From the repository root, run `python3 runs/sol-6.2/compare.py --version v2` for an offline replay. The inference entry point used was `python3 runs/sol-6.2/run.py --version v2`. Codex executed the run and verified the outputs at Diego’s direction.
 
 **Interpretation.** This was a paired development comparison. The team examined v1 errors on these 100 reviews before revising the prompt. V2 reduced the review queue without losing a useful item on this sample, but its 56.25% precision still leaves substantial human review work. A separate, independently human-coded sample is needed to measure whether the precision gain and recall carry over. [Change log and validation plan](CHANGELOG.md)
+
+The [v3 prompt revision](../sol-6.2-v3/CHANGELOG.md) examines the 21 remaining false positives and documents the stricter evidence rule.
