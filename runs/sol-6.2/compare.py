@@ -1,4 +1,5 @@
 """Replay the Checkpoint 2 comparison from locked, recorded API outputs (offline)."""
+import argparse
 import csv
 import hashlib
 import io
@@ -14,12 +15,11 @@ import evaluate
 from run import current, read_json
 
 
-def save(name, text):
-    path = HERE/name
+def save(path, text):
     data = text.encode()
     if path.exists():
         if data != path.read_bytes():
-            raise ValueError(f"Existing {name} differs from this replay.")
+            raise ValueError(f"Existing {path.name} differs from this replay.")
     else:
         evaluate.write_new(path,data)
 
@@ -35,16 +35,17 @@ def condition(gold, pred):
             "predicted_useful":sum(pred.values()),"covered_metrics":binary}
 
 
-def main():
+def main(run_dir=HERE):
+    paired = run_dir != HERE
     protocol,phase=current()
-    config=read_json(HERE/"config.json")
+    config=read_json(run_dir/"config.json")
     if phase!="main" or config["study"]!=protocol["id"]:
         raise ValueError("Wrong active study.")
     zpath=ROOT/"results/gold/research.zip"
     gold=evaluate.load_gold(zpath,protocol)
     inputs=[json.loads(line) for line in (HERE/"inputs.jsonl").read_bytes().splitlines()]
     ids=[r["id"] for r in inputs]
-    pred_bytes=(HERE/"predictions.csv").read_bytes()
+    pred_bytes=(run_dir/"predictions.csv").read_bytes()
     fields=csv.DictReader(io.StringIO(pred_bytes.decode()))
     rows=list(fields)
     if fields.fieldnames!=["id","prediction"] or [r["id"] for r in rows]!=ids or set(gold)!=set(ids):
@@ -52,13 +53,13 @@ def main():
     if any(r["prediction"] not in ("","0","1") or None in r for r in rows):
         raise ValueError("Unexpected prediction format.")
     pred={r["id"]:int(r["prediction"]) for r in rows if r["prediction"]!=""}
-    attempts=[json.loads(line) for line in (HERE/"attempts.jsonl").read_bytes().splitlines()]
+    attempts=[json.loads(line) for line in (run_dir/"attempts.jsonl").read_bytes().splitlines()]
     all_terminal=[e for e in attempts if e["outcome"] in ("valid","invalid")]
     if [e["id"] for e in all_terminal]!=ids or any(e["prediction"]!=pred.get(e["id"]) for e in all_terminal):
         raise ValueError("Locked predictions disagree with the recorded responses.")
-    prompt=(HERE/"prompt.txt").read_text()
+    prompt=(run_dir/"prompt.txt").read_text()
     if (evaluate.digest((HERE/"inputs.jsonl").read_bytes())!=config["inputs_sha256"]
-            or evaluate.digest((HERE/"prompt.txt").read_bytes())!=config["prompt_sha256"]):
+            or evaluate.digest((run_dir/"prompt.txt").read_bytes())!=config["prompt_sha256"]):
         raise ValueError("Frozen prompt or inputs changed.")
     for row,event in zip(inputs,all_terminal):
         request={**config["request"],"instructions":prompt,"input":row["text"]}
@@ -75,15 +76,31 @@ def main():
     for key,agree in [("unanimous",True),("split",False)]:
         subset=[r["id"] for r in originals if (len({r["diego"],r["chen"],r["ninja"]})==1)==agree]
         grouped[key]={"correct":sum(pred.get(uid)==gold[uid] for uid in subset),"n":len(subset)}
+    if paired:
+        # Use v1's recorded decisions, joined by review ID, rather than rerunning it.
+        previous = evaluate.load_predictions((HERE/"predictions.csv").read_bytes(),gold)
+        with (HERE/"comparison.csv").open(newline="") as f:
+            previous_rows = {row["id"]:row for row in csv.DictReader(f)}
+        assert set(previous_rows)==set(ids)
+        transitions = Counter()
     name={0:"TN",1:"TP"}
     out=io.StringIO(newline="")
     table=csv.writer(out,lineterminator="\n")
-    table.writerow(["id","gold","constant_0","sol_prediction","sol_outcome"])
+    if paired:
+        table.writerow(["id","gold","v1_prediction","v2_prediction","v1_outcome","v2_outcome"])
+    else:
+        table.writerow(["id","gold","constant_0","sol_prediction","sol_outcome"])
     example_ids={}
     for uid in ids:
         y, guess=gold[uid],pred.get(uid)
         kind=("invalid" if guess is None else name[y] if y==guess else "FP" if guess else "FN")
-        table.writerow([uid,y,0,guess,kind])
+        if paired:
+            old = previous_rows[uid]
+            assert int(old["gold"])==y and int(old["sol_prediction"])==previous[uid]
+            transitions[(old["sol_outcome"],kind)] += 1
+            table.writerow([uid,y,previous[uid],guess,old["sol_outcome"],kind])
+        else:
+            table.writerow([uid,y,0,guess,kind])
         example_ids.setdefault(kind,uid)
     tokens={field:sum((e.get("usage") or {}).get(field,0) for e in all_terminal) for field in ("input_tokens","output_tokens","total_tokens")}
     reference=condition(gold,{uid:0 for uid in ids})
@@ -100,10 +117,16 @@ def main():
                  "attempt_counts":dict(Counter(e["outcome"] for e in attempts)),
                  "error_counts":dict(Counter(e["error_code"] for e in attempts if e.get("error_code"))),
                  "usage_on_completed_http_responses":tokens}}
-    save("comparison.csv",out.getvalue())
-    save("metrics.json",json.dumps(metrics,indent=2,allow_nan=False)+"\n")
+    if paired:
+        metrics["v1_predictions_sha256"] = evaluate.digest((HERE/"predictions.csv").read_bytes())
+        metrics["paired_outcomes"] = [{"v1":a,"v2":b,"count":n} for (a,b),n in sorted(transitions.items())]
+    save(run_dir/"comparison.csv",out.getvalue())
+    save(run_dir/"metrics.json",json.dumps(metrics,indent=2,allow_nan=False)+"\n")
     print(f"{sol['all_correct']}/{len(gold)} correct. Coverage {len(pred)}/{len(gold)}.")
 
 
 if __name__=="__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version",choices=["v1","v2"],default="v1")
+    version = parser.parse_args().version
+    main(HERE if version == "v1" else HERE.with_name("sol-6.2-v2"))
