@@ -19,6 +19,63 @@ HERE = Path(__file__).resolve().parent
 URL_HOST = "api.openai.com"
 
 
+KEYCHAIN_SERVICE = b"Steam Review Annotation - OpenAI"
+KEYCHAIN_ACCOUNT = b"study-api-key"
+
+
+def private_key_prompt():
+    if not sys.stdin.isatty():
+        raise ValueError("Open an interactive Terminal to enter the study key privately.")
+    key = getpass.getpass("OpenAI project API key (hidden): ").strip()
+    if not key.startswith("sk-") or any(c.isspace() for c in key):
+        raise ValueError("Enter the full OpenAI project secret beginning with sk-.")
+    return key
+
+
+def project_key(remember=False):
+    """Use an explicit environment key or the study's generic macOS Keychain item."""
+    if os.environ.get("OPENAI_API_KEY") and not remember:
+        return os.environ["OPENAI_API_KEY"]
+    if sys.platform != "darwin":
+        if remember:
+            raise ValueError("--remember-key requires macOS Keychain.")
+        return private_key_prompt()
+
+    import ctypes as c
+    security = c.CDLL("/System/Library/Frameworks/Security.framework/Security")
+    prefix = [c.c_void_p, c.c_uint32, c.c_char_p, c.c_uint32, c.c_char_p]
+    lookup = security.SecKeychainFindGenericPassword
+    lookup.argtypes = prefix + [c.POINTER(c.c_uint32), c.POINTER(c.c_void_p), c.c_void_p]
+    lookup.restype = c.c_int32
+    service, account = KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT
+    identity = (None, len(service), service, len(account), account)
+    length, secret = c.c_uint32(), c.c_void_p()
+    status = lookup(*identity, c.byref(length), c.byref(secret), None)
+    if status == 0:
+        try:
+            return c.string_at(secret, length.value).decode("utf-8")
+        finally:
+            release = security.SecKeychainItemFreeContent
+            release.argtypes = [c.c_void_p, c.c_void_p]
+            release(None, secret)
+    if status != -25300:  # errSecItemNotFound
+        raise ValueError(f"macOS Keychain lookup returned status {status}. Unlock the login keychain or allow the study runner to access the item.")
+    if not remember:
+        return private_key_prompt()
+    key = os.environ.get("OPENAI_API_KEY") or private_key_prompt()
+    if not key.startswith("sk-") or any(ch.isspace() for ch in key):
+        raise ValueError("Enter a valid project secret.")
+    data = key.encode("utf-8")
+    add = security.SecKeychainAddGenericPassword
+    add.argtypes = prefix + [c.c_uint32, c.c_char_p, c.c_void_p]
+    add.restype = c.c_int32
+    status = add(*identity, len(data), data, None)
+    if status:
+        raise ValueError(f"macOS Keychain could not save the study key (status {status}).")
+    print("Saved the study key in macOS Keychain.", flush=True)
+    return key
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -147,7 +204,7 @@ def classify(row, config, prompt, key, signature, journal):
     raise ValueError(f"Transport/rate-limit attempts exhausted for {review_id}.")
 
 
-def main(run_dir=HERE, inputs_path=HERE/"inputs.jsonl", key=None):
+def main(run_dir=HERE, inputs_path=HERE/"inputs.jsonl", key=None, remember=False):
     journal = HERE.parents[1] / ".local" / (run_dir.name+"-attempts")
     config_bytes=(run_dir/"config.json").read_bytes()
     config=json.loads(config_bytes)
@@ -161,7 +218,7 @@ def main(run_dir=HERE, inputs_path=HERE/"inputs.jsonl", key=None):
         raise ValueError("Unexpected input IDs or fields.")
     if config["endpoint"]!="https://api.openai.com/v1/responses" or config["request"]["model"]!="gpt-6.2-sol":
         raise ValueError("Unexpected provider or model.")
-    key=key or os.environ.get("OPENAI_API_KEY") or getpass.getpass("OpenAI project API key (hidden): ").strip()
+    key=key or project_key(remember)
     if not key.startswith("sk-") or any(c.isspace() for c in key):
         raise ValueError("Enter the complete secret API key beginning with sk-. A tracking ID cannot authenticate.")
     journal.mkdir(mode=0o700,parents=True,exist_ok=True)
@@ -182,10 +239,12 @@ def main(run_dir=HERE, inputs_path=HERE/"inputs.jsonl", key=None):
 if __name__=="__main__":
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--version", choices=["v1","v2","v3","v4","v5","v6","v7"], default="v1")
-    version = args.parse_args().version
+    args.add_argument("--remember-key", action="store_true", help="Save the study key to macOS Keychain on first use.")
+    options = args.parse_args()
+    version = options.version
     run_dir = HERE if version == "v1" else HERE.with_name("sol-6.2-"+version)
     try:
-        main(run_dir)
+        main(run_dir, remember=options.remember_key)
     except (ValueError,OSError) as e:
         diagnostic = HERE.parents[1] / ".local" / (run_dir.name+"-status.txt")
         diagnostic.parent.mkdir(parents=True,exist_ok=True)

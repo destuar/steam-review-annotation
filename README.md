@@ -85,6 +85,8 @@ Open http://127.0.0.1:8000. The dashboard reopens the saved coordinator workspac
 
 The team ran six versions of GPT-6.2 Sol on the same 100 reviews during iterative prompt optimization. The history links each frozen prompt to its predictions and scores. The CSV includes full-precision metrics and commit identifiers for figures and slides. [Prompt and performance history](runs/PROMPT-HISTORY.md) · [Comparison CSV](runs/prompt-history.csv) · [Round 6 results](runs/sol-6.2-v6/RESULTS.md)
 
+On macOS, run the selected development version once with `--remember-key` to save the OpenAI project key in the login Keychain. Subsequent development and validation runs use the item named **Steam Review Annotation - OpenAI**. Use the same Python installation when running the study. macOS may request permission to read the item. You can change or remove it in Keychain Access. The runner also accepts an existing `OPENAI_API_KEY` environment variable. Human annotation requires no API key.
+
 The completed [Checkpoint 2 experiment](runs/sol-6.2/CHECKPOINT-2.md) compares GPT-6.2 Sol with the majority-vote gold set and a constant reference. It includes all 100 predictions, the confusion matrix, representative errors and instructions for replaying the analysis offline.
 
 Use the fixed main sample exactly once for the planned evaluation. Choose and record the model version, prompt, output mapping, decoding settings and invalid-output policy before seeing human labels. Develop prompts on different reviews. After a prompt is changed in light of these results, treat performance on these 100 as exploratory.

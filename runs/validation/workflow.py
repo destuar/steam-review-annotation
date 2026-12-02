@@ -1,11 +1,9 @@
 """Lock majority gold, collect blinded validation responses, then score all six versions."""
 import argparse
 import csv
-import getpass
 import importlib.util
 import io
 import json
-import os
 from pathlib import Path
 import random
 import subprocess
@@ -80,7 +78,7 @@ def materials(version, study, inputs):
 
 def predict(study, inputs):
     runner.publish(INPUTS, inputs)
-    key = os.environ.get("OPENAI_API_KEY") or getpass.getpass("OpenAI project API key (hidden): ").strip()
+    key = runner.project_key()
     for version in VERSIONS:
         folder, prompt, cfg = materials(version, study, inputs)
         folder.mkdir(exist_ok=True)

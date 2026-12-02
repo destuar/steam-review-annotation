@@ -38,7 +38,7 @@ git add runs/validation/gold.csv
 git commit -m "Freeze validation majority gold from three independent returns"
 ```
 
-3. Run the six frozen versions as a single batch. This step sends up to 600 initial requests and prompts privately for the API key once. The request runner records timestamps, provider responses, hashes, usage and retry outcomes separately for each version. Rerunning after an interruption reuses confirmed responses. An unconfirmed in-flight call requires inspecting the local journal before retrying.
+3. Run the six frozen versions as a single batch. This step sends up to 600 initial requests and reuses the saved study credential on macOS or prompts privately for the API key once. The request runner records timestamps, provider responses, hashes, usage and retry outcomes separately for each version. Rerunning after an interruption reuses confirmed responses. An unconfirmed in-flight call requires inspecting the local journal before retrying.
 
 ```sh
 python3 runs/validation/workflow.py predict
