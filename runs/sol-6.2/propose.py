@@ -57,17 +57,33 @@ def draft(n, output):
             other = max(candidates,key=similarity)
             contrasts[other["id"]] = {"majority":int(other["gold"]), "text":texts[other["id"]]}
     history = []
+    prior_decisions = []
     for i in range(1, n+1):
         folder = version_dir(i)
         score = json.loads((folder/"metrics.json").read_bytes())["sol"]["covered_metrics"]
+        prior_decisions.append({r["id"]:r["prediction"] for r in rows(folder/"predictions.csv")})
         history.append({"version":i, "f1":score["per_class"]["useful"]["f1"], "matrix":score["confusion"]["counts"]})
     best = max(history, key=lambda row:row["f1"])["version"]
     payload = {"previous_prompt":(previous/"prompt.txt").read_text(),"development_history":history,
                "all_previous_errors":errors, "correct_contrasts":list(contrasts.values())}
     if best != n:
         payload["best_earlier_prompt"] = (version_dir(best)/"prompt.txt").read_text()
+    instruction = INSTRUCTIONS
+    if n >= 12:
+        best_prompt = (version_dir(best)/"prompt.txt").read_text()
+        end_examples = "Useful · “I keep fighting the same enemies in every abandoned outpost.”"
+        body = best_prompt.split(end_examples, 1)[1].strip()
+        for item, error in zip(errors, misses):
+            uid = error["id"]
+            item["predicted_by_version"] = [p[uid] for p in prior_decisions]
+        anchor = {r["id"]:r for r in rows(version_dir(best)/"comparison.csv")}
+        payload["champion_version"] = best
+        payload["champion_errors_outside_current_misses"] = [
+            {"text":texts[uid], "majority":int(r["gold"])} for uid,r in anchor.items()
+            if r[f"v{best}_outcome"] in ("FP","FN") and uid not in {e["id"] for e in misses}]
+        instruction += """\nFor this round, the program will preserve the complete strongest earlier prompt verbatim and append your edit. Return ONLY a concise addendum in the instructions field, up to 180 words, rather than rewriting that prompt. Preserve the remaining fields as requested. Compare each miss to prior-version behavior and the champion's other errors. Identify one general evidence distinction that covers multiple errors, and guard the opposite class. Make it clear how to resolve conflicting rules in close cases. Synthetic illustrations must use a different domain from the reviewed examples. An addendum can sharpen when to reject superficial claims as well as when to accept a substantive design argument."""
     req = {"model":"gpt-6.2-sol","reasoning":{"effort":"medium"},"tools":[],"store":False,"max_output_tokens":9000,
-           "instructions":INSTRUCTIONS,"input":json.dumps(payload,ensure_ascii=False),
+           "instructions":instruction,"input":json.dumps(payload,ensure_ascii=False),
            "text":{"format":{"type":"json_schema","name":"prompt_revision","strict":True,"schema":{
                "type":"object","properties":FIELDS,"required":list(FIELDS),"additionalProperties":False}}}}
     output.mkdir(parents=True, exist_ok=True)
@@ -99,6 +115,12 @@ def draft(n, output):
     excerpts=spans(candidate)
     if any(excerpts & spans(t) for t in texts.values()):
         raise ValueError("Generated instructions repeat a passage from a development review.")
+    if n >= 12:
+        if len(candidate.split()) > 230:
+            raise ValueError("Proposed addendum exceeds its word budget.")
+        proposal["addendum"] = candidate
+        proposal["anchor_version"] = best
+        proposal["instructions"] = body + "\n\nAdditional decision guidance\n" + candidate + "\nReturn only the binary label in the required JSON format."
     api.publish(output/"proposal.json",api.encoded(proposal))
     print(f"Reviewed every one of {len(errors)} misses and proposed a revision for v{n+1}.")
 
