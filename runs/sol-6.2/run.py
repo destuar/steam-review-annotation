@@ -1,0 +1,175 @@
+"""Run the pre-specified text-only OpenAI condition. No gold file is opened here."""
+import csv
+import getpass
+import hashlib
+import http.client
+import io
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import time
+from datetime import datetime, timezone
+
+HERE = Path(__file__).resolve().parent
+JOURNAL = HERE.parents[1] / ".local" / "sol-6.2-attempts"
+URL_HOST = "api.openai.com"
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encoded(value):
+    return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+
+
+def publish(path, data):
+    """Safe to resume after interruption. A different existing artifact is an error."""
+    if path.exists():
+        if path.read_bytes() != data:
+            raise ValueError(f"Existing {path.name} differs from the reconstructed output.")
+        return
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+    with tmp.open("xb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    try:
+        os.link(tmp, path)
+    finally:
+        tmp.unlink()
+
+
+def call(body, key, timeout):
+    conn = http.client.HTTPSConnection(URL_HOST, timeout=timeout)
+    try:
+        conn.request("POST", "/v1/responses", body=body, headers={
+            "Authorization":"Bearer "+key, "Content-Type":"application/json"})
+        response = conn.getresponse()
+        status = response.status
+        rid = response.getheader("x-request-id")
+        raw = response.read()
+        try:
+            data = json.loads(raw)
+        except (ValueError, UnicodeDecodeError):
+            data = {}
+        if status != 200:
+            code = (data.get("error") or {}).get("code") or "unspecified"
+            # Avoid recording server messages, which can quote part of a credential.
+            code = str(code) if re.fullmatch(r"[a-zA-Z0-9_.-]{1,80}",str(code)) else "unspecified"
+            retryable = (status in (408,409,429) or status >= 500) and code not in {
+                "insufficient_quota","billing_hard_limit_reached","usage_limit_reached"}
+            return {"outcome":"transient" if retryable else "access_or_request_error",
+                    "http_status":status,"error_code":code,"request_id":rid}
+        messages = [item for item in data.get("output",[]) if item.get("type") == "message"]
+        pieces = [part for msg in messages for part in msg.get("content",[])]
+        visible = [p.get("text","") for p in pieces if p.get("type") == "output_text"]
+        refusals = [p.get("refusal","") for p in pieces if p.get("type") == "refusal"]
+        text = "".join(visible)
+        try:
+            obj = json.loads(text)
+        except ValueError:
+            obj = None
+        valid = (data.get("status") == "completed" and not refusals and isinstance(obj,dict)
+                 and set(obj) == {"label"} and type(obj["label"]) is int and obj["label"] in (0,1))
+        return {"outcome":"valid" if valid else "invalid","prediction":obj["label"] if valid else None,
+                "http_status":status,"request_id":rid,"response_id":data.get("id"),
+                "model":data.get("model"),"service_tier":data.get("service_tier"),"provider_created_at":data.get("created_at"),
+                "status":data.get("status"),"incomplete_details":data.get("incomplete_details"),
+                "output_text":text,"refusals":refusals,"usage":data.get("usage")}
+    except (OSError,http.client.HTTPException) as exc:
+        return {"outcome":"transient","error_code":type(exc).__name__}
+    finally:
+        conn.close()
+
+
+def classify(row, config, prompt, key, signature):
+    body = encoded({**config["request"], "instructions":prompt, "input":row["text"]})
+    review_id = row["id"]
+    prior = []
+    for path in sorted(JOURNAL.glob(review_id+".*.json")):
+        event=json.loads(path.read_bytes())
+        if event["request_sha256"] != digest(body) or event["protocol_sha256"] != signature:
+            raise ValueError("Prior attempt used different inputs or settings.")
+        if event["outcome"] == "started":
+            raise ValueError(f"Unconfirmed in-flight attempt for {review_id}. Inspect the journal before any retry.")
+        prior.append(event)
+    terminal = {"valid","invalid"}
+    if prior and prior[-1]["outcome"] in terminal:
+        return prior
+    transient_count = sum(e["outcome"]=="transient" for e in prior)
+    limit = config["max_transient_attempts"]
+    while transient_count < limit:
+        attempt = len(prior)+1
+        path = JOURNAL/f"{review_id}.{attempt:04d}.json"
+        event = {"id":review_id,"attempt":attempt,"started_utc":now(),"request_sha256":digest(body),
+                 "protocol_sha256":signature,"outcome":"started"}
+        with path.open("xb") as f:
+            f.write(encoded(event))
+            f.flush()
+            os.fsync(f.fileno())
+        result = call(body,key,config["timeout_seconds"])
+        model = result.get("model") or ""
+        if result["outcome"] in terminal and model != config["request"]["model"] and not model.startswith(config["request"]["model"]+"-"):
+            result["outcome"] = "unexpected_model"
+        event.update(result,finished_utc=now())
+        tmp = path.with_suffix(".tmp")
+        with tmp.open("wb") as f:
+            f.write(encoded(event))
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp,path)
+        prior.append(event)
+        if event["outcome"] in terminal:
+            return prior
+        if event["outcome"] != "transient":
+            raise ValueError(f"Stopped at {review_id}: {event.get('http_status')} {event.get('error_code',event['outcome'])}.")
+        transient_count += 1
+        if transient_count < limit:
+            time.sleep(2**transient_count)
+    raise ValueError(f"Transport/rate-limit attempts exhausted for {review_id}.")
+
+
+def main():
+    config_bytes=(HERE/"config.json").read_bytes()
+    config=json.loads(config_bytes)
+    inputs=(HERE/"inputs.jsonl").read_bytes()
+    prompt=(HERE/"prompt.txt").read_bytes()
+    if digest(inputs)!=config["inputs_sha256"] or digest(prompt)!=config["prompt_sha256"]:
+        raise ValueError("The inputs or prompt differ from the frozen hashes.")
+    rows=[json.loads(s) for s in inputs.splitlines()]
+    if (len(rows)!=config["n"] or len({r["id"] for r in rows})!=len(rows)
+            or any(set(r)!={"id","text"} or not re.fullmatch(r"[0-9]+-[0-9]+",r["id"]) for r in rows)):
+        raise ValueError("Unexpected input IDs or fields.")
+    if config["endpoint"]!="https://api.openai.com/v1/responses" or config["request"]["model"]!="gpt-6.2-sol":
+        raise ValueError("Unexpected provider or model.")
+    key=os.environ.get("OPENAI_API_KEY") or getpass.getpass("OpenAI project API key (hidden): ").strip()
+    if not key.startswith("sk-") or any(c.isspace() for c in key):
+        raise ValueError("Enter the complete secret API key beginning with sk-. A tracking ID cannot authenticate.")
+    JOURNAL.mkdir(mode=0o700,parents=True,exist_ok=True)
+    history=[]
+    pred_buffer=io.StringIO(newline="")
+    writer=csv.writer(pred_buffer,lineterminator="\n")
+    writer.writerow(["id","prediction"])
+    for row in rows:
+        events=classify(row,config,prompt.decode(),key,digest(config_bytes))
+        history.extend(events)
+        last=events[-1]
+        writer.writerow([row["id"],last["prediction"]])
+    publish(HERE/"attempts.jsonl",b"".join(encoded(e) for e in history))
+    publish(HERE/"predictions.csv",pred_buffer.getvalue().encode())
+    print(f"Locked predictions for {len(rows)} reviews.",flush=True)
+
+
+if __name__=="__main__":
+    try:
+        main()
+    except (ValueError,OSError) as e:
+        print(str(e),file=sys.stderr)
+        sys.exit(1)
