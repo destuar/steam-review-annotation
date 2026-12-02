@@ -2,6 +2,8 @@
 
 The validation unit is one previously uncoded English-tagged Steam review. Diego, Chen and Ninja submitted 100 ratings each under the original M1 codebook. Diego confirmed he personally coded all 100, including the final 88. The development set remains the original 100. The primary validation comparison is useful-class F1 for v6 versus v1. The validation analysis reports all 15 archived versions, including the original six, with useful precision, recall, confusion counts and coverage. Full recall was the v6 development target. [Development history](../PROMPT-HISTORY.md)
 
+All 15 versions have now been scored against the frozen majority gold. The results and figure can be reproduced offline from this checkout. [Validation report and figure](RESULTS.md) · [Plot-ready CSV](scores.csv) · [Majority gold](gold.csv)
+
 ## Reopen your assignment
 
 From your repository clone, run the following commands. Chen and Ninja replace `diego` with their own name.
@@ -11,7 +13,7 @@ git pull --ff-only origin main
 python3 run.py --rater diego
 ```
 
-Stop any older annotation server first. The same named command now selects validation by default. Open the printed localhost URL. Diego uses port 8101, Chen 8102 and Ninja 8103. Each assignment starts with 100 unrated reviews in its own order. Read M1, save each rating and download progress when pausing. The same command resumes your saved ratings. When finished, click **Finalize assignment**. Once everyone has finalized independently, use the Git commands on your completion screen to push your own return. The study ID for this round is `0a9b17e7-b5f2-46c0-9b39-98190756e622`. The original development returns have their own study ID. [Shared save and recovery instructions](../../README.md#save-pause-and-resume)
+Stop any older annotation server first. The same named command now selects validation by default. Open the printed localhost URL. Diego uses port 8101, Chen 8102 and Ninja 8103. Each assignment presents the same 100 reviews in the rater’s own order. Read M1, save each rating and download progress when pausing. The same command resumes your saved ratings. When finished, click **Finalize assignment**. Once everyone has finalized independently, use the Git commands on your completion screen to push your own return. The study ID for this round is `0a9b17e7-b5f2-46c0-9b39-98190756e622`. The original development returns have their own study ID. [Shared save and recovery instructions](../../README.md#save-pause-and-resume)
 
 ## Sample and blinding
 

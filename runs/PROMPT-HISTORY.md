@@ -20,13 +20,13 @@
 | v14 | 94 | 34 | 6 | 0 | 82.35% | 100.00% | 0.903 | 0.930 |
 | v15 | 98 | 30 | 2 | 0 | 93.33% | 100.00% | 0.966 | 0.976 |
 
-The optimization stopped at v15, the first run above 0.95 development useful F1. All 28 human-useful reviews were retrieved and two of 72 human negatives were flagged. The unchanged validation protocol prespecifies v1–v6. [Stopping rule and optimization method](sol-6.2/OPTIMIZATION.md) · [V15 errors](sol-6.2-v15/errors.csv)
+The optimization stopped at v15, the first run above 0.95 development useful F1. All 28 human-useful reviews were retrieved and two of 72 human negatives were flagged. The original validation comparison prespecified v1–v6. The team extended the comparison to all 15 frozen versions before validation inference. [Stopping rule and optimization method](sol-6.2/OPTIMIZATION.md) · [V15 errors](sol-6.2-v15/errors.csv)
 
 The constant-0 reference scored 72/100, retained no reviews and had macro-F1 0.419. Precision for its useful predictions is undefined.
 
 ![Development useful F1 across development prompt versions](development-useful-f1.png)
 
-The independent validation assignment and prespecified F1 comparison are documented separately. [Validation protocol](validation/README.md)
+All 15 versions have since been evaluated on the independent 100-review validation set. [Development and validation F1 chart and results](validation/RESULTS.md) · [Validation protocol](validation/README.md)
 
 ## Versioned artifacts
 
@@ -52,6 +52,6 @@ The independent validation assignment and prespecified F1 comparison are documen
 
 Each API request contained one review text and one frozen prompt. All versions used the same input order, low reasoning effort and strict binary output schema. The provider returned the model alias. Sampling used provider defaults, so a new API run may differ. Raw response records and per-review comparisons are stored beside each version’s metrics.
 
-V1 was frozen before its first inference, after the human gold summaries were known. V2 through v15 used earlier errors on this sample for prompt development. The differences describe paired runs on these reviews. An independent human-coded sample is needed to assess performance on unseen reviews.
+V1 was frozen before its first inference, after the human gold summaries were known. V2 through v15 used earlier errors on this sample for prompt development. The differences describe paired runs on these reviews. Performance on the second human-coded sample is reported in the validation results linked above.
 
 Replay an archived score offline with `python3 runs/sol-6.2/compare.py --version v15`, substituting the desired version.

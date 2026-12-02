@@ -1,0 +1,64 @@
+{
+  "version": "v14",
+  "study": "0a9b17e7-b5f2-46c0-9b39-98190756e622",
+  "n": 100,
+  "valid": 100,
+  "gold_useful": 24,
+  "gold_sha256": "b13b7df8aa1a02411967f9e00c1c41f5ff84b3a03682a242f287223ad21ed669",
+  "prompt_sha256": "5ee671050f9dd3cb2c56b74aa8a589f6ec0d3cb0688c49b97790863eb3f2a64d",
+  "predictions_sha256": "228884714856e998d2bda2bb22b8d4b357b1bac702ccbb7def75e4ac4a2fa4aa",
+  "covered_metrics": {
+    "n": 100,
+    "correct": 83,
+    "accuracy": 0.83,
+    "accuracy_wilson_95": [
+      0.7445199523239887,
+      0.8910643388594006
+    ],
+    "confusion": {
+      "order": [
+        "non_useful",
+        "useful"
+      ],
+      "rows": "human gold",
+      "columns": "model",
+      "counts": [
+        [
+          59,
+          17
+        ],
+        [
+          0,
+          24
+        ]
+      ]
+    },
+    "per_class": {
+      "non_useful": {
+        "support": 76,
+        "predicted": 59,
+        "precision": 1.0,
+        "recall": 0.7763157894736842,
+        "f1": 0.8740740740740741
+      },
+      "useful": {
+        "support": 24,
+        "predicted": 41,
+        "precision": 0.5853658536585366,
+        "recall": 1.0,
+        "f1": 0.7384615384615385
+      }
+    },
+    "macro_f1": 0.8062678062678064,
+    "observed_majority_class_accuracy": 0.76,
+    "interval_note": "Approximate review-level Wilson interval; ignores stratification and repeated wording.",
+    "undefined_note": "Undefined ratios are null. Macro-F1 requires both classes in the human gold set."
+  },
+  "useful_f1": 0.7384615384615385,
+  "useful_f1_bootstrap_95": [
+    0.6037586103623839,
+    0.8485056039850559
+  ],
+  "development_useful_f1": 0.9032258064516129,
+  "invalid_ids": []
+}

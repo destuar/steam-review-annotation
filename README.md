@@ -1,8 +1,8 @@
 # Steam review annotation
 
-Diego, Chen and Ninja coded 100 Starfield reviews to develop a classifier for feedback useful to game developers. A second, independent set of 100 reviews is ready for human validation coding.
+Diego, Chen and Ninja coded two separate sets of 100 Starfield reviews to evaluate which feedback is useful to game developers. The team optimized 15 prompts on the first set and evaluated all 15 against majority vote on the second. The development-selected V15 scored 0.966 useful F1 on development and 0.767 on validation. [Validation results and chart](runs/validation/RESULTS.md) · [Plot-ready scores](runs/validation/scores.csv) · [Validation gold](runs/validation/gold.csv)
 
-## Start the new validation round
+## Open the validation assignment
 
 ```sh
 git pull --ff-only origin main
@@ -11,7 +11,7 @@ python3 run.py --rater diego
 
 Stop any older server with Ctrl+C before pulling. Chen runs `python3 run.py --rater chen` and Ninja runs `python3 run.py --rater ninja`. Open the printed address (Diego 8101, Chen 8102, Ninja 8103), label the 100 reviews independently, and follow the completion screen to push your validation return when all three raters have finalized. The validation round has separate assignments and saved progress. [Validation instructions, sampling and F1 analysis](runs/validation/README.md)
 
-## Final codes for the 100-review study
+## Final codes for the development study
 
 After comparing the three independent submissions, Diego selected majority vote for reconciliation. A review received code `1` (useful) if at least two raters voted useful and code `0` (not useful) otherwise. This produced **28 useful** and **72 not useful** reviews. All 31 split votes and the one flagged unanimous vote have a recorded decision.
 
