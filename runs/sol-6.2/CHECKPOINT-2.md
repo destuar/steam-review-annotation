@@ -2,7 +2,30 @@
 
 **Diego Estuar, Chen Yun Wen and Ninja · December 1, 2026 (Pacific)**
 
-GPT-6.2 Sol recovered 27 of the 28 Starfield reviews the team labeled useful. It retained 56 reviews for a developer to inspect, including 29 the team labeled not useful. This run supports testing Sol as a first-pass filter with human review. Its 48.2% useful-class precision gives little support for automatically treating retained reviews as gold labels.
+We evaluated 15 versions of GPT-6.2 Sol for finding actionable developer feedback in Starfield reviews. Diego, Chen and Ninja each coded the same 200 distinct reviews. Majority vote produced separate reference sets of 100 for prompt development and 100 for held-out validation. The development-selected V15 found 23 of the 24 useful validation reviews and retained 13 of the 76 non-useful ones. A developer would read 36 reviews to find those 23.
+
+[Checkpoint submission PDF](../../results/checkpoint-2/checkpoint-two.pdf) · [Editable Word copy](../../results/checkpoint-2/checkpoint-two.docx) · [Validation report](../validation/RESULTS.md) · [All 15 scores](../validation/scores.csv)
+
+## Held-out validation
+
+Both sets had 69 unanimous and 31 split votes. Development gold contained 28 useful reviews and validation gold contained 24. Before reconciliation, validation agreement was 72% for Diego–Chen (Cohen’s κ 0.323), 81% for Diego–Ninja (κ 0.573) and 85% for Chen–Ninja (κ 0.551). The validation draw excluded development IDs, known authors and matching normalized text. [Original validation votes and gold](../validation/gold.csv)
+
+| Prompt | Development F1 | Validation F1 | Validation precision | Validation recall | False positives | False negatives |
+|---|---:|---:|---:|---:|---:|---:|
+| V1 · original | 0.643 | 0.545 | 37.5% | 100.0% | 40 | 0 |
+| V6 · primary comparison | 0.757 | 0.686 | 52.2% | 100.0% | 22 | 0 |
+| V9 · highest observed validation F1 | 0.915 | 0.852 | 76.7% | 95.8% | 7 | 1 |
+| V15 · selected on development | 0.966 | 0.767 | 63.9% | 95.8% | 13 | 1 |
+
+![Useful-class F1 on development and validation with pointwise validation intervals](../validation/useful-f1.png)
+
+V6 improved held-out F1 over V1 by **0.140** (primary comparison, paired 95% interval +0.083 to +0.207). V15 improved it by **0.221** (secondary comparison, +0.129 to +0.313). We added the V7–V15 comparisons before validation inference and locked all 1,500 predictions before scoring. V9’s observed peak is descriptive. Selecting it after seeing this curve would require a fresh human-coded test.
+
+The pale band describes sensitivity to which 100 reviews were sampled. We drew 2,000 bootstrap samples with replacement within playtime bands and recalculated F1 using the existing gold labels and predictions. The middle 95% of V15’s resampled scores ran from 0.630 to 0.871. We used the same draws for each prompt to estimate paired changes. This offline analysis involved 100 distinct validation reviews and 1,500 original model calls. [Scoring and offline reproduction](../validation/README.md)
+
+## Development experiment log
+
+The sections below preserve the original V1 baseline, predictions and examples. In subsequent rounds we revised the prompt after examining development errors while holding the model, rubric, scoring and 100 texts fixed. V15 first cleared the 0.95 development stopping criterion. [All 15 archived prompts and results](../PROMPT-HISTORY.md)
 
 ## 1. Working repository and methods
 
@@ -10,7 +33,7 @@ One observation was one English-tagged Starfield review. The frozen study drew 1
 
 Diego, Chen and Ninja independently coded all 100. The team used majority vote after examining agreement. Sixty-nine reviews were unanimous and 31 split 2–1. One unanimous review had a flag and kept its majority label. The gold set has 28 useful and 72 not useful. Before reconciliation, Diego–Chen agreed on 74% (Cohen’s κ 0.443), Diego–Ninja on 79% (κ 0.551), and Chen–Ninja on 85% (κ 0.570). Three-rater Fleiss’ κ was 0.505 (95% stratified bootstrap interval 0.338–0.639). These labels measure the team’s interpretation of usefulness to a developer. [Gold codes](../../results/gold/final-codes.csv)
 
-**Experiment log.** The constant reference predicted 0 for every ID. Sol classified each complete cleaned text separately with the M1 rules and the original codebook examples. The ID stayed local. Both configurations used the same units, gold labels and scoring rules. There was no model fitting, prompt search or study-specific labeled demonstration. The team and protocol author had already seen human-label prevalence and agreement. No human judgments, notes, class counts or prior responses were included in the API requests. [Frozen protocol](PROTOCOL.md) · [Exact prompt](prompt.txt) · [Request settings](config.json)
+**Experiment log.** The constant reference predicted 0 for every ID. Sol classified each complete cleaned text separately with the M1 rules and the original codebook examples. The ID stayed local. Both configurations used the same units, gold labels and scoring rules. For this initial run we used the codebook prompt directly, with no model fitting or study-specific labeled demonstrations. The team and protocol author had already seen human-label prevalence and agreement. No human judgments, notes, class counts or prior responses were included in the API requests. [Frozen protocol](PROTOCOL.md) · [Exact prompt](prompt.txt) · [Request settings](config.json)
 
 | Stage | Record |
 |---|---|
@@ -23,7 +46,7 @@ Diego, Chen and Ninja independently coded all 100. The team used majority vote a
 
 [Blinded inputs](inputs.jsonl) · [API attempts and outputs](attempts.jsonl) · [Locked predictions](predictions.csv)
 
-## 2. Initial results
+## 2. Initial development results for V1
 
 | Condition | Correct / 100 | Retained | Useful precision | Useful recall | Useful F1 | Macro-F1 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -50,20 +73,18 @@ Sol scored two percentage points below the constant reference on accuracy and 0.
 
 ## 3. Progress and next steps
 
-**Midpoint status.** The corpus, annotation workflow, independent ratings, majority labels, constant reference and initial LLM labeling experiment are complete. The proposed downstream TF-IDF and sentence-embedding classifiers still need development and separate training data. This experiment evaluated the proposed labeling step. It did not train those classifiers or assign labels to the remaining corpus.
+**Checkpoint One feedback.** We completed both rounds of independent coding, majority reconciliation, prompt optimization on development, and held-out evaluation. The reference labels capture the three researchers’ judgment about usefulness. An external developer can help establish whether a review points to a decision worth making. For example, V15 retained a report of repeated blue-screen crashes (1716740-146215295) that all three raters coded 0. Its one missed useful review mentioned sparse settings and a trading imbalance (1716740-146263461). [Validation texts](../validation/inputs.jsonl) · [V15 predictions](../validation/validation-sol-6.2-v15/predictions.csv)
 
-**Developer usefulness and data separation.** Checkpoint One feedback questioned whether agreement among researchers establishes value for developers. M1 now makes the target concrete and the review-level examples expose its boundaries. Independent developer validation remains open. Any follow-up prompt design or threshold selection should use separate development reviews. Keep these 100 human-coded reviews out of downstream training, and group repeated authors and duplicate texts before splitting. Accuracy against model-generated training labels alone cannot validate agreement with human judgment.
-
-| Before Module 13 | Responsibility recorded in the team plan |
+| Before Module 13 | Responsibility and deliverable |
 |---|---|
-| Review the labeling tradeoff and decide whether a human check is required before expanding | Diego runs the labeling evaluation and reviews interpretation with Ninja. |
-| Compare TF-IDF unigrams/bigrams and frozen sentence embeddings with logistic regression on common partitions | Chen leads the model runs. Ninja reviews split integrity and results. |
-| Inspect false positives, false negatives and unstable themes | Ninja leads error analysis and theme stability. Diego reviews interpretation. |
-| Proposed stability check | Repeat the fixed prompt on a separate, prespecified sample and report label flips. For clustering, the team plan proposes five seeds and adjusted Rand agreement. Neither check was run here. |
+| Decide when to expand labeling | All three researchers will agree on tolerable reading workload and missed-feedback rates and seek a blinded developer assessment of retained and rejected reviews. |
+| Check repeatability | Diego with Ninja will rerun a fixed prompt on a prespecified subset and count changed labels. The provider returned a model alias. |
+| Compare downstream classifiers | Chen with Ninja will compare word unigram/bigram TF–IDF and frozen sentence embeddings with logistic regression and a training-majority baseline. Reserve both human sets, group authors and duplicate texts, split additional model-labeled data 60%/20%/20%, and fit preprocessing on training data only. |
+| Interpret errors and prepare the evaluation matrix | Ninja with Diego will audit false positives and misses against split versus unanimous ratings. Any final prompt chosen using validation outcomes needs another independent human-coded test. |
 
-**Midpoint question.** What minimum precision would make the developer review queue worth using, and should a game developer independently code a stratified subset before any large-scale labeling?
+**Midpoint questions.** What precision and recall would justify expanding the developer queue? Would independent developer judgments on both retained and rejected reviews establish whether this filter supports real decisions?
 
-**AI assistance and verification.** Codex implemented and ran the API and scoring workflow at Diego’s direction, prepared this summary and checked the files. Sol produced the 100 model labels. The human reference consists of the three researchers’ original ratings. Verification included matching all 100 IDs, checking the visible API outputs against the saved predictions, reconstructing request hashes from the blinded texts, reproducing the metric counts, and running the repository tests. Team review of the examples and instructor/TA repository access are pending. The audited run supports the checkpoint discussion and has not been submitted to Canvas.
+**AI assistance and verification.** Codex assisted with the app, inference, scoring, prompt revisions and checkpoint. Sol generated predictions and later proposed prompt changes. All three researchers supplied the human reference labels. We checked the inputs, prompt hashes, 1,500 validation responses, confusion counts and scores. One team member will submit in Canvas. Diego will confirm instructor and TA access to the private repository. Both actions still need confirmation.
 
 **Offline replay.** From the repository root, run `python3 runs/sol-6.2/compare.py`. It reuses the project scorer, verifies the response and input records, and checks the saved tables byte for byte. It requires no API key. A new inference run can differ because the provider returned an alias and sampling uses provider defaults. [Scoring code](compare.py) · [Inference code](run.py)
 
