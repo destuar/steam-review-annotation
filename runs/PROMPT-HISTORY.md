@@ -1,6 +1,6 @@
 # Iterative prompt optimization · Sol prompt and performance history
 
-9 prompt versions classified the same 100 Starfield reviews using GPT-6.2 Sol and M1 majority gold (28 useful, 72 not useful). Each version has a frozen prompt, a separate prediction lock before scoring, and a scored release. The archive links below point to immutable Git commits. [Download the comparison as CSV](prompt-history.csv)
+10 prompt versions classified the same 100 Starfield reviews using GPT-6.2 Sol and M1 majority gold (28 useful, 72 not useful). Each version has a frozen prompt, a separate prediction lock before scoring, and a scored release. The archive links below point to immutable Git commits. [Download the comparison as CSV](prompt-history.csv)
 
 | Version | Correct / 100 | Predicted useful | False positives | False negatives | Useful precision | Useful recall | Useful F1 | Macro-F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -13,6 +13,7 @@
 | v7 | 89 | 35 | 9 | 2 | 74.29% | 92.86% | 0.825 | 0.873 |
 | v8 | 89 | 35 | 9 | 2 | 74.29% | 92.86% | 0.825 | 0.873 |
 | v9 | 95 | 31 | 4 | 1 | 87.10% | 96.43% | 0.915 | 0.940 |
+| v10 | 95 | 33 | 5 | 0 | 84.85% | 100.00% | 0.918 | 0.941 |
 
 The constant-0 reference scored 72/100, retained no reviews and had macro-F1 0.419. Precision for its useful predictions is undefined.
 
@@ -33,11 +34,12 @@ The independent validation assignment and prespecified F1 comparison are documen
 | v7 | Require the reviewer to supply a decision-relevant observation, context or bounded request. Use six invented illustrations. | [556202f](https://github.com/destuar/steam-review-annotation/blob/556202ff9026483bf7733607600c426ce77f21d1/runs/sol-6.2-v7/prompt.txt) | [2fa9402](https://github.com/destuar/steam-review-annotation/blob/2fa940212850267f5088d1dfcb04dcc75fc97a2d/runs/sol-6.2-v7/predictions.csv) | [6ccdccb](https://github.com/destuar/steam-review-annotation/blob/6ccdccba747a06489f2f6450c9780e52183da827/runs/sol-6.2-v7/metrics.json) | [Report](https://github.com/destuar/steam-review-annotation/blob/6ccdccba747a06489f2f6450c9780e52183da827/runs/sol-6.2-v7/RESULTS.md) |
 | v8 | Test whether supporting details localize the reported problem or merely describe the player's circumstances. | [0dde26f](https://github.com/destuar/steam-review-annotation/blob/0dde26f51117d087a9e5dc3612478650543122e9/runs/sol-6.2-v8/prompt.txt) | [fa42a6c](https://github.com/destuar/steam-review-annotation/blob/fa42a6c9050c34822745324612f8d39091bf832a/runs/sol-6.2-v8/predictions.csv) | [ca98f6a](https://github.com/destuar/steam-review-annotation/blob/ca98f6ab1995a74ff29654802843790dffa1d27a/runs/sol-6.2-v8/metrics.json) | [Report](https://github.com/destuar/steam-review-annotation/blob/ca98f6ab1995a74ff29654802843790dffa1d27a/runs/sol-6.2-v8/RESULTS.md) |
 | v9 | Distinguish a substantive finding from incidental details and recognize structural observations about play. | [9ed08c2](https://github.com/destuar/steam-review-annotation/blob/9ed08c2bad79d2be1691ca1301a03e782668c212/runs/sol-6.2-v9/prompt.txt) | [55cd70f](https://github.com/destuar/steam-review-annotation/blob/55cd70ff765136b6ea64741d6da61930985c365a/runs/sol-6.2-v9/predictions.csv) | [c722f48](https://github.com/destuar/steam-review-annotation/blob/c722f48cc7c22e5f8b499e055bfaa338e801b6d3/runs/sol-6.2-v9/metrics.json) | [Report](https://github.com/destuar/steam-review-annotation/blob/c722f48cc7c22e5f8b499e055bfaa338e801b6d3/runs/sol-6.2-v9/RESULTS.md) |
+| v10 | The false positives attach specificity to the subject or context rather than the finding. The false negative conveys a design tradeoff at the level of the whole game. Preserve the threshold for evidence while making clear that the evidence need not be at the level of an individual mechanic. | [df85d2f](https://github.com/destuar/steam-review-annotation/blob/df85d2fea3857c6b694853f6a083940fb066fb77/runs/sol-6.2-v10/prompt.txt) | [b293fb2](https://github.com/destuar/steam-review-annotation/blob/b293fb2e0327ea5167d7368d52b374f54b18d6dd/runs/sol-6.2-v10/predictions.csv) | [85c5fd8](https://github.com/destuar/steam-review-annotation/blob/85c5fd8844252382719b4173f402f6d2ba494f97/runs/sol-6.2-v10/metrics.json) | [Report](https://github.com/destuar/steam-review-annotation/blob/85c5fd8844252382719b4173f402f6d2ba494f97/runs/sol-6.2-v10/RESULTS.md) |
 
 ## Reading the comparison
 
 Each API request contained one review text and one frozen prompt. All versions used the same input order, low reasoning effort and strict binary output schema. The provider returned the model alias. Sampling used provider defaults, so a new API run may differ. Raw response records and per-review comparisons are stored beside each version’s metrics.
 
-V1 was frozen before its first inference, after the human gold summaries were known. V2 through v9 used earlier errors on this sample for prompt development. The differences describe paired runs on these reviews. An independent human-coded sample is needed to assess performance on unseen reviews.
+V1 was frozen before its first inference, after the human gold summaries were known. V2 through v10 used earlier errors on this sample for prompt development. The differences describe paired runs on these reviews. An independent human-coded sample is needed to assess performance on unseen reviews.
 
-Replay an archived score offline with `python3 runs/sol-6.2/compare.py --version v9`, substituting the desired version.
+Replay an archived score offline with `python3 runs/sol-6.2/compare.py --version v10`, substituting the desired version.
