@@ -20,6 +20,8 @@
 | v14 | 94 | 34 | 6 | 0 | 82.35% | 100.00% | 0.903 | 0.930 |
 | v15 | 98 | 30 | 2 | 0 | 93.33% | 100.00% | 0.966 | 0.976 |
 
+The optimization stopped at v15, the first run above 0.95 development useful F1. All 28 human-useful reviews were retrieved and two of 72 human negatives were flagged. The unchanged validation protocol prespecifies v1–v6. [Stopping rule and optimization method](sol-6.2/OPTIMIZATION.md) · [V15 errors](sol-6.2-v15/errors.csv)
+
 The constant-0 reference scored 72/100, retained no reviews and had macro-F1 0.419. Precision for its useful predictions is undefined.
 
 ![Development useful F1 across development prompt versions](development-useful-f1.png)

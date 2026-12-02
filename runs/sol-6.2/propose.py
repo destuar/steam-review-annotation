@@ -36,7 +36,14 @@ def words(text):
 
 
 def draft(n, output):
+    if not 9 <= n < 20:
+        raise ValueError("Revisions are limited to the post-v9 loop ending at v20.")
     previous = version_dir(n)
+    for i in range(7, n + 1):
+        result = json.loads((version_dir(i)/"metrics.json").read_bytes())["sol"]
+        (_, fp), (fn, tp) = result["covered_metrics"]["confusion"]["counts"]
+        if result["valid"] == 100 and 40 * tp > 19 * (2 * tp + fp + fn):
+            raise ValueError(f"Stopped at v{i}: development useful F1 is above 0.95.")
     readings = [json.loads(s) for s in (HERE/"inputs.jsonl").read_bytes().splitlines()]
     texts = {r["id"]:r["text"] for r in readings}
     comparisons = rows(previous/"comparison.csv")
