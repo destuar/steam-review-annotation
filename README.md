@@ -2,6 +2,10 @@
 
 Diego, Chen and Ninja coded two separate sets of 100 Starfield reviews to evaluate which feedback is useful to game developers. The team developed 15 prompts on the first set and used useful-class F1 on the second to select **V9 for corpus labeling**. V9 achieved 0.852 validation F1, with 23 true positives, seven false positives and one false negative. V15 ended prompt development at 0.966 development F1 and scored 0.767 on validation. [Selection record and chart](runs/validation/RESULTS.md) · [All 15 scores](runs/validation/scores.csv) · [Validation gold](runs/validation/gold.csv)
 
+## Corpus labeling progress
+
+From the coordinator checkout, run `python3 runs/corpus-v9/corpus.py status` for a snapshot or `python3 runs/corpus-v9/corpus.py watch` for live progress. The display shows locally saved labels, outstanding reviews, provider progress and the shared $340 budget. [Run, resume and export instructions](runs/corpus-v9/README.md)
+
 ## Open the validation assignment
 
 ```sh

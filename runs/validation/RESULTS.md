@@ -6,6 +6,8 @@ V15 was the stopping version selected on the original 100 development reviews. I
 
 On December 2, 2026, the team used the second set of 100 human-coded reviews to choose among the 15 frozen prompts. **V9 had the highest validation useful-class F1 (0.852)**, with 76.7% precision and 95.8% recall. V9 flagged 30 reviews and V15 flagged 36. Both found 23 of the 24 gold-positive reviews. V9 produced seven false positives and V15 produced 13. We selected the archived V9 prompt and settings for labeling the remaining 118,663 Starfield reviews. The original 200 retain their human majority labels. [Selected prompt](validation-sol-6.2-v9/prompt.txt) · [Settings](validation-sol-6.2-v9/config.json)
 
+The production delivery check repeated V9 on these 100 reviews through the Batch API. All 100 labels matched the individual-call run. [Batch comparison](../corpus-v9/validation-batch/RESULTS.md)
+
 The 0.852 figure is V9’s validation score used for selection. An independently sampled human-coded test set would estimate its performance after selection.
 
 ![Useful-class F1 for 15 prompts. Validation peaks at V9 at 0.852. At V15, development reaches 0.966 and validation reaches 0.767. The pale band shows each validation score’s 95% confidence interval.](useful-f1.png)
