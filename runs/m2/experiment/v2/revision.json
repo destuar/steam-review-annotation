@@ -1,0 +1,51 @@
+{
+  "error_reviews": [
+    {
+      "index": 1,
+      "assessment": "The review names exploration, worlds and narrative but mostly gives broad judgments. The procedural-generation discussion speculates about future design rather than describing a concrete problem the player encountered."
+    },
+    {
+      "index": 2,
+      "assessment": "The loading-screen joke implies frustration, but it leaves the reader to infer whether the issue is frequency, duration or an interruption to a particular activity."
+    },
+    {
+      "index": 3,
+      "assessment": "The review singles out sneaking missions as an exception to improved polish but never says what goes wrong in them. It names an area without describing a behavior to investigate."
+    },
+    {
+      "index": 4,
+      "assessment": "The spacecraft comment suggests a missing capability, but 'in any meaningful way' does not identify a maneuver, interaction or goal the player cannot accomplish. The wording is borderline because it can also be read as a literal inability to fly."
+    },
+    {
+      "index": 5,
+      "assessment": "The review identifies graphics performance as a concern without describing a symptom or affected situation. The playtime figures show when engagement declined, not what made play tedious."
+    },
+    {
+      "index": 6,
+      "assessment": "The frame-rate figure adds context, but the review does not explain what shortfall the player experienced at that setting. The time needed to learn building is mentioned without identifying a barrier."
+    },
+    {
+      "index": 7,
+      "assessment": "The hardware detail narrows the context, but 'utterly broken' and 'piss poor performance' do not distinguish a concrete symptom from a general quality judgment."
+    },
+    {
+      "index": 8,
+      "assessment": "Narrower narrative scope describes a perceived trend, but the player does not say what choices, story content or other opportunities are missing."
+    },
+    {
+      "index": 9,
+      "assessment": "The metaphor could communicate sluggish controls, so the prediction is understandable. It does not clearly distinguish delayed input, slow movement or heavy handling."
+    },
+    {
+      "index": 10,
+      "assessment": "Read literally, a game window that fails to open is a concrete symptom under the existing codebook. The fixed negative label is in tension with that rule; this case does not justify excluding sarcastic reports or requiring reproduction details."
+    },
+    {
+      "index": 11,
+      "assessment": "The review implies repetition and a desire for content updates. Those are plausible directions, but it does not identify what repeats or what content is missing, and the pricing remark does not clearly request a change."
+    }
+  ],
+  "hypothesis": "The prior run had 25 true positives, 11 false positives and no false negatives (precision 0.694, recall 1.000, useful-class F1 0.820). Requiring the review to supply the substance of the issue, rather than merely naming an area and expressing dissatisfaction, should reduce false positives. On the next evaluation, test whether useful-class F1 improves and check whether any recall loss comes from rejecting short but concrete symptom reports.",
+  "index_summary": "All 11 indexed errors are false positives; there are no false negatives to assess. The dominant pattern is treating a named feature, technical detail or implied criticism as enough to identify a problem. The flight, control and content comments are less clear-cut because they suggest possible changes without fully specifying them. The window-opening report is a genuine tension with the codebook, not evidence for a general exclusion.",
+  "instructions": "Read the whole review. Choose 1 if at least one passage identifies what needs attention and describes an observable symptom, a blocked player goal, a specific shortcoming or a concrete change. The issue may be stated indirectly, but it must be clear from the review itself.\n\nBefore choosing 1, paraphrase the issue in neutral terms. If the paraphrase only says that an area is bad or should be better, or if it requires you to choose among substantially different problems the reviewer did not distinguish, choose 0. Numbers, technical context and comparisons can clarify an issue, but they do not establish one by themselves.\n\nA brief, informal or sarcastic report can still qualify if it clearly says what happens, what the player cannot do or what should change. Do not require a diagnosis, a proposed fix, reproduction steps or a detailed account of the impact. One qualifying observation is enough, even in a positive or mixed review. Ignore length, tone and the overall recommendation."
+}

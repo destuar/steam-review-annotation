@@ -1,0 +1,91 @@
+version,category,count
+v01,ambiguous symptom,4
+v01,design critique,2
+v01,implicit request,3
+v01,mixed evidence,1
+v01,vague judgment,1
+v02,ambiguous symptom,3
+v02,design critique,1
+v02,implicit request,2
+v02,mixed evidence,1
+v02,scope,1
+v02,unsupported inference,1
+v03,ambiguous symptom,2
+v03,design critique,1
+v03,implicit request,2
+v03,mixed evidence,1
+v03,scope,1
+v04,ambiguous symptom,2
+v04,design critique,1
+v04,implicit request,2
+v04,mixed evidence,1
+v04,scope,1
+v04,unsupported inference,1
+v04,vague judgment,1
+v05,ambiguous symptom,2
+v05,design critique,1
+v05,implicit request,1
+v05,mixed evidence,1
+v05,scope,1
+v05,unsupported inference,1
+v05,vague judgment,1
+v06,ambiguous symptom,3
+v06,design critique,2
+v06,implicit request,1
+v06,mixed evidence,1
+v06,other,1
+v06,unsupported inference,1
+v06,vague judgment,1
+v07,ambiguous symptom,2
+v07,design critique,1
+v07,implicit request,1
+v07,mixed evidence,1
+v07,other,1
+v08,ambiguous symptom,3
+v08,design critique,3
+v08,implicit request,1
+v08,other,1
+v08,scope,1
+v08,vague judgment,1
+v09,ambiguous symptom,1
+v09,design critique,1
+v09,implicit request,1
+v09,mixed evidence,1
+v09,other,1
+v09,scope,1
+v09,unsupported inference,1
+v09,vague judgment,1
+v10,ambiguous symptom,3
+v10,design critique,2
+v10,implicit request,1
+v10,other,1
+v10,scope,1
+v10,unsupported inference,1
+v11,ambiguous symptom,2
+v11,design critique,1
+v11,implicit request,1
+v11,mixed evidence,1
+v11,scope,1
+v12,ambiguous symptom,2
+v12,design critique,1
+v12,implicit request,1
+v12,mixed evidence,1
+v12,unsupported inference,1
+v12,vague judgment,1
+v13,ambiguous symptom,2
+v13,design critique,3
+v13,implicit request,1
+v13,mixed evidence,1
+v13,scope,1
+v13,vague judgment,1
+v14,ambiguous symptom,2
+v14,design critique,2
+v14,implicit request,1
+v14,mixed evidence,1
+v14,other,1
+v14,unsupported inference,1
+v15,ambiguous symptom,2
+v15,design critique,1
+v15,implicit request,1
+v15,other,1
+v15,unsupported inference,1

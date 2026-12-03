@@ -1,0 +1,1 @@
+Classify this review using the codebook and return its label (1 = useful, 0 = not useful) and your confidence in that label (integer from 0 = guessing to 20 = certain).

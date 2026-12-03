@@ -1,0 +1,72 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "unsupported inference",
+      "assessment": "Confidence 16 overstated the evidence. The review links broad dissatisfaction with exploration and world design to speculation about procedural generation, but identifies no generated behavior to examine and makes no definite request. The paired positive identifies concrete omissions around established settlements, including roads and ground vehicles.",
+      "contributing_rule": "The meaningful-potential-improvement test can invite the classifier to turn a speculative cause or implied preference into a development recommendation.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "ambiguous symptom",
+      "assessment": "Confidence 18 treated a sarcastic loading-screen characterization as an observed loading problem. It names the friction point, but whether the issue is frequency, duration, or interruption is left unstated. The paired positive explicitly identifies the main quest's length as the shortfall, even without giving a runtime.",
+      "contributing_rule": "The instruction to accept a shared failure beneath indirect wording can be overextended to a shared topic of dissatisfaction when no particular failure is established.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "mixed evidence",
+      "assessment": "Confidence 16 appears to credit broad optimization and tedium complaints with specificity supplied only by play history. The timeline says when interest faded, not what recurring behavior made play tedious. The paired positive identifies main-quest repetition and fetch objectives across side missions.",
+      "contributing_rule": "The allowance for qualitative recurring patterns and the one-observation rule can be misapplied when multiple contextual details are mistaken for one supported issue.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "vague judgment",
+      "assessment": "Confidence 15 gave too much weight to a reported frame rate and resolution. The review does not say that the result misses a target or forces a compromise, and time spent learning construction does not itself identify a learning obstacle. The paired positive explicitly identifies a missing save-file thumbnail.",
+      "contributing_rule": "The target-and-problem test is easy to satisfy only superficially when a precise measurement is read as the problem rather than as context for a generic judgment.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "vague judgment",
+      "assessment": "Confidence 17 overstated what the hardware detail establishes. The graphics card locates the experience, but the review does not state what performance behavior failed or what compromise was necessary. The paired positive identifies a specific unmet narrative need: reasons to care about characters beyond their utility to the player.",
+      "contributing_rule": "The permission to classify without measurements or reproduction steps can be mistaken for permission to accept a broad complaint once its setup is known.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "design critique",
+      "assessment": "Confidence 16 treated a general claim of narrowing narrative scope as a defined design shortfall. It does not identify what was narrowed, such as available paths or story coverage. The paired positive pinpoints a visible character defect on starting a new game, independently of its broad performance complaints.",
+      "contributing_rule": "The qualitative-design allowance can be applied too loosely if naming a broad design dimension is treated as equivalent to stating what is limited within it.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "ambiguous symptom",
+      "assessment": "Confidence 18 overcommitted to a metaphor. It conveys effort or resistance, but does not establish whether to examine delayed input, slow movement, or another aspect of responsiveness. The paired positive gives a concrete compromise: lowering resolution and settings to obtain stable frame rates.",
+      "contributing_rule": "The shared-meaning rule for indirect wording needs to distinguish a shared negative impression from a shared observable failure.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 8,
+      "category": "implicit request",
+      "assessment": "Confidence 20 is understandable under the codebook, though it leaves no room for a purely rhetorical reading. The ordinary reading identifies a concrete launch failure: the game window does not open. Like the paired positive's repetitive quests and fetch objectives, it gives a target and a specific shortfall without supplying a cause. The fixed negative code is in tension with the rule that a clearly implied failure can qualify.",
+      "contributing_rule": "Accepting a shared failure even when the cause is unknown, and accepting a determinate request without a separate rationale, both support the prediction.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 9,
+      "category": "mixed evidence",
+      "assessment": "Confidence 19 overstated the determinacy of two possible signals. The procedural-generation complaint does not identify what repeats, while the patch and price remarks leave open whether the reviewer wants more content, a different release format, or a lower price. The paired positive explicitly asks for content-expanding DLC rather than microtransactions.",
+      "contributing_rule": "The rule allowing requests without a separate rationale can be overextended to inferred requests assembled from multiple expressions of dissatisfaction.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "All nine misses are false positives, with confidence from 15 to 20. Most substitute context or interpretation for the missing observation: hardware and measurements, play history, broad design claims, metaphors, or apparent preferences. The launch-window review is different: it provides the kind of concrete failure the codebook says to accept. The latest round underperforms the tied best rounds; the observed variation is in false positives, while all rounds retain all positives.",
+  "hypothesis": "Starting from the strongest supplied guidance, requiring an explicit separation of target, context, and reported shortfall, illustrated by a matched game-agnostic pair, will reduce false positives relative to the best prompt without reducing positive recall. Test against that prompt using the fixed human codes and compare false positives, false negatives, and useful-class F1.",
+  "change": "Keep the strongest prompt's observation-by-observation and indirect-reading rules. Add a context-removal check and a matched analogy in which the same target is paired first with a generic judgment plus a setup detail, then with a concrete failure.",
+  "rationale": "The matched pair changes what the observer reports while keeping the target constant. This makes the decision boundary clearer than adding a stricter detail requirement, which could reject terse but determinate failures or requests. The launch-window discrepancy should not drive an exception that contradicts the codebook.",
+  "guidance": "For each candidate observation, separate the target, the reported shortfall or requested change, and any context. Ask what a developer learns about the issue beyond where or when the player was dissatisfied. Mentally set aside details that only locate the complaint, such as setup, comparisons, or play history. If what remains is only a judgment of quality, those details cannot supply the missing issue. Keep any detail that actually states what failed, what requirement was missed, or what compromise was necessary.\n\nAs an analogy, calling a library return kiosk unreliable even with brand-new books gives a target and context, but no failure to investigate. Reporting that the kiosk leaves returned books marked as checked out identifies the failure without diagnosing it. The distinction is what was reported, not how much detail was given.\n\nFor indirect wording, retain only the concrete meaning shared by plausible readings. A shared negative impression is not a shared failure. If the failure is clear, neither sarcasm nor uncertainty about its cause makes it vague. A specific request can stand on its own; do not infer one merely from dissatisfaction. Qualitative design criticism can qualify when it identifies a definite limitation or recurring pattern. Check observations independently: one supported issue is enough, but several vague judgments do not add up to one. Base confidence on textual support."
+}

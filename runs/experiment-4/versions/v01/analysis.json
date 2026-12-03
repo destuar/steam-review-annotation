@@ -1,0 +1,86 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "design critique",
+      "assessment": "The review names broad shortcomings in exploration and storytelling, but the discussion of procedural generation does not identify a concrete consequence in the game under review. The paired example points to missing ground infrastructure and nearby threats that undermine the plausibility of established settlements. Confidence 17/20 overstated the evidence for a specific design problem.",
+      "contributing_rule": "The useful criterion allows design feedback without a proposed fix, but the decision rule still prohibits inventing the problem or requested change.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen joke signals friction but leaves open whether the problem is frequency, duration, or interruption of a particular activity. The paired example gives a clear directional critique: the main quest is too short. Confidence 18/20 treated a plausible reading of the joke as a stated observation.",
+      "contributing_rule": "The one-actionable-observation rule applies only after the observation establishes what is wrong, not merely where the reviewer is dissatisfied.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "ambiguous symptom",
+      "assessment": "The exception for sneaking missions locates a concern but does not say what malfunctions during them. The paired example identifies a missing graphics capability and describes the repeated interruptions to exploration. Confidence 18/20 was too high for a review that names a setting without describing the failure.",
+      "contributing_rule": "Not requiring reproduction steps does not remove the requirement to describe the symptom or unmet need.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "implicit request",
+      "assessment": "The spacecraft aside suggests a desire for more substantial flight, but it leaves unclear which flight capability is missing or limited. The paired example describes repetitive main quests and fetch-heavy side missions. Confidence 19/20 overstated how much the review established about the flight limitation.",
+      "contributing_rule": "A missing capability can qualify without an explicit request, but the reader must not supply the capability the player means.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "vague judgment",
+      "assessment": "The optimization judgment gives no observed performance symptom, and the playtime update explains when the reviewer disengaged but not what made play tedious. The paired example identifies repetition and a recurring mission structure. Confidence 18/20 gave too much weight to technical wording and playtime detail.",
+      "contributing_rule": "The rule that length does not matter also means a detailed account of dissatisfaction cannot substitute for an actionable observation.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "mixed evidence",
+      "assessment": "The frame rate and resolution describe a measured result, but the review does not explain what is inadequate about that result. Taking time to learn building is presented as worthwhile, not as a barrier. The paired example identifies a missing save-file preview despite its other broad complaints. Confidence 15/20 reflects some uncertainty but still gives the measurement more weight than its context supports.",
+      "contributing_rule": "One qualifying observation is enough in a mixed review, but a measurement or learning curve is not by itself evidence of a problem.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "ambiguous symptom",
+      "assessment": "The hardware model identifies the player's setup, but the review does not describe how performance breaks down on it. The paired example explains a specific engagement deficit: other characters matter to the player only insofar as they help advance objectives. Confidence 18/20 mistook setup detail and emphatic wording for a concrete symptom.",
+      "contributing_rule": "A player need not diagnose the cause, but should still state the experienced problem beyond a general negative assessment.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 8,
+      "category": "design critique",
+      "assessment": "The claim of narrowing narrative scope does not say what narrative material or possibilities have been lost. The paired example reports a specific visible defect on starting a new game. Confidence 16/20 was higher than warranted by the broad comparative claim.",
+      "contributing_rule": "Naming a feature and evaluating it is insufficient when the developer still has to infer what aspect needs attention.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 9,
+      "category": "ambiguous symptom",
+      "assessment": "The control metaphor conveys resistance but could refer to sluggish response, heavy movement, or awkward handling. The paired example gives a concrete trade-off between graphics settings and frame-rate stability. Confidence 19/20 was not warranted for any one interpretation of the metaphor.",
+      "contributing_rule": "Ignore tone, but do not infer a particular symptom when figurative wording leaves materially different problems open.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 10,
+      "category": "implicit request",
+      "assessment": "Despite the sarcasm, the review reports a concrete startup failure: the game window does not open. The paired example likewise qualifies by naming observable behavior, though it concerns quest structure rather than a technical defect. Confidence 20/20 is understandable under the written codebook; the fixed human code appears to conflict with it.",
+      "contributing_rule": "A concrete symptom can qualify without diagnosis or reproduction steps, and sarcastic tone does not negate it.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 11,
+      "category": "implicit request",
+      "assessment": "The review criticizes procedural generation without identifying what repeats, and the update implies frustration with patch content and expansion pricing without specifying the content wanted or a clear release-policy change. The paired example explicitly asks for expansions that broaden play rather than microtransactions. Confidence 19/20 overstated how clearly the desired change could be recovered.",
+      "contributing_rule": "Read the whole review, but do not turn a rhetorical complaint or a price comparison into a more specific request than the text supports.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "The only observed round had 11 false positives and no false negatives (useful-class F1 ≈ 0.820). Most misses treated a feature name, technical term, contextual detail, or vivid dissatisfaction as equivalent to an explicit defect or unmet need. Ten misses had confidence of at least 16/20. The startup failure is an exception: it is actionable under the written codebook despite its fixed human code.",
+  "hypothesis": "Adding a two-stage evidence and actionability check to the supplied baseline will reduce false positives on vague, mixed, and indirect feedback while preserving recall on concrete symptoms and design critiques. Test this by rerunning the same development set and comparing useful-class F1, false positives, and false negatives against v01.",
+  "change": "Retain the supplied codebook and add a clause-level evidence check followed by an actionability check. Calibrate confidence to how much interpretation the strongest candidate observation requires.",
+  "rationale": "The paired examples distinguish identifying a target from describing what is wrong with it. Making that distinction explicit addresses the observed precision problem without imposing new requirements for metrics, diagnoses, or fixes. A special rule to match the startup-failure code would contradict the codebook and risk losing valid positives.",
+  "guidance": "Read the whole review, then apply two checks to its strongest candidate observation:\n\n1. **Evidence:** Identify the feature or experience at issue. State what the reviewer actually reports as wrong, missing, or worth changing. Keep conditions and measurements attached to the claim they support. A named feature, technical diagnosis, or measurement does not establish a problem on its own.\n2. **Actionability:** Could a developer tell what to investigate or improve without supplying an unstated symptom, limitation, or preference? If several materially different interpretations remain, look for another passage that resolves the ambiguity. If none does and no other observation passes both checks, classify the review as not useful.\n\nAccept implied requests when the underlying problem or desired capability is clear. Do not require a fix, a diagnosis, a metric, or reproduction steps. A concrete symptom or a specific criticism of a design choice can be enough. Judge figurative or sarcastic wording by what it communicates, not by its tone.\n\nOne observation that passes both checks is enough, regardless of the rest of the review. Base confidence on how directly the text supports the decision, not on how forcefully the reviewer writes."
+}

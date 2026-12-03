@@ -1,0 +1,38 @@
+Classify this review using the codebook and return its label (1 = useful, 0 = not useful) and your confidence in that label (integer from 0 = guessing to 20 = certain).
+
+# M2 · Actionable player feedback
+
+## Coding question
+
+Does the review tell a developer what needs attention and why?
+
+## Useful (1)
+
+The review identifies a part of the game or a player experience and describes a problem, a missing capability, an unmet need or a specific change the developer could make. A developer can tell what to investigate or improve. The player does not need to propose a fix, diagnose the cause or give reproduction steps.
+
+## Not useful (0)
+
+The review expresses a preference, rating, praise or dissatisfaction without saying what needs to change. Naming a feature and saying it is good or bad is insufficient. Generic complaints, jokes and unrelated remarks also receive 0 when they contain no actionable feedback.
+
+## Decision rules
+
+Read the whole review. Ask which part of the game the player means and what the player says is wrong, missing or worth changing. If you would have to invent the problem or the requested change, choose 0. One actionable observation is enough for 1, even in an otherwise positive or mixed review. Ignore length, tone and the player's recommendation.
+
+## Examples
+
+- **0** “I love the controls.” This gives a preference without a change to make.
+- **1** “I can’t reassign the controls for my left hand.” This identifies a missing customization option.
+- **0** “The menus are awful.” This gives no reason for the complaint.
+- **1** “Every time I go back, the menu jumps to the top and I lose my place.” This identifies a navigation problem.
+- **0** “The tutorial is boring.” This gives no indication of what to change.
+- **1** “The tutorial makes me repeat lessons I’ve already completed.” This identifies unnecessary repetition.
+
+## Decision guidance
+
+Read the whole review and test its strongest observation. Restate it plainly: what part of the game is at issue, and what does the player report happening, being unavailable, or needing to change? Every part of that restatement should be supported by the review. Keep setup details and measurements tied to the claim they actually support; specificity about the circumstances does not make the problem itself specific.
+
+Check whether your restatement adds a symptom, limitation, or desired change that the player did not communicate. If equally plausible readings point to materially different problems, look elsewhere in the review for clarification. Do not combine separate complaints into a request the player never made. Count an issue reported in an external service only if the review connects it to the game or its integration.
+
+Distinguish uncertainty about what happened from uncertainty about why it happened. A clear failure of an expected operation, a specific design limitation, or an identifiable improvement can qualify without a diagnosis, proposed fix, measurement, or reproduction steps. Interpret humor and implied requests by what they communicate; neither dismiss them nor fill in missing details. A broad judgment remains broad even when it names a feature.
+
+One qualifying observation is enough, regardless of the overall verdict. Base confidence on how directly the text supports the classification, not on the strength of the wording.

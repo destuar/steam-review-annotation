@@ -1,0 +1,72 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "unsupported inference",
+      "assessment": "The review gives broad judgments about exploration, worlds, and narrative, then speculates about future design. It does not show how the development technique harms a specific part of the current game. The paired review identifies missing ground infrastructure and explains why it makes long-established settlements feel implausible. Confidence 17 overstates the evidence for a current-game design problem.",
+      "contributing_rule": "A specific criticism of a design choice can be enough, but the prediction appears to treat a development technique as evidence of a specific player-facing problem.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "ambiguous symptom",
+      "assessment": "The joke identifies loading as a source of friction but leaves open whether screens are too frequent, too long, or poorly placed. The paired review directly identifies insufficient main-quest length. Confidence 19 treats a plausible reading of the joke as if it were explicit.",
+      "contributing_rule": "Judge figurative wording by what it communicates, but do not supply the dimension of the complaint yourself.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "implicit request",
+      "assessment": "The reviewer qualifies the value of spacecraft flight without specifying what maneuver, travel option, or other interaction is unavailable. The paired review identifies repetitive main quests and fetch-heavy side missions. Confidence 17 suggests the prediction read a qualified judgment as a literal capability gap.",
+      "contributing_rule": "Accept implied requests when the desired capability is clear; a named capability plus a judgment about its value does not necessarily identify what is missing.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "scope",
+      "assessment": "The playtime discrepancy is concrete, but the reviewer attributes it to the storefront display and gives no evidence that the game's tracking or reporting is at fault. The paired review locates a visible character defect inside the game. Confidence 18 captures the clarity of the symptom but misses the scope distinction.",
+      "contributing_rule": "One actionable observation is enough, but it must concern the game or an integration the review links to the game.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "ambiguous symptom",
+      "assessment": "The hardware model establishes where the reviewer experienced poor performance, not whether it manifested as low frame rate, stutter, crashes, or another problem. The paired review specifies what makes character interactions unengaging: the reviewer has little reason to care about characters beyond what they provide. Confidence 17 gives the hardware detail too much evidentiary weight.",
+      "contributing_rule": "Keep conditions attached to the claim they support; a condition makes a claim more situated but does not supply a missing symptom.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "design critique",
+      "assessment": "The review identifies narrative scope but does not say what has narrowed, such as branching, themes, or outcomes. The paired review reports a directly observable character defect. Confidence 15 is less emphatic than on the other misses, but the text still does not resolve the dimension of the critique.",
+      "contributing_rule": "A specific design criticism can be sufficient, but naming a design area and a broad trend does not establish the particular limitation.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor communicates sluggish or effortful controls, but it does not clearly distinguish delayed response, slow movement, or deliberate handling resistance. The paired review names frame-rate stability as the issue and ties it to a settings tradeoff. Confidence 19 overstates how precisely the metaphor identifies the symptom.",
+      "contributing_rule": "Read figurative wording for its meaning, then check whether materially different problems remain plausible.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 8,
+      "category": "implicit request",
+      "assessment": "The sarcastic request identifies a concrete failure: the game's window does not open. Like the paired review's complaint about repetitive quests, it singles out what needs attention without diagnosing the cause. Confidence 20 is understandable under the written codebook, though the fixed human code marks it not useful.",
+      "contributing_rule": "A concrete symptom is enough, sarcasm does not disqualify it, and the reviewer need not provide reproduction steps.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 9,
+      "category": "mixed evidence",
+      "assessment": "The review combines a broad accusation of recycled generation with frustration about the absence of content patches and the price of an expansion. It does not identify what repeats or what content is missing. The paired review states a clearer product direction by favoring expansions that broaden the game over microtransactions. Confidence 19 overstates the clarity of an inferred request for a particular change.",
+      "contributing_rule": "Accept clear implied requests and use the strongest observation, but do not combine separate grievances into a more specific proposal than the reviewer made.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "Both rounds retained all 25 useful reviews, while false positives fell from 11 to 9 and useful-class F1 improved. Most remaining misses promote a broad evaluation into a specific issue because it comes with a named feature, metaphor, hardware detail, or plausible implied request. One miss concerns scope, and one appears to conflict with the codebook. Eight of the nine misses were predicted at confidence 17 or higher.",
+  "hypothesis": "Requiring the classifier to identify one text-supported problem or change, then check whether its interpretation adds a distinct symptom, desired behavior, or game attribution, will reduce false positives while preserving recall on concrete defects and specific design critiques.",
+  "change": "Build on the stronger v02 guidance by adding a supported-restatement test, an explicit game-scope check, and a distinction between ambiguity about what happened and uncertainty about why it happened.",
+  "rationale": "The revised test targets the inference that caused most misses without increasing the evidence burden for clear reports. It preserves concise, figurative, and implicit feedback when the problem is identifiable, and it does not add an exception to fit the apparent conflict in review 8.",
+  "guidance": "Read the whole review and test its strongest observation. Restate it plainly: what part of the game is at issue, and what does the player report happening, being unavailable, or needing to change? Every part of that restatement should be supported by the review. Keep setup details and measurements tied to the claim they actually support; specificity about the circumstances does not make the problem itself specific.\n\nCheck whether your restatement adds a symptom, limitation, or desired change that the player did not communicate. If equally plausible readings point to materially different problems, look elsewhere in the review for clarification. Do not combine separate complaints into a request the player never made. Count an issue reported in an external service only if the review connects it to the game or its integration.\n\nDistinguish uncertainty about what happened from uncertainty about why it happened. A clear failure of an expected operation, a specific design limitation, or an identifiable improvement can qualify without a diagnosis, proposed fix, measurement, or reproduction steps. Interpret humor and implied requests by what they communicate; neither dismiss them nor fill in missing details. A broad judgment remains broad even when it names a feature.\n\nOne qualifying observation is enough, regardless of the overall verdict. Base confidence on how directly the text supports the classification, not on the strength of the wording."
+}

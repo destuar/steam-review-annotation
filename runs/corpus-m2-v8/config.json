@@ -1,0 +1,72 @@
+{
+  "study": "experiment-4-v08",
+  "codebook_version": "M2",
+  "prompt_path": "runs/experiment-4/versions/v08/prompt.txt",
+  "prompt_sha256": "c9f9d87d1d58fd63b4a0d275aea6cf0015ab9614519d6fcf627ab4c858b43890",
+  "request": {
+    "model": "gpt-6.2-sol",
+    "reasoning": {
+      "effort": "low"
+    },
+    "max_output_tokens": 1024,
+    "store": false,
+    "tools": [],
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "actionability_m2",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            },
+            "confidence": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ],
+              "description": "Confidence that your chosen label is correct, from 0 (guessing) to 20 (certain). Use the same scale for either label."
+            }
+          },
+          "required": [
+            "label",
+            "confidence"
+          ]
+        }
+      }
+    }
+  },
+  "inputs_sha256": "2d060c500aef15e44de95f4b0e4fd8d72e3895ac5194fb7969314a23fd015752",
+  "reference_sha256": {
+    "development.csv": "bb609cb67ac2620a49869f92ea4f90295337e036d1b99505634202aa5fd216b9",
+    "validation.csv": "a6efe01314395f7bb72be6cc92d16b53432d5b2016748484e1be00dc60f82abd",
+    "codebook.md": "ae7bc7e1183cdaa46f9183232f8604e54bbb66dd46cddf83e1b7a4fc447271e0"
+  }
+}

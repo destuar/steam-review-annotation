@@ -1,0 +1,72 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "vague judgment",
+      "assessment": "The review names exploration, worlds, and narrative but mostly evaluates how they feel. Its procedural-generation discussion is a forecast, not a description of a current deficiency. The paired positive identifies concrete omissions and inconsistencies in settlements. Confidence 16 overstates what the named areas establish.",
+      "contributing_rule": "The design-criticism rule allows a concrete deficiency without a separate impact statement, but the prediction appears to have treated broad experiential judgments as deficiencies.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "design critique",
+      "assessment": "The loading-screen quip can be read as a complaint that loading interrupts play too frequently, but it does not state that property as plainly as the paired positive states that the main quest is short. Confidence 19 leaves too little room for that interpretive uncertainty. If the quip communicates excessive interruptions, the codebook supports counting it.",
+      "contributing_rule": "The metaphor rule permits figurative wording when it communicates a deficiency; the prediction may have settled too quickly on one literal reading.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 3,
+      "category": "design critique",
+      "assessment": "The spacecraft passage identifies the activity but does not say what kind of flight is unavailable or what makes the available flight unsatisfying. The paired positive specifies repeated main-quest content and fetch-oriented side missions. Confidence 18 treats the qualified criticism as a clearly missing capability.",
+      "contributing_rule": "The missing-capability criterion can be overextended if qualified dissatisfaction with an activity is read as inability to perform it.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "ambiguous symptom",
+      "assessment": "Suspected poor graphics optimization supplies no observed performance symptom, and the playtime figures establish when interest faded, not what made play tedious. The paired positive names repetition and fetch objectives. Confidence 17 gives too much weight to a technical diagnosis and a detailed timeline.",
+      "contributing_rule": "The reported-fault rule waives diagnosis and measurements once a symptom is clear; neither a suspected cause nor precise circumstances establish that symptom.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "scope",
+      "assessment": "The inaccurate playtime display is a clear symptom, but the review attributes it to the platform and does not connect it to the game's behavior or integration. The paired positive describes a visible in-game character fault. Confidence 17 reflects the clarity of the symptom without accounting for scope.",
+      "contributing_rule": "The external-service rule requires a textual link to game behavior or integration, not merely that the service is displaying information about the game.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "design critique",
+      "assessment": "The review asserts that narrative scope is narrowing without identifying what was reduced or how that limits the experience. The paired positive specifies a visible character fault rather than only a broad quality concern. Confidence 16 overstates the specificity of the comparative claim.",
+      "contributing_rule": "The comparison rule allows a comparison that conveys a concrete deficiency, not a directional claim whose practical meaning remains unspecified.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "ambiguous symptom",
+      "assessment": "The analogy may communicate sluggish handling, but it can also suggest resistance or difficulty controlling movement without specifying which. The paired positive states a settings tradeoff needed to maintain stable frame rates. Confidence 19 understates the ambiguity; a straightforward reading of sluggish handling could still qualify without a diagnosis.",
+      "contributing_rule": "The metaphor rule allows indirect symptoms but requires the text to communicate a shortfall rather than merely invite the coder to choose one.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 8,
+      "category": "implicit request",
+      "assessment": "The rhetorical request plainly communicates that the game window fails to open. The paired positive is actionable because it names repetitive quest design; this review is actionable because it names a failed operation. Confidence 20 is understandable under the written codebook even though the fixed human code is 0.",
+      "contributing_rule": "A clear failure of an expected operation qualifies without a diagnosis or reproduction steps, including when communicated indirectly.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 9,
+      "category": "mixed evidence",
+      "assessment": "The patch and price remarks suggest dissatisfaction but do not identify what content is wanted or whether the objection is to the price or to charging for the expansion. The paired positive directly asks for expansions that open up the game further. Confidence 19 is too high for the inferred request. Separately, the copying remark could communicate repeated generated content, which would qualify if read as an observation rather than a general insult.",
+      "contributing_rule": "Checking observations independently does not permit merging them into an implied request; the generation complaint must also be judged on what it communicates by itself.",
+      "possible_label_conflict": true
+    }
+  ],
+  "patterns": "All nine misses are false positives, with confidence from 16 to 20. Most predictions treated a named area, suspected cause, comparison, or vivid reaction as evidence of a specific shortfall. One bypassed the external-service scope check. The clearest codebook tension is the window-opening report; several figurative design complaints are less decisive. Every development round retained all 25 positives, so the observed F1 differences come from false positives.",
+  "hypothesis": "A shorter version of the strongest guidance that requires an evidence-only restatement before assigning the label will reduce false positives below the strongest round's six while retaining all 25 true positives. Test this on the same development set with unchanged human codes, and check whether confidence falls on materially ambiguous readings without falling on clear faults.",
+  "change": "Return to the strongest prompt's affected-part-plus-shortfall check and make it the organizing decision step. Fold judgments, comparisons, and metaphors into one evidence rule; retain a separate safeguard for clear faults and concise checks for implied requests and external-service scope.",
+  "rationale": "The latest round produced nine false positives versus six in the strongest rounds, with no recall gain. A single restatement test makes it easier to detect information the classifier supplied itself without requiring extra details from the reviewer. Keeping the direct-fault rule avoids changing the codebook merely to fit a conflicting human code.",
+  "guidance": "Read the whole review. For each candidate observation, restate only what the player communicates: what part of the experience is affected, and what fails, is missing, falls short, or should change. If the restatement only names an area and gives a verdict, or needs a detail you supplied, that observation does not qualify.\n\nA comparison, metaphor, or indirect remark counts if it communicates a specific shortfall. If ordinary readings point to materially different problems, count only a concrete shortfall they share. Do not require a separate explanation of the impact when the deficiency itself is clear.\n\nFor a fault, look for an operation whose expected result is absent or incorrect. Uncertainty about the cause does not weaken a clear symptom, and details about the circumstances cannot replace a missing symptom. Do not require measurements, reproduction steps, or a fix.\n\nCount an implied request only if the desired change is clear without combining grievances or choosing a remedy for the player. Count a problem with an external service only if the review connects it to the game's behavior or integration.\n\nCheck the observations separately. One supported observation is enough. Base confidence on how clearly the wording supports the decision, not on how strongly the player feels."
+}

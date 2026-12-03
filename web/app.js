@@ -79,6 +79,7 @@ function allocationTable(p=state.plan){
 function codebook(){
  const p=currentPhase(),r=state.rounds[p],editable=!hasDraw()||(complete(state.rounds.pilot)&&!state.rounds.main);
  return head("Codebook")+
+ (!editable && r.version==="M1" ? '<section class="card"><h2>Revised codebook · M2</h2>'+bookView(defaultBook)+'</section>' : '')+
  '<section class="card"><div class="cardhead"><h2>'+(!hasDraw()?"Draft protocol":editable?"Main-round draft":"Frozen protocol")+'</h2><span class="tag">'+(editable?"Editable":esc(r.version))+'</span></div>'+
  (editable?'<form id="bookForm"><div class="formgrid">'+bookFields.map(([k,n])=>field(n,'<textarea id="b-'+k+'" required maxlength="10000">'+esc(state.book[k])+'</textarea>',true)).join('')+'</div><div class="actions"><button class="btn primary">Save codebook</button></div></form>':bookView(r.book))+'</section>'+
  (state.rounds.pilot&&editable?'<section class="card"><details><summary>Frozen pilot codebook · P1</summary>'+bookView(state.rounds.pilot.book)+'</details></section>':'')+
@@ -153,7 +154,7 @@ function verifyPlan(p){
  if(!Array.isArray(p.names)||p.names.length!==3||p.names.some(n=>typeof n!=="string"||!n.trim())||new Set(p.names.map(n=>n.toLocaleLowerCase().trim())).size!==3)throw Error("Give each of the three raters a distinct name.");
 }
 function verifyBook(b){if(!b||bookFields.some(([k])=>typeof b[k]!=="string"||!b[k].trim()||b[k].length>10000))throw Error("Complete each codebook field before freezing the protocol.");}
-function makeRound(p,book){return {version:p==="pilot"?"P1":"M1",book:copy(book),frozen:now(),tokens:[0,1,2].map(()=>crypto.randomUUID()),returns:[null,null,null],decisions:{}};}
+function makeRound(p,book){return {version:p==="pilot"?"P1":"M2",book:copy(book),frozen:now(),tokens:[0,1,2].map(()=>crypto.randomUUID()),returns:[null,null,null],decisions:{}};}
 function saveBackup(){fileDownload("study-"+state.id.slice(0,8)+"-rev"+state.revision+".json",JSON.stringify(state,null,2));}
 function parseB64(s){if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const t=atob(s),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b;}
 async function loadClean(file,c){
@@ -205,7 +206,7 @@ function bindControls(){
    if(bookFields.some(([k])=>at("b-"+k).value.trim()!==state.book[k]))throw Error("Save your codebook edits before launching the main round.");
    if(unresolved("pilot").length)throw Error("Record decisions for flagged and disputed pilot reviews in Agreement before opening the main round.");
    modal("Freeze the main codebook?",'<p>The three main assignments will use these rules and the previously drawn main sample.</p>','<button class="btn" data-close>Keep editing</button>'+btn("confirmMain","Launch main round","btn primary"));
-   at("confirmMain").onclick=()=>guarded(async()=>{at("dialog").close();const s=copy(state);s.rounds.main=makeRound("main",s.book);await commit(s,"Main protocol frozen","M1");phase="main";nav("team");saveBackup();});
+   at("confirmMain").onclick=()=>guarded(async()=>{at("dialog").close();const s=copy(state);s.rounds.main=makeRound("main",s.book);await commit(s,"Main protocol frozen",s.rounds.main.version);phase="main";nav("team");saveBackup();});
  }));
  on("release","click",()=>guarded(async()=>{
    const result=await localAction("release",{study:state,phase});
@@ -256,7 +257,7 @@ function verifyStudy(s){
  for(const u of list){if(typeof u.id!=="string"||!u.id.startsWith(metaFor(s).appid+"-")||!u.text||typeof u.text!=="string"||!Number.isInteger(u.band)||u.band<0||u.band>4||units.has(u.id))throw Error("Invalid or duplicated sample member.");units.add(u.id);bands[sz.length===1?0:u.band]++;}
  if(JSON.stringify(bands)!==JSON.stringify(p==="main"?mq:pq))throw Error("Sample stratum counts do not match plan.");
  const r=s.rounds[p];if(!r)continue;verifyBook(r.book);
- if(r.version!==(p==="main"?"M1":"P1")||!Array.isArray(r.tokens)||r.tokens.length!==3||r.tokens.some(t=>typeof t!=="string")||new Set(r.tokens).size!==3||!Array.isArray(r.returns)||r.returns.length!==3||!r.decisions||typeof r.decisions!=="object")throw Error("Invalid round structure.");
+ if(!(p==="main"?["M1","M2"]:["P1"]).includes(r.version)||!Array.isArray(r.tokens)||r.tokens.length!==3||r.tokens.some(t=>typeof t!=="string")||new Set(r.tokens).size!==3||!Array.isArray(r.returns)||r.returns.length!==3||!r.decisions||typeof r.decisions!=="object")throw Error("Invalid round structure.");
  r.returns.forEach((v,i)=>{if(v){if(v.slot!==i)throw Error("Rater position mismatch.");verifyReturn(s,p,v);}});
  const ids=new Set(list.map(u=>u.id)),voteMaps=complete(r)?r.returns.map(x=>new Map(x.answers.map(a=>[a.id,a]))):[];
  for(const [id,d] of Object.entries(r.decisions))if(!voteMaps.length||!ids.has(id)||!needsReview(voteMaps.map(m=>m.get(id)))||![0,1].includes(d.label)||!d.by?.trim()||!d.reason?.trim()||!Number.isFinite(Date.parse(d.time)))throw Error("Invalid consensus decision.");

@@ -1,0 +1,58 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen joke identifies a feature, but does not clearly distinguish too many transitions from long waits or poor placement. The paired positive identifies a specific shortfall: the main quest is short. Confidence 18 overstates how clearly the joke identifies a problem.",
+      "contributing_rule": "The rule that one actionable observation is enough can lead the classifier to accept an inferred symptom before checking what the humor actually communicates.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "design critique",
+      "assessment": "The flight criticism can reasonably refer to limited piloting, restricted destinations, or a lack of purpose for flight. It does not settle which limitation the player experienced. The paired positive identifies repetitive main quests and fetch-heavy side missions. Confidence 19 is too high given the unresolved meaning of the flight criticism.",
+      "contributing_rule": "The allowance for missing capabilities can turn a qualified negative judgment about a capability into a report that a particular operation is unavailable.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "unsupported inference",
+      "assessment": "The review names graphics optimization without describing a performance symptom, then describes losing interest without identifying what made play tedious. The paired positive links dissatisfaction to specific quest patterns. Confidence 17 gives too much weight to a tentative diagnosis and a detailed play history.",
+      "contributing_rule": "The instruction not to require a diagnosis does not explicitly warn against the reverse substitution: treating a proposed diagnosis as evidence of a symptom.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "vague judgment",
+      "assessment": "The graphics card specifies the circumstances, but the performance language is still a severity judgment rather than a description of what happened. The paired positive identifies what is missing from character interactions: a reason to care about characters beyond their utility. Confidence 17 overvalues hardware specificity despite the missing symptom.",
+      "contributing_rule": "The rule that a report needs no measurement may be misread as allowing a broad performance verdict to stand in for an observable effect.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor conveys that control feels difficult, but it could point to delayed response, slow movement, or effortful steering. The paired positive describes a concrete settings and resolution compromise needed for stable frame rate. Confidence 18 assumes a particular interpretation the metaphor does not establish.",
+      "contributing_rule": "The instruction to interpret humor by what it communicates needs a clearer distinction between a shared negative impression and a shared shortfall.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "implicit request",
+      "assessment": "The rhetorical request communicates a specific expected result that fails: the game window does not open. Like the paired positive's quest observations, it gives the developer something identifiable to investigate, though it reports an operational fault rather than a design issue. Confidence 20 is understandable under the written codebook, even though the fixed human code is 0.",
+      "contributing_rule": "A clear failure of an expected operation qualifies even when expressed indirectly and without diagnosis or reproduction steps.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 7,
+      "category": "mixed evidence",
+      "assessment": "The patch and expansion comments express disappointment but do not clearly specify a content or pricing change; the paired positive explicitly asks for expansions that broaden the game rather than microtransactions. An independent reading of the procedural-generation criticism is that generated content repeats, which is a concrete design deficiency if that is what the phrase communicates. Confidence 19 is too high given that ambiguity.",
+      "contributing_rule": "The rule to check each observation independently supports considering the repetition criticism, but the implied-request rule does not permit combining the patch and price remarks into a request for free content.",
+      "possible_label_conflict": true
+    }
+  ],
+  "patterns": "All seven latest misses are false positives at confidence 17–20. Most turn a named feature, a severity judgment, a proposed cause, or specific circumstances into a shortfall that the reviewer did not clearly report. The paired positives generally describe an identifiable design property, operational effect, or desired change. The clearest exception is the window-opening report, where the codebook supports the prediction despite the fixed human code.",
+  "hypothesis": "Starting from the strongest supplied prompt, explicitly requiring evidence of a shortfall separate from evidence that merely locates the issue will reduce false positives without costing true positives. Test against the strongest prompt on the same development set, with useful-class F1 as the primary metric, and inspect whether any lost positives are concise but clear reports.",
+  "change": "Anchor on the strongest supplied prompt rather than the underperforming latest revision. Add a two-part evidence check: locate the affected experience, then identify what the text actually establishes about the shortfall. Test paraphrases only when they would direct investigation toward materially different issues.",
+  "rationale": "This targets the recurring tendency to mistake specificity about context for specificity about the problem. Keeping a separate check for a clear expected result or identifiable design deficiency protects concise and implied feedback without adding a diagnosis, measurement, or impact requirement. Do not add an exception solely to match a conflicting human code.",
+  "guidance": "Read the whole review. For each plausible observation, identify what the wording establishes about two things: the affected part of the experience and the shortfall itself. Evidence that locates a problem is not necessarily evidence of what went wrong. Specific circumstances, a suspected cause, or a strong verdict cannot substitute for a symptom or deficiency.\n\nFor a reported fault, ask whether the review identifies an operation and communicates that its expected result did not occur or occurred incorrectly. An indirect report can be clear. Do not require a cause, measurement, fix, or reproduction steps.\n\nFor design criticism, ask what property, limitation, or unmet need is being criticized. A concrete deficiency needs no separate impact statement. A comparison or metaphor qualifies if it communicates such a deficiency, not merely because it invites a plausible explanation. If ordinary readings would direct attention to materially different issues, count only a concrete shortfall they share. Do not discount a clear reading because another is merely imaginable.\n\nCount an implied request when the desired change is identifiable without combining separate grievances or choosing a remedy for the player. Count external-service issues only when tied to the game's behavior or integration.\n\nCheck observations independently; one supported observation is enough. Base confidence on how clearly the text supports the decision, not on its tone or the detail surrounding an unspecified problem."
+}

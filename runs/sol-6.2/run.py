@@ -112,7 +112,7 @@ def tls_context():
     return context
 
 
-def call(body, key, timeout):
+def call(body, key, timeout, *, archive_response=False):
     conn = http.client.HTTPSConnection(URL_HOST, timeout=timeout, context=tls_context())
     try:
         conn.request("POST", "/v1/responses", body=body, headers={
@@ -142,9 +142,16 @@ def call(body, key, timeout):
             obj = json.loads(text)
         except ValueError:
             obj = None
+        output_format = json.loads(body).get("text", {}).get("format", {})
+        with_confidence = output_format.get("name") == "actionability_m2"
+        fields = {"label", "confidence"} if with_confidence else {"label"}
         valid = (data.get("status") == "completed" and not refusals and isinstance(obj,dict)
-                 and set(obj) == {"label"} and type(obj["label"]) is int and obj["label"] in (0,1))
+                 and set(obj) == fields and type(obj["label"]) is int and obj["label"] in (0,1))
+        if valid and with_confidence:
+            valid = type(obj["confidence"]) is int and 0 <= obj["confidence"] <= 20
         return {"outcome":"valid" if valid else "invalid","prediction":obj["label"] if valid else None,
+                **({"confidence": obj["confidence"] if valid else None} if with_confidence else {}),
+                **({"raw_response":raw.decode("utf-8")} if archive_response else {}),
                 "http_status":status,"request_id":rid,"response_id":data.get("id"),
                 "model":data.get("model"),"service_tier":data.get("service_tier"),"provider_created_at":data.get("created_at"),
                 "status":data.get("status"),"incomplete_details":data.get("incomplete_details"),
@@ -182,7 +189,7 @@ def classify(row, config, prompt, key, signature, journal):
             f.write(encoded(event))
             f.flush()
             os.fsync(f.fileno())
-        result = call(body,key,config["timeout_seconds"])
+        result = call(body,key,config["timeout_seconds"], archive_response=config.get("archive_response",False))
         model = result.get("model") or ""
         if result["outcome"] in terminal and model != config["request"]["model"] and not model.startswith(config["request"]["model"]+"-"):
             result["outcome"] = "unexpected_model"

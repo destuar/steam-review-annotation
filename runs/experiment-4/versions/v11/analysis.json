@@ -1,0 +1,51 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen joke names a source of friction but leaves open whether the issue is frequency, duration, or interruption. The paired example explicitly says the main quest is short. Confidence 17 overstates how clearly the joke identifies a shortfall.",
+      "contributing_rule": "The instruction to accept a concrete deficiency without a separate account of its impact can lead the classifier to assume the metaphor already names a concrete deficiency.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "design critique",
+      "assessment": "The review qualifies spacecraft flight as not meaningful without identifying an unavailable maneuver or another specific limitation. The paired example identifies repetitive main quests and fetch-heavy side missions. Confidence 19 treats a qualified criticism as a definite missing capability.",
+      "contributing_rule": "The rule allowing indirectly conveyed failures can be overextended to a criticism of an operation's value rather than evidence that it fails.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "scope",
+      "assessment": "The review says narrative scope has narrowed but does not say what was lost or where the narrower scope falls short. The paired example reports a visible character rendering fault. Confidence 16 gives too much weight to the specificity of the affected area rather than the specificity of the problem.",
+      "contributing_rule": "The instruction to credit a deficiency without a separate impact statement can be misapplied when a comparative design property is mistaken for an established deficiency.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor conveys that controls feel difficult, but could refer to delayed response, heavy movement, or imprecise handling. The paired example ties unstable frame rates to specific hardware and graphics settings. Confidence 19 is hard to justify when plausible readings point to different issues.",
+      "contributing_rule": "The shared-meaning test for metaphors can be satisfied too loosely if a shared negative impression is mistaken for a shared symptom.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "implicit request",
+      "assessment": "The rhetorical request communicates that the game window does not open. Like the paired example's complaint about repetitive quests, it identifies what needs attention without requiring the reader to supply the problem. Confidence 20 is defensible under the written codebook, despite the fixed human label.",
+      "contributing_rule": "A clear failure of an expected operation qualifies even when conveyed indirectly and without a diagnosis or reproduction steps.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 6,
+      "category": "mixed evidence",
+      "assessment": "The procedural-generation criticism suggests reuse but does not establish what repeats. The patch and pricing remarks also leave open whether the reviewer wants more content, a different delivery model, or a lower price. The paired example explicitly asks for expansions rather than microtransactions. Confidence 19 overstates the evidence for a definite implied request.",
+      "contributing_rule": "The one-actionable-observation rule requires checking each candidate independently; it does not allow separate grievances to supply one another's missing details.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "Every indexed miss is a false positive, and five of the six were assigned confidence of at least 17. Most substitute a plausible interpretation for a communicated shortfall. The window-opening complaint is different: its predicted label follows the written codebook despite the fixed human code. Across the development history, recall remained intact while false positives varied.",
+  "hypothesis": "An adversarial check that asks whether a materially different, ordinary reading would change what the developer investigates will reduce false positives and improve useful-class F1 without reducing recall on clear faults or design deficiencies.",
+  "change": "Keep the strongest prompt's distinctions and add a second check for tentative positives: remove inferred details, test one ordinary alternative reading, and ask whether the same identifiable issue survives. If it does not, check the next candidate independently.",
+  "rationale": "This targets the common error of confusing a clear complaint with a clear problem. Requiring a materially different reading, rather than merely an imaginable one, protects indirect but identifiable reports. The apparent label conflict does not warrant a special exception.",
+  "guidance": "Read the whole review. For each plausible issue, restate only what the review communicates: what needs attention and what fails, is missing, falls short, or should change.\n\nBefore accepting a tentative positive, challenge your restatement. Remove any symptom, consequence, or remedy you supplied. Then ask whether another ordinary reading of the wording would point the developer toward a materially different issue. If so, count the observation only if the readings still share an identifiable shortfall. A shared negative impression is not enough. Do not reject a clear report because a different reading is merely imaginable.\n\nFor design criticism, distinguish a property or comparison from what it tells the developer is deficient. A concrete deficiency needs no separate impact statement. For faults, distinguish uncertainty about what happened from uncertainty about why. A clear failure of an expected operation qualifies even when expressed indirectly; no diagnosis, measurement, fix, or reproduction steps are required. Specific circumstances cannot substitute for a symptom.\n\nCount an implied request when the desired change is identifiable without combining separate grievances or choosing a remedy for the player. Count external-service issues only when tied to the game's behavior or integration.\n\nIf the strongest candidate does not qualify, check the others independently. One supported observation is enough. Base confidence on how clearly the text supports the decision, not how emphatically it is expressed."
+}

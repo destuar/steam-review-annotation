@@ -1,0 +1,58 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen joke locates dissatisfaction but does not distinguish frequent interruptions from long waits or another issue. The paired positive identifies a definite property of the main quest: its short length. Confidence 16 overstates how clearly the joke supports a particular problem.",
+      "contributing_rule": "Preserve clear implications in indirect wording, but do not select among plausible readings that would lead to different investigations.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "unsupported inference",
+      "assessment": "The review criticizes the value of spacecraft flight without identifying a specific unavailable action or unsatisfactory behavior. The paired positive identifies recurring fetch objectives in side missions. Confidence 17 gives too much weight to a named feature and wording that sounds like a capability report.",
+      "contributing_rule": "A missing capability qualifies, but the classifier must be able to state what is unavailable without adding information.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "design critique",
+      "assessment": "The review gives a direction of dissatisfaction with narrative scope but does not say what aspect of the narrative has narrowed. The paired positive describes a visible character defect at a specific point in play. Confidence 16 overstates the specificity of the design critique.",
+      "contributing_rule": "For design critiques, identify the deficient property or recurring behavior rather than just the disliked area.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor conveys difficult handling but does not distinguish slow movement, delayed input, or resistance in steering. The paired positive ties performance to a concrete settings compromise needed for stable play. Confidence 18 treats vividness as precision.",
+      "contributing_rule": "Ignore emotional intensity and do not choose between indirect readings that point to different investigations.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "other",
+      "assessment": "The sarcastic wording still identifies a concrete failed outcome: the game window does not open. Like the paired positive's recurring mission patterns, this gives a developer something identifiable to investigate without a diagnosis. Confidence 20 is understandable under the written codebook; the fixed negative code is in tension with it.",
+      "contributing_rule": "A concrete failed outcome can supply the evidence on its own; tone and missing reproduction steps do not disqualify it.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 6,
+      "category": "implicit request",
+      "assessment": "The procedural-generation remark does not identify what repeats, and the patch and expansion remarks do not specify a content or pricing change. The paired positive explicitly asks for expansions rather than microtransactions. Confidence 19 is too high because the positive reading converts dissatisfaction into a request.",
+      "contributing_rule": "Check observations independently; a specific request can qualify, but the classifier must not invent one.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "scope",
+      "assessment": "Beyond the generic bug complaint, the review reports poor game performance on an identified hardware configuration. The paired negative mentions bugs without a comparable bounded performance claim. The mod discussion is not needed to support the positive code. Confidence 17 is too high for a negative that discounts the performance report as mere setup detail.",
+      "contributing_rule": "Separate context from the shortfall, but do not require a technical diagnosis, quantitative measurement, or reproduction steps when the review already identifies a bounded problem.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "Most false positives turn a vivid comparison, broad design verdict, or implied preference into a more specific claim than the review supports. The false negative makes the opposite mistake: it discounts a performance report because its symptom is broad even though the reported condition narrows the investigation. The window-opening miss is a likely codebook discrepancy, not a reason to reject concrete failed outcomes. The latest round has the strongest observed F1 and remains the baseline.",
+  "hypothesis": "Starting from the strongest prompt, a second check that tries to disprove each tentative positive will reduce false positives from invented symptoms and requests. Preserving bounded functional reports and checking remaining observations after a candidate fails should limit recall loss. Test for higher useful-class F1 on the same fixed development set and inspect the changed decisions.",
+  "change": "Replace the general evidence check with a two-part audit: look for a materially different reading of the proposed shortfall, then remove details that merely make the review sound specific. Preserve context when it actually bounds a stated problem, and assess other observations if the first candidate fails.",
+  "rationale": "This targets the recurring inference error without requiring every report to provide a metric, cause, fix, or reproduction procedure. It also keeps the distinction between ambiguity about what happened and ordinary uncertainty about why it happened.",
+  "guidance": "For each tentative positive, state the shortest supported claim about what needs attention. Then try to reject it before assigning the label:\n\n1. Look for another plausible reading that would change what a developer investigates. If the review does not resolve that difference, keep only what the readings share. If that leaves an unfavorable judgment rather than a concrete shortfall or request, discard the claim. Uncertainty about the cause of a stated outcome does not count against it.\n2. Strip away comparisons, emphasis, and contextual details that only make the claim sound specific. Ask what evidence remains of a failed outcome, a limiting property or pattern, an unmet need, or a specific requested change. Keep context that actually bounds a reported problem; do not treat it as a substitute for one. A bounded functional or performance report need not include a measurement. A specific request need not include a separate rationale.\n\nApply the check to observations independently. If one fails, look for another before deciding. Do not infer a request from dissatisfaction, or discard a concrete report because it is brief, indirect, or sarcastic. Set confidence by how clearly the evidence supports the final decision, not by how vivid or detailed the review sounds."
+}

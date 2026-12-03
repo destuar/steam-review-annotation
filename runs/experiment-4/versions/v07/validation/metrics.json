@@ -1,0 +1,47 @@
+{
+  "n": 100,
+  "correct": 92,
+  "accuracy": 0.92,
+  "accuracy_wilson_95": [
+    0.8500189229905127,
+    0.9589065385156194
+  ],
+  "confusion": {
+    "order": [
+      "non_useful",
+      "useful"
+    ],
+    "rows": "human gold",
+    "columns": "model",
+    "counts": [
+      [
+        65,
+        6
+      ],
+      [
+        2,
+        27
+      ]
+    ]
+  },
+  "per_class": {
+    "non_useful": {
+      "support": 71,
+      "predicted": 67,
+      "precision": 0.9701492537313433,
+      "recall": 0.9154929577464789,
+      "f1": 0.9420289855072463
+    },
+    "useful": {
+      "support": 29,
+      "predicted": 33,
+      "precision": 0.8181818181818182,
+      "recall": 0.9310344827586207,
+      "f1": 0.8709677419354839
+    }
+  },
+  "macro_f1": 0.906498363721365,
+  "observed_majority_class_accuracy": 0.71,
+  "interval_note": "Approximate review-level Wilson interval; ignores stratification and repeated wording.",
+  "undefined_note": "Undefined ratios are null. Macro-F1 requires both classes in the human gold set."
+}

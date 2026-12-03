@@ -16,11 +16,7 @@ const paths={
 };
 function icon(name){return '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24">'+(paths[name]??'')+'</svg>';}
 const brand='<div class="brand"><span class="brandMark">'+icon("brand")+'</span>Review Workbench</div>';
-const defaultBook={question:"Does this review contain feedback a developer could investigate or preserve?",
- positive:"At least one concrete observation about a game feature, problem or player experience could inform a development decision. Positive and negative observations both qualify.",
- negative:"Generic praise, dislike, jokes or unrelated comments with no identifiable observation about the game.",
- rules:"Judge the entire review. One qualifying observation is sufficient, even in a mixed review. Ignore length, tone and the player’s recommendation. For an ambiguous case, choose the best-fitting label and flag it for discussion.",
- examples:"Useful · “Inventory menus reset my filters every time I switch tabs.”\nNot useful · “Great game, I love it.”\nUseful · “I keep fighting the same enemies in every abandoned outpost.”"};
+const defaultBook = JSON.parse(document.getElementById("current-codebook").textContent);
 const bookFields=[["question","Coding question"],["positive","Useful · code 1"],["negative","Not useful · code 0"],["rules","Decision rules and edge cases"],["examples","Illustrative examples"]];
 function bookView(b){return bookFields.map(([k,n])=>'<div class="definition"><b>'+n+'</b><p class="textblock">'+esc(b[k])+'</p></div>').join('');}
 function openDB(){

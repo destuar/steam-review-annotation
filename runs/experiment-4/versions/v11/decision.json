@@ -1,0 +1,9 @@
+{
+  "version": 11,
+  "prompt_sha256": "37d5a1add4f428e029860c8c8695c4cb25cc9e99eaa380f7cda84065aeefcdd9",
+  "development_f1": 0.8928571428571429,
+  "validation_f1": 0.8888888888888888,
+  "best_development": "v07",
+  "best_validation": 8,
+  "best_validation_f1": 0.8888888888888888
+}

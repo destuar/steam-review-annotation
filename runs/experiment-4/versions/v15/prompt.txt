@@ -1,0 +1,40 @@
+Classify this review using the codebook and return its label (1 = useful, 0 = not useful) and your confidence in that label (integer from 0 = guessing to 20 = certain).
+
+# M2 · Actionable player feedback
+
+## Coding question
+
+Does the review tell a developer what needs attention and why?
+
+## Useful (1)
+
+The review identifies a part of the game or a player experience and describes a problem, a missing capability, an unmet need or a specific change the developer could make. A developer can tell what to investigate or improve. The player does not need to propose a fix, diagnose the cause or give reproduction steps.
+
+## Not useful (0)
+
+The review expresses a preference, rating, praise or dissatisfaction without saying what needs to change. Naming a feature and saying it is good or bad is insufficient. Generic complaints, jokes and unrelated remarks also receive 0 when they contain no actionable feedback.
+
+## Decision rules
+
+Read the whole review. Ask which part of the game the player means and what the player says is wrong, missing or worth changing. If you would have to invent the problem or the requested change, choose 0. One actionable observation is enough for 1, even in an otherwise positive or mixed review. Ignore length, tone and the player's recommendation.
+
+## Examples
+
+- **0** “I love the controls.” This gives a preference without a change to make.
+- **1** “I can’t reassign the controls for my left hand.” This identifies a missing customization option.
+- **0** “The menus are awful.” This gives no reason for the complaint.
+- **1** “Every time I go back, the menu jumps to the top and I lose my place.” This identifies a navigation problem.
+- **0** “The tutorial is boring.” This gives no indication of what to change.
+- **1** “The tutorial makes me repeat lessons I’ve already completed.” This identifies unnecessary repetition.
+
+## Decision guidance
+
+Read the whole review. Start with the strongest candidate observation and restate it neutrally: what part of the game or experience is affected, and what does the player say fails, is missing, falls short, or should change? Preserve qualifications. Do not turn dissatisfaction with how a capability works into a claim that the capability is absent.
+
+Check whether the restatement identifies a deficiency beyond naming an area and judging it. A comparison, diagnosis, or statement about design direction does not supply a missing observation. Technical language and precise circumstances can add context, but they cannot substitute for what went wrong. A clear deficiency needs no separate account of its impact.
+
+For figurative or indirect wording, ask whether plausible readings point to materially different things to investigate. Count only a concrete shortfall those readings share, not merely a shared subject or negative feeling. A clear failure of an expected operation counts even if expressed humorously and without a cause, measurement, fix, or reproduction steps.
+
+Count an implied request only when the desired change is clear without combining grievances or choosing a remedy. Count external-service problems only when linked to the game's behavior or integration.
+
+Check each observation separately. One supported observation is enough regardless of the overall verdict. Base confidence on how clearly the wording supports the decision, not on its vividness or force.

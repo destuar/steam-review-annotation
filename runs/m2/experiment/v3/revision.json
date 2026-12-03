@@ -1,0 +1,39 @@
+{
+  "error_reviews": [
+    {
+      "index": 1,
+      "assessment": "The loading-screen joke plausibly implies frequent interruptions, but the review does not say when loading interrupts play or what about it is excessive. The positive label relies on expanding the shorthand into a more specific report."
+    },
+    {
+      "index": 2,
+      "assessment": "The review names spacecraft flight, but 'in any meaningful way' leaves the limitation unclear. It does not distinguish an unavailable maneuver, restricted travel, or dissatisfaction with the experience."
+    },
+    {
+      "index": 3,
+      "assessment": "The optimization claim names an area without describing a performance symptom. The playtime figures show when interest declined but do not identify what made play tedious."
+    },
+    {
+      "index": 4,
+      "assessment": "The playtime mismatch is concrete, but the review locates it in the store platform's display and does not connect it to the game. This is a scope distinction, not a lack of specificity."
+    },
+    {
+      "index": 5,
+      "assessment": "The claim that narrative scope is narrowing does not identify a missing choice, constraint, or other concrete consequence. The comparison supplies a direction of dissatisfaction, not a specific shortcoming."
+    },
+    {
+      "index": 6,
+      "assessment": "The metaphor could convey sluggish controls, but it does not clearly distinguish delayed input, slow movement, or difficult handling. The positive prediction is understandable because some figurative reports do convey a clear symptom."
+    },
+    {
+      "index": 7,
+      "assessment": "The sarcastic request naturally reads as a launch failure: the game window does not open. The fixed negative label is in tension with the codebook's allowance for specific symptoms stated indirectly. Discounting sarcasm or excluding launch failures would overfit this case."
+    },
+    {
+      "index": 8,
+      "assessment": "The procedural-generation remark suggests repetition without identifying what repeats. The patch and expansion comments express dissatisfaction with content delivery and price but leave the desired change open. A broader reading could infer a request for free content updates, so this is borderline."
+    }
+  ],
+  "hypothesis": "Requiring a neutral paraphrase that preserves a concrete, in-game claim without adding a missing detail will reduce false positives from vague judgments, ambiguous shorthand, and unrelated platform complaints. Test against v2 on held-out reviews: useful-class F1 should rise through fewer false positives with no material loss of recall, including on brief and indirect symptom reports.",
+  "index_summary": "From v1 to v2, false positives fell from 11 to 8 while true positives remained at 25 and false negatives at 0; useful-class F1 rose from 0.820 to 0.862. There are no indexed false negatives. Most remaining errors turn on inferring a specific issue from a named feature, a comparison, or figurative shorthand (1–3, 5–6, 8). Index 4 concerns scope; index 7 is a concrete symptom under a natural reading and does not support a general exclusion. The results favor a targeted precision check rather than a higher detail requirement for all positives.",
+  "instructions": "Read the whole review. For each plausible issue, try to state in neutral terms what happens, what the player cannot do, or what concrete change they want. Choose 1 if at least one such statement is supported by the review and identifies something about the game or the experience of playing it that a developer could investigate or improve.\n\nCheck that your paraphrase does not add the key fact that makes the issue actionable. If the review only names an area and gives an unfavorable judgment, or if equally plausible readings point to substantially different problems, choose 0 unless another passage qualifies. Comparisons, playtime, and technical language can clarify an issue but cannot substitute for one. A problem described only in a separate service does not qualify unless the review connects it to the game or the experience of playing it.\n\nAccept brief, figurative, or sarcastic wording when it clearly conveys a symptom, blocked goal, or concrete change. Do not require a diagnosis, fix, reproduction steps, or detailed impact. One qualifying observation is enough. Ignore length, tone, and the overall recommendation."
+}

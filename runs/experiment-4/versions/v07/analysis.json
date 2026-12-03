@@ -1,0 +1,51 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "ambiguous symptom",
+      "assessment": "At confidence 18/20, the prediction treated the loading-screen joke as a definite pacing problem. It signals annoyance but does not distinguish frequent interruptions from long waits. The paired review directly identifies the main quest as too short, even while praising it.",
+      "contributing_rule": "One actionable observation is enough in a mixed review, but the humor rule requires the observation itself to support the symptom rather than invite the coder to infer one.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "design critique",
+      "assessment": "At 19/20, the prediction read a qualified judgment about spacecraft flight as a concrete missing capability. The review does not resolve whether the objection is to restricted destinations, limited control, or a lack of purpose. The paired review specifies repetition in the main quest and fetch objectives in side missions.",
+      "contributing_rule": "The missing-capability criterion can invite overreading a qualified statement of inability; the design rule also requires the respect in which the feature falls short to be clear.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "mixed evidence",
+      "assessment": "At 17/20, the prediction may have credited the optimization claim or the timed account of losing interest. Neither establishes a performance symptom or clearly identifies what became tedious. The paired review names repetitive quests and the prevalence of fetch objectives.",
+      "contributing_rule": "The instruction that one observation suffices can let a broad diagnostic judgment or a detailed timeline stand in for a stated deficiency.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "ambiguous symptom",
+      "assessment": "At 18/20, the prediction treated the mud analogy as a specific control fault. It conveys effort or sluggishness without distinguishing delayed input, slow movement, or difficult handling. The paired review states the actual tradeoff: reducing resolution and settings to obtain stable frame rates.",
+      "contributing_rule": "The rule allowing faults without measurements or diagnosis applies only after the observed symptom is clear; figurative vividness does not establish it.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "other",
+      "assessment": "At 20/20, the prediction followed the written rule: the sarcastic request identifies a failed expected operation, namely that the game window does not open. The paired review qualifies through concrete quest-design observations rather than a functional failure. Both supply a target and a deficiency under the codebook, so the fixed negative code is in tension with it.",
+      "contributing_rule": "A clear failure of an expected operation qualifies without a cause or reproduction steps, and tone does not change that.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 6,
+      "category": "implicit request",
+      "assessment": "At 19/20, the prediction appears to have resolved several complaints into a specific change. The procedural-generation criticism does not say what repeats, and the patch and price remarks do not clearly distinguish a request for more content, free updates, or a cheaper expansion. The paired review explicitly asks for more content-expanding DLC and contrasts it with microtransactions.",
+      "contributing_rule": "Implied requests qualify only when the change is identifiable without merging grievances or choosing a remedy for the player.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "All six supplied misses are high-confidence false positives. Across the recorded rounds, no positives were missed; the strongest and latest round has six false positives. Most misses upgrade a vivid judgment, a broad diagnostic claim, or adjacent complaints into a more specific observation than the review supports. The reported window failure is a distinct codebook conflict.",
+  "hypothesis": "Compared with the strongest prompt, requiring a neutral, text-supported restatement before accepting a candidate will reduce false positives on ambiguous criticism without increasing false negatives on clearly stated symptoms, design deficiencies, or requests. Test both error counts and useful-class F1 with the human codes fixed.",
+  "change": "Add a neutral-restatement check that separates the observation from the coder's interpretation. Demonstrate the distinction with a matched pair about a library self-checkout, while preserving the existing rules for clear failures and implied requests.",
+  "rationale": "Keeping the target constant in the example pair isolates what matters: whether the reviewer identifies a deficiency, not merely whether they name a feature. The check addresses the main false-positive pattern without adding requirements for measurements, fixes, or reproduction steps, or creating an exception for sarcasm.",
+  "guidance": "Read the whole review. For each plausible observation, try a neutral restatement: identify the affected part of the experience and what fails, is missing, falls short, or should change. Check that the review supports both parts. If the restatement is more specific than the review, remove the added detail. If only an opinion remains, that observation does not qualify.\n\nCompare “The library’s self-checkout feels like an obstacle course” with “At the library’s self-checkout, I have to scan my card again for each book.” The first conveys frustration without identifying the obstacle; the second identifies a repeated step without needing to explain why it matters.\n\nFor design criticism, a stated deficiency is enough; do not require a separate explanation of its impact. For faults, distinguish uncertainty about what happened from uncertainty about why. A clear failure of an expected operation qualifies without a diagnosis, measurement, fix, or reproduction steps, even when conveyed sarcastically. A vivid comparison or precise circumstances do not substitute for a symptom.\n\nAccept implied requests when the desired change is clear without combining separate grievances or choosing a remedy. Count external-service issues only when tied to the game’s behavior or integration. If one candidate fails, check the others: one supported observation is enough. Base confidence on how clearly the text supports the decision, not how emphatically it is written."
+}

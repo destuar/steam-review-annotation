@@ -1,0 +1,72 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "ambiguous symptom",
+      "assessment": "The joke makes loading a source of irritation, but does not clearly say whether screens are too frequent, too long, or disruptive at particular moments. The paired review directly identifies the main quest as short. Confidence 18 overstates the specificity of the joke.",
+      "contributing_rule": "The rule allowing humor to convey a fault may have encouraged treating a salient complaint as a clear failure.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "design critique",
+      "assessment": "The review names spacecraft flight but qualifies the criticism in terms of meaningfulness, leaving the missing capability or unsatisfying behavior unspecified. The paired review identifies a concrete design pattern: side missions are mostly fetch quests. Confidence 18 overstates what can be inferred about flight.",
+      "contributing_rule": "The missing-capability criterion can be triggered by wording that sounds like inability even when the review does not identify what the player is unable to do.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "unsupported inference",
+      "assessment": "The optimization judgment gives no observed performance symptom. The playtime and decision to stop show when interest faded, not what made play tedious. The paired review identifies repetitive main quests and fetch-heavy side missions. Confidence 17 gives too much weight to the amount of detail rather than its connection to a shortfall.",
+      "contributing_rule": "The one-actionable-observation rule may have let the performance judgment or the account of declining engagement pass without checking either independently.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "scope",
+      "assessment": "The inaccurate hours display is a concrete symptom, but the review attributes it to the storefront and does not connect it to the game's behavior or integration. The paired review reports an in-game character rendering fault. Confidence 18 reflects symptom clarity but overlooks scope.",
+      "contributing_rule": "The clear-failure rule may have been applied without the separate requirement that an external-service issue be tied to the game or its integration.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "ambiguous symptom",
+      "assessment": "The hardware model gives context for a strongly negative performance judgment, but the review does not describe what goes wrong during play. The paired review identifies a specific unmet need: reasons to care about characters beyond their utility. Confidence 18 mistakes precise circumstances and emphatic wording for a precise complaint.",
+      "contributing_rule": "The instruction not to require measurements or reproduction steps does not remove the need for an observable symptom or identifiable limitation.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "design critique",
+      "assessment": "The studio-level trend toward narrower narratives does not identify what this game's narrative lost or does poorly. The paired review describes a visible fault in the first character's appearance. Confidence 16 acknowledges some uncertainty but still treats a broad design judgment as an actionable shortfall.",
+      "contributing_rule": "The design guidance allows a deficiency to be evident from its description, but a directional change alone does not establish one.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor conveys cumbersome controls but could refer to delayed response, slow movement, or difficulty steering. The paired review identifies a specific tradeoff: lowering resolution and settings to obtain stable frame rates. Confidence 19 is not supported by the metaphor's shared meaning.",
+      "contributing_rule": "The shared-meaning rule rules out selecting a specific symptom when the plausible readings share only a negative impression.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 8,
+      "category": "other",
+      "assessment": "The rhetorical complaint still identifies an expected operation that fails: the game window does not open. Like the paired review's repetitive or fetch-heavy quests, this gives the developer something identifiable to investigate. Confidence 20 is understandable under the written rule even though it disagrees with the fixed human code.",
+      "contributing_rule": "The codebook explicitly counts a clear failure of an expected operation even when it is reported indirectly and without reproduction steps.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 9,
+      "category": "implicit request",
+      "assessment": "The review suggests sameness without specifying what repeats, and the patch and pricing remarks leave open whether the player wants more content, content delivered through updates, or a cheaper expansion. The paired review expressly asks for more expansions that broaden the game and distinguishes them from microtransactions. Confidence 19 overstates how clearly a single request is supported.",
+      "contributing_rule": "The implied-request rule permits a clear unstated change, but not one assembled by combining separate grievances.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "The latest round produced nine false positives and no false negatives, versus six false positives and no false negatives in the strongest round, v07. All nine misses were made at confidence 16 or higher. Most turn on treating context, negative evaluation, or figurative language as evidence of a particular shortfall. One is a scope error, and one appears to conflict with the written codebook.",
+  "hypothesis": "Starting from the strongest prompt, requiring an independent evidence check for the connection between the affected area and the claimed shortfall will reduce false positives without losing positives that report a clear fault or request.",
+  "change": "Add a two-part evidence check: identify the affected area and the stated shortfall, then verify that the review connects them without relying on nearby context or a separate complaint. Preserve the existing exceptions for clear indirect reports and requests.",
+  "rationale": "The strongest round achieved full recall, so the revision targets unsupported links rather than imposing generally stricter reporting requirements. Keeping the fixed codes while preserving clear indirect fault reports avoids a special rule for the apparent codebook conflict. Compare false positives and recall against v07 to test the change.",
+  "guidance": "Read the whole review. For each plausible issue, identify what needs attention and what the player reports as failing, missing, falling short, or worth changing. Check that the review connects the two. Nearby details about circumstances, reactions, or suspected causes do not establish that connection. If your summary adds a behavior, consequence, or remedy the player did not communicate, remove it and check whether an identifiable issue remains.\n\nFor design criticism, distinguish a property from the shortfall the player attributes to it. A comparison or metaphor qualifies only if the meaning shared by its plausible readings identifies a shortfall, not just dissatisfaction. A concrete deficiency needs no separate explanation of its impact.\n\nFor faults, distinguish uncertainty about what happened from uncertainty about why. A clear failure of an expected operation qualifies even if conveyed indirectly. Do not require measurements, a diagnosis, a fix, or reproduction steps. Precise circumstances do not make an unspecified symptom concrete.\n\nCount an implied request when the desired change is identifiable without combining separate grievances or choosing a remedy for the player. Count external-service issues only when the review ties them to the game's behavior or integration.\n\nIf the strongest candidate fails these checks, consider the others. One supported issue is enough regardless of the overall verdict. Base confidence on the clarity of the evidence, not the force of the wording."
+}

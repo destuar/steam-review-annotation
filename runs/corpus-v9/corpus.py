@@ -23,6 +23,8 @@ CFG_HASH = "d12f03ae633041f8dc148e446d0428117f7e6b52a3e9f1c5f00e108f737e7f1f"
 FRAME_HASH = "748357dd3db645030c4d2347fae95a363b2585a35a509729761a73395c3d7683"
 GOLDS = {"results/gold/final-codes.csv": "cbba7edaa083334a8843f1a3330120e20af9988f837d354586d6f95eb6771891",
          "runs/validation/gold.csv": "b13b7df8aa1a02411967f9e00c1c41f5ff84b3a03682a242f287223ad21ed669"}
+PROFILE = "v9"
+WITH_CONFIDENCE = False
 MODEL = "gpt-6.2-sol"
 DOLLAR = 1_000_000_000
 CAP = 340 * DOLLAR
@@ -49,9 +51,10 @@ def sha(data):
 def archived_request():
     config = (ARCHIVE / "config.json").read_bytes()
     cfg = json.loads(config)
-    prompt = (ARCHIVE / "prompt.txt").read_bytes()
+    prompt_path = ROOT / cfg["prompt_path"] if "prompt_path" in cfg else ARCHIVE / "prompt.txt"
+    prompt = prompt_path.read_bytes()
     if sha(config) != CFG_HASH or sha(prompt) != cfg["prompt_sha256"]:
-        raise ValueError("Archived V9 configuration or prompt has changed.")
+        raise ValueError(f"Archived {PROFILE} configuration or prompt has changed.")
     return {**cfg["request"], "instructions": prompt.decode()}
 
 
@@ -65,7 +68,8 @@ def atom(path, data):
     os.replace(tmp, path)
 
 
-def db_open(base=DATA):
+def db_open(base=None):
+    base = DATA if base is None else base
     base.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(base / "progress.sqlite3", timeout=30)
     db.row_factory = sqlite3.Row
@@ -85,6 +89,8 @@ def db_open(base=DATA):
           PRIMARY KEY(job,review));
         CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, at TEXT, detail TEXT);
     """)
+    if WITH_CONFIDENCE and "confidence" not in {r[1] for r in db.execute("PRAGMA table_info(reviews)")}:
+        db.execute("ALTER TABLE reviews ADD COLUMN confidence INTEGER CHECK(confidence BETWEEN 0 AND 20)")
     return db
 
 
@@ -197,7 +203,7 @@ def bind(db, job, remote):
 
 def submit(db, client, job):
     if not job["file_id"]:
-        name = f"v9-{job['tag']}.jsonl"
+        name = f"{PROFILE}-{job['tag']}.jsonl"
         uploaded = client.files.create(purpose="batch", file=(name, content(db, job["id"]), "application/jsonl"))
         with db:
             db.execute("UPDATE jobs SET file_id=? WHERE id=?", (uploaded.id, job["id"]))
@@ -241,9 +247,9 @@ def decode_record(record):
     body = outer.get("body") or {}
     err = record.get("error") or body.get("error") or {}
     if isinstance(err, dict) and err.get("code"):
-        return None, str(err["code"]), body
+        return None, None, str(err["code"]), body
     if outer.get("status_code") != 200:
-        return None, "http_" + str(outer.get("status_code")), body
+        return None, None, "http_" + str(outer.get("status_code")), body
     model = body.get("model") or ""
     if model != MODEL and not model.startswith(MODEL+"-"):
         raise ValueError("Unexpected provider model. Audit the raw result.")
@@ -254,10 +260,13 @@ def decode_record(record):
     except ValueError:
         obj = None
     if (body.get("status") == "completed" and not any(p.get("type") == "refusal" for p in parts)
-            and isinstance(obj,dict) and set(obj) == {"label"} and type(obj["label"]) is int
+            and isinstance(obj,dict) and set(obj) == ({"label","confidence"} if WITH_CONFIDENCE else {"label"}) and type(obj["label"]) is int
             and obj["label"] in (0,1) and body.get("id")):
-        return obj["label"], None, body
-    return None, "invalid_output", body
+        confidence = obj.get("confidence")
+        if WITH_CONFIDENCE and (type(confidence) is not int or not 0 <= confidence <= 20):
+            return None, None, "invalid_confidence", body
+        return obj["label"], confidence, None, body
+    return None, None, "invalid_output", body
 
 
 def throttle(db, size):
@@ -290,12 +299,23 @@ def settle(db, job, remote, files):
     upper = estimate = 0
     with db:
         for uid,r in assigned.items():
-            label, why, body = outcomes.get(uid, (None, "queue_capacity" if capacity else "missing_" + remote.status, {}))
+            label, confidence, why, body = outcomes.get(uid, (None, None, "queue_capacity" if capacity else "missing_" + remote.status, {}))
             usage = body.get("usage") or {}
             if all(type(usage.get(k)) is int and usage[k]>=0 for k in ("input_tokens","output_tokens")):
                 inp,out = usage["input_tokens"],usage["output_tokens"]
                 billed = inp * INPUT_UPPER + out * OUTPUT
-                estimate += inp * INPUT + out * OUTPUT
+                ordinary = inp * INPUT + out * OUTPUT
+                if WITH_CONFIDENCE:
+                    details = usage.get("input_tokens_details") or {}
+                    writes = details.get("cache_write_tokens_details") or {}
+                    cached = details.get("cached_tokens", 0)
+                    short, long = writes.get("ttl_30m_tokens", 0), writes.get("ttl_12h_tokens", 0)
+                    if any(type(v) is not int or v < 0 for v in (cached,short,long)) or cached+short+long > inp:
+                        raise ValueError("Inconsistent token usage details.")
+                    ordinary += -950*cached + 250*short + 1500*long
+                    if details.get("cache_write_tokens") == short+long:
+                        billed = ordinary
+                estimate += ordinary
             elif capacity or (why == "batch_expired" and not body):
                 billed = 0
             else:
@@ -310,6 +330,8 @@ def settle(db, job, remote, files):
             state = "valid" if label is not None else "ready" if retry and tries < MAX_TRIES else "error"
             db.execute("UPDATE reviews SET state=?,tries=?,label=?,reason=?,response_id=? WHERE seq=?",
                        (state,tries,label,why,body.get("id") if label is not None else None,r["seq"]))
+            if WITH_CONFIDENCE:
+                db.execute("UPDATE reviews SET confidence=? WHERE seq=?", (confidence,r["seq"]))
         if capacity:
             throttle(db, len(assigned))
         db.execute("UPDATE jobs SET state='done',upper_cost=?,estimate=?,touched=? WHERE id=?",
@@ -357,10 +379,12 @@ def export(db, base):
     with tempfile.NamedTemporaryFile(mode="w", dir=base, prefix=".labels-", delete=False, newline="") as stream:
         tmp = Path(stream.name)
         out = csv.writer(stream)
-        out.writerow(["review_id","label","label_source","prompt","response_id","status","error"])
-        for row in db.execute("SELECT id,label,response_id,state,reason FROM reviews ORDER BY seq"):
-            uid,label,rid,state,reason = row
-            out.writerow([uid,label,"model","v9",rid,state,reason])
+        extra = ["confidence"] if WITH_CONFIDENCE else []
+        out.writerow(["review_id","label",*extra,"label_source","prompt","response_id","status","error"])
+        fields = ",".join(["id","label",*extra,"response_id","state","reason"])
+        for row in db.execute(f"SELECT {fields} FROM reviews ORDER BY seq"):
+            out.writerow([row["id"],row["label"],*(row[k] for k in extra),"model",PROFILE,
+                          row["response_id"],row["state"],row["reason"]])
         stream.flush()
         os.fsync(stream.fileno())
     os.replace(tmp,path)
@@ -434,7 +458,7 @@ def main():
         while True:
             if args.action=="watch" and sys.stdout.isatty():
                 print("\033[2J\033[H", end="")
-            print("Starfield · V9 · corpus labeling",flush=True)
+            print(f"Starfield · {PROFILE} · corpus labeling",flush=True)
             print(summary(db),flush=True)
             print("Last worker update:", setting(db,"heartbeat","not started"),flush=True)
             for row in reversed(db.execute("SELECT at,detail FROM events ORDER BY id DESC LIMIT 5").fetchall()):

@@ -6,7 +6,7 @@ import sqlite3
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("v9_corpus", ROOT/"runs/corpus-v9/corpus.py")
@@ -111,6 +111,30 @@ class PipelineTest(unittest.TestCase):
             self.db.execute("INSERT INTO reviews(id,text,ceiling) VALUES('new','x',1)")
         self.assertEqual(c.money(self.db)[2],c.CAP)
         self.assertIsNone(c.new_job(self.db))
+
+    def test_v8_confidence_survives_settlement_and_export(self):
+        import csv
+        with patch.object(c, "WITH_CONFIDENCE", True), patch.object(c, "PROFILE", "experiment-4-v08"):
+            db = c.db_open(self.base)
+            self.addCleanup(db.close)
+            records = []
+            for i, confidence in enumerate([0, 20, True, 21]):
+                record = self.record(i, i % 2)
+                body = record["response"]["body"]
+                body["output"][0]["content"][0]["text"] = json.dumps({"label":i % 2, "confidence":confidence})
+                body["usage"]["input_tokens_details"] = {"cached_tokens":10,"cache_write_tokens":0}
+                records.append(record)
+            output = self.base/"responses.jsonl"
+            output.write_bytes(b"\n".join(c.encoded(r) for r in records))
+            self.remote.status = "completed"
+            c.settle(db, self.job(), self.remote, [output])
+            with c.export(db, self.base).open() as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual([r["confidence"] for r in rows], ["0","20","",""])
+            self.assertEqual([r["label"] for r in rows], ["0","1","",""])
+            self.assertEqual([r["status"] for r in rows], ["valid","valid","error","error"])
+            self.assertTrue(all(r["prompt"]=="experiment-4-v08" for r in rows))
+            self.assertEqual(c.money(db), (642000,642000,0))
 
     def test_reservations_cover_other_inflight_jobs(self):
         with self.db:

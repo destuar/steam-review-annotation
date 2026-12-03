@@ -71,9 +71,13 @@ function renderPacket() {
   at("codebook").onclick = () => {
     const dialog = at("dialog");
     dialog.setAttribute("aria-labelledby","codebookTitle");
-    dialog.innerHTML = `<div class="cardhead"><h2 id="codebookTitle">Codebook · ${esc(packet.version)}</h2>
+    const revised = work.final && packet.version === "M1";
+    const book = revised ? defaultBook : packet.book;
+    const version = revised ? "M2" : packet.version;
+    const original = revised ? '<details><summary>Original assignment · M1</summary>'+bookView(packet.book)+'</details>' : "";
+    dialog.innerHTML = `<div class="cardhead"><h2 id="codebookTitle">Codebook · ${esc(version)}</h2>
       <button class="btn tiny" type="button" id="closeBook">Close</button></div>
-      <p class="small">${esc(packet.title)}</p>${bookView(packet.book)}`;
+      <p class="small">${esc(packet.title)}</p>${bookView(book)}${original}`;
     dialog.showModal();
     at("closeBook").onclick = () => dialog.close();
   };

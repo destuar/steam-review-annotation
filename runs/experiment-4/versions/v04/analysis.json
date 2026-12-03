@@ -1,0 +1,72 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "unsupported inference",
+      "assessment": "Confidence 17 overrates the link between broad dissatisfaction with exploration and speculation about future production choices. The paired positive identifies concrete omissions in long-established settlements and explains why they undermine immersion.",
+      "contributing_rule": "The strongest-observation test can be passed incorrectly by combining a broad judgment with a separate explanation or prediction.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "ambiguous symptom",
+      "assessment": "Confidence 19 treats the loading-screen joke as evidence of a particular burden, although it does not distinguish excessive frequency, long waits, or disruptive placement. The paired positive directly identifies the main quest's short duration, even without a measurement.",
+      "contributing_rule": "The shared-meaning test can mistake agreement about the feature and the player's annoyance for agreement about the problem.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "design critique",
+      "assessment": "Confidence 18 reads qualified dissatisfaction with spacecraft use as a specific missing capability. The review does not say which use is unavailable or limited; the paired positive identifies quest repetition and fetch-task structure.",
+      "contributing_rule": "The implied-request rule can turn a qualified statement about the value of an activity into a literal capability claim.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "mixed evidence",
+      "assessment": "Confidence 18 gives too much weight to precise playtime and an optimization claim. The timeline locates the loss of interest but does not explain what made play tedious, and the graphics comment identifies no symptom. The paired positive names repetitive main quests and fetch-heavy side missions.",
+      "contributing_rule": "The measurements rule requires keeping time played separate from the content or behavior that caused the reaction.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "vague judgment",
+      "assessment": "Confidence 17 treats a specific graphics card as making the performance complaint specific, but the review says nothing about how performance degrades. The paired positive identifies a particular gap in character engagement: encounters give the player little reason to care beyond advancing objectives.",
+      "contributing_rule": "The circumstances rule distinguishes a specific setup from a specific problem observed on that setup.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "scope",
+      "assessment": "Confidence 16 overreads a claim of shrinking narrative scope as an identifiable loss. The review does not state what was narrowed or removed. The paired positive reports a visible character-model problem at the start of play.",
+      "contributing_rule": "Naming a design area and a direction of change does not by itself identify a limitation or a requested improvement.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "ambiguous symptom",
+      "assessment": "Confidence 19 overstates what the metaphor establishes: it conveys difficulty but does not distinguish sluggish response from awkward handling or another control issue. The paired positive describes a specific graphics-settings tradeoff required for stable frame rates.",
+      "contributing_rule": "Figurative language qualifies only when its shared meaning specifies a problem, not just a negative experience with a named feature.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 8,
+      "category": "implicit request",
+      "assessment": "Confidence 20 is understandable under the written codebook: the rhetorical request communicates that the expected game window does not open. Like the paired positive, it supplies an identifiable issue, though one is an operational failure and the other is a quest-design critique. The fixed negative label is in tension with the codebook.",
+      "contributing_rule": "A clear failure of an expected operation can qualify without a diagnosis or reproduction steps, even when conveyed sarcastically.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 9,
+      "category": "implicit request",
+      "assessment": "Confidence 19 treats discontent with patch contents and expansion pricing as a settled proposal. The review does not identify desired content or clearly say whether the objection is to price, delivery through paid expansions, or both. The paired positive explicitly requests expansions that open up the game and rejects microtransactions.",
+      "contributing_rule": "The implied-request and separate-grievances rules prohibit constructing a specific proposal from adjacent complaints.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "All nine misses are confident false positives (16–20). Most promote a feature name, specific circumstance, or broad negative reaction into a concrete finding. Figurative phrasing and implied requests are especially prone to this. The launch-window review differs: its text supports the positive prediction under the written rule. The latest round added two false positives relative to the strongest round without recovering any positives.",
+  "hypothesis": "Starting from the strongest prompt, requiring a plausible counterfactual that preserves the review's meaning while removing the inferred problem will reduce false positives without losing clear failures, specific design limitations, or explicit changes. Test whether false positives fall below the best round's seven while all 25 positives are retained.",
+  "change": "Replace the general warning against adding details with an explicit counterfactual check: remove the proposed issue while keeping the review true in context. If the issue can disappear, test the narrower claim the review still supports. Keep the strongest prompt's distinctions between observation and cause, setup and symptom, and separate grievances and actual proposals.",
+  "rationale": "The counterfactual distinguishes what the review communicates from what a developer could imagine investigating. Testing the narrowest supported claim preserves genuine observations even when their cause or remedy is unknown. The revision does not add an exception for the apparent label conflict.",
+  "guidance": "Read the whole review and test its strongest observation. Restate the affected part of the game or player experience and the specific failure, limitation, unmet need, or change the player communicates.\n\nNow imagine a plausible situation in which your proposed issue is absent but the review still means the same thing in context. If that is possible, your restatement adds information. Narrow it to what the plausible readings share and test again. If only a feature name and a negative reaction remain, the observation does not qualify. Apply this test to the reported issue, not to its possible causes or fixes. A clear failure of an expected operation can qualify without either.\n\nKeep measurements and circumstances attached to what they actually establish. A precise setup or timeline does not make a vague complaint precise. Do not turn separate grievances into a single proposal. Count an external-service issue only when the review links it to the game’s behavior or integration.\n\nApply the same test to literal statements, humor, and implied requests. Do not require technical wording, measurements, or reproduction steps. One qualifying observation is enough, regardless of the overall verdict. Base confidence on how clearly the text supports or falls short of the test."
+}

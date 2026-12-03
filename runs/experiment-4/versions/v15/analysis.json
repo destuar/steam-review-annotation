@@ -1,0 +1,51 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen joke identifies a topic but leaves open whether screens are too frequent, too long, or disruptive at particular transitions. The paired positive explicitly identifies the main quest as short. Confidence 18 overstates the evidence for a specific loading problem.",
+      "contributing_rule": "The rule allowing figurative reports applies only when plausible readings share a concrete shortfall, not merely a subject.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "design critique",
+      "assessment": "The qualifier about meaningful flight expresses dissatisfaction with the flight experience without identifying a missing maneuver, destination, or other capability. The paired positive describes repetitive main quests and fetch-heavy side missions. Confidence 18 is too high if it rests on reading qualified dissatisfaction as inability to fly.",
+      "contributing_rule": "Preserve qualifications; do not turn dissatisfaction with how a capability works into a claim that it is absent.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "unsupported inference",
+      "assessment": "The tentative optimization claim names a suspected cause and an area but no graphics symptom. The playtime update shows when interest waned, not what made the remaining play tedious. The paired positive identifies repetition and fetch-heavy missions. Confidence 16 reflects uncertainty but still gives too much weight to the technical wording and timeline.",
+      "contributing_rule": "A diagnosis and precise circumstances cannot substitute for an observation of what went wrong.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "ambiguous symptom",
+      "assessment": "The simile conveys that the controls feel cumbersome, but it does not distinguish slow movement, delayed response, or difficult handling. The paired positive identifies a specific trade-off: lowering resolution and settings to get stable frame rates. Confidence 17 overstates how clearly the simile identifies a symptom.",
+      "contributing_rule": "For figurative wording, count only the concrete shortfall shared by plausible readings.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "other",
+      "assessment": "The sarcastic request identifies the game window failing to open. Like the paired positive's concrete quest criticism, it gives the developer something to investigate, though it reports an operational fault rather than a design shortfall. Confidence 20 is understandable under the written rule even though the fixed human code is 0.",
+      "contributing_rule": "A clear failure of an expected operation counts even when expressed humorously and without reproduction steps.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 6,
+      "category": "implicit request",
+      "assessment": "The procedural-generation criticism does not identify what repeats, and expansion pricing is a separate grievance. The recurring disappointment that patches do not add content can independently imply a request for content updates. The paired positive makes its request for more expansive DLC explicit. Confidence 19 is too high given the indirect wording, but the fixed 0 is in tension with the rule allowing identifiable implied requests.",
+      "contributing_rule": "Count an implied request when the desired change is clear without combining grievances or choosing a remedy.",
+      "possible_label_conflict": true
+    }
+  ],
+  "patterns": "All six final misses are high-confidence false positives against the fixed human codes. Four reflect overreading of otherwise vague evidence: a metaphor, a qualified design judgment, or a suspected cause. The other two expose possible codebook tensions: a specific operation failure and a reasonably inferable request. They should not be treated as evidence that sarcasm or indirect requests are categorically non-actionable.",
+  "hypothesis": "Requiring a text-supported neutral restatement that identifies a deficiency beyond a negative judgment will reduce false positives of the first kind without losing useful reviews. Test this against the fixed labels while separately checking whether clear operation failures and identifiable requests are still recognized.",
+  "change": "No replacement guidance in this final audit. For a future revision, make the restatement check explicit: identify the claimed deficiency before inferring a cause or remedy, and reject a candidate only when that deficiency cannot be stated without adding information.",
+  "rationale": "This targets the common error of supplying a symptom the reviewer did not report. It also preserves the successful distinctions between a symptom and its cause, between a preference and a specific shortfall, and between indirect wording and genuinely ambiguous evidence. Fitting the two possible label conflicts would risk weakening those distinctions.",
+  "guidance": ""
+}

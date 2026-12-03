@@ -1,0 +1,72 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "unsupported inference",
+      "assessment": "The review names exploration and world design but does not say what happens during exploration that makes it feel shallow. Its procedural-generation discussion predicts a direction rather than identifying a present defect. The paired positive names concrete world-building inconsistencies, including settlements without roads or ground vehicles. Confidence 16 was too high for the inferred issue.",
+      "contributing_rule": "The allowance for recognizable design patterns can be overextended to treat a production technique or prediction as evidence of a current shortfall.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "ambiguous symptom",
+      "assessment": "The loading joke identifies a source of frustration but leaves open whether the issue is frequency, duration, or disruptive placement. The paired positive identifies a specific dimension of the main quest that falls short: its length. Confidence 18 understates the ambiguity in what the reviewer reported.",
+      "contributing_rule": "The instruction to accept clear implied failures can be misapplied when a joke identifies a feature but not a determinate shortfall.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "vague judgment",
+      "assessment": "The qualifier on spacecraft flight makes this a judgment about the quality of the experience, not an unqualified report that flight is unavailable. It does not identify a maneuver, destination, or use the player cannot access. The paired positive identifies recurring main-quest repetition and fetch objectives in side missions. Confidence 18 was too high for a reading that supplied a missing capability.",
+      "contributing_rule": "The implied-failure allowance can turn dissatisfaction with the quality of a capability into a claim that the capability is absent.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "mixed evidence",
+      "assessment": "The graphics comment offers a general optimization judgment without describing a performance symptom. The play history shows when interest waned and that the player stopped, not what gameplay pattern caused the tedium. The paired positive identifies repetitive main missions and fetch-heavy side missions. Confidence 16 overstates what either observation establishes.",
+      "contributing_rule": "The one-observation rule can lead a classifier to accept a plausible candidate without testing it, or to merge separate weak observations into an issue neither supports.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "vague judgment",
+      "assessment": "The GPU identifies the setup, but the performance verdict does not identify a symptom or a compromise the player had to make. The paired positive names a qualitative but specific shortfall: other characters give the player little reason to care about them beyond advancing objectives. Confidence 17 appears to credit hardware specificity as issue specificity.",
+      "contributing_rule": "The allowance for a stated compromise can be misapplied when playing on named hardware despite dissatisfaction is treated as a documented compromise.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "design critique",
+      "assessment": "The reviewer describes a trend toward narrower narratives without identifying which options, outcomes, or story elements have been restricted. The paired positive reports a visible character defect at the start of a new game despite also mentioning broader performance issues. Confidence 16 was too high for a design interpretation that supplied the missing dimension.",
+      "contributing_rule": "The recognizable-design-pattern allowance can be misread as accepting a directional judgment without an identifiable pattern in play.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor conveys difficulty controlling the game but does not distinguish delayed inputs, slow movement, or difficult steering. The paired positive describes a concrete tradeoff: reducing resolution and settings on specified hardware to get stable frame rates. Confidence 18 was too high because the plausible readings point to different investigations.",
+      "contributing_rule": "The narrowest-supported-reading test was applied too loosely: a broad description of control feel is not a concrete symptom shared by the plausible readings.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 8,
+      "category": "implicit request",
+      "assessment": "The sarcasm identifies an observable failure: the game window does not open. That is investigable without knowing whether the cause is process startup or window creation. Like the paired positive's quest-pattern critique, it gives a concrete target despite providing no fix. Confidence 20 overstates certainty about the fixed label, but the positive prediction is well supported by the written codebook.",
+      "contributing_rule": "The instruction to accept a clearly implied failure and not require a diagnosis or reproduction steps directly supports the positive prediction.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 9,
+      "category": "implicit request",
+      "assessment": "The procedural-generation complaint does not identify what repeats. The update expresses disappointment about patch content and expansion pricing, but does not settle whether the desired change is more base-game content, a different price, or a different release approach. The paired positive expressly requests additional content through expansions rather than microtransactions. Confidence 19 was too high for an inferred request.",
+      "contributing_rule": "The rule that a specific request needs no separate rationale can be misapplied before establishing that the text actually specifies a change.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "All five rounds retained all 25 positives; false positives varied from 8 to 10. The latest round fell from 0.862 to 0.847 useful-class F1 by adding one false positive without a recall gain. In the latest misses, confidence was uniformly high (16–20). Most errors promoted a feature-level verdict, context detail, metaphor, or implied preference into a concrete issue. The startup-window review is different: its fixed negative code conflicts with the codebook's treatment of clear implied failures.",
+  "hypothesis": "Relative to the supplied strongest prompt, requiring each candidate observation to pass either a fault-or-shortfall branch or a request branch before combining observations will reduce false positives while retaining all 25 positives. Test this on the same fixed codes, comparing useful-class F1, the confusion matrix, and confidence on ambiguous negatives.",
+  "change": "Use the strongest supplied prompt as the baseline and replace its decision guidance with an explicit two-branch test. In the fault branch, require a stated symptom, specific shortfall, or recognizable pattern; in the request branch, require a determinate change rather than a preference from which a change could be inferred.",
+  "rationale": "The branches keep the evidentiary burden on the issue for fault reports and on the change for requests. This should reject generic complaints without requiring measurements or technical detail for qualitative critiques, and accept clear requests without demanding a separate rationale. The revision preserves clearly implied failures rather than creating an exception to fit the conflicting startup label.",
+  "guidance": "Evaluate each observation separately. Identify the game-side target, then test whichever routes the wording supports:\n\n1. Fault or shortfall: What happens, is missing, or falls short in a specific respect? Look for a reported outcome, a missing capability, a recognizable design pattern, or a stated tradeoff. A feature name plus a verdict does not pass. Setup, comparisons, and play history can locate an issue but cannot supply it. A qualitative critique can pass without measurement if it identifies what falls short and in what respect.\n\n2. Request: What change does the reviewer want? A determinate change can pass without a separate rationale. Do not turn disappointment or preference into a request by choosing among materially different changes the reviewer leaves open.\n\nFor indirect wording, check whether plausible readings share a concrete issue or requested change. If they do, keep that shared meaning; if not, don't guess. Uncertainty about the cause of a clear failure is not uncertainty about what happened. Do not require diagnosis, reproduction steps, or a fix. Do not infer a game-side problem from a discrepancy attributed entirely to an external service.\n\nOne observation that passes either route is enough. Do not combine several vague observations to make one pass. Base confidence on how clearly the text supports the decision, not on tone or incidental detail."
+}

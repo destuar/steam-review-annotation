@@ -1,0 +1,8 @@
+{
+  "requested_after_version": 7,
+  "applies_to": "Experiment 4",
+  "checkpoint": 10,
+  "rule": "Stop at V10 if V8, V9 and V10 all fail to exceed the best validation useful F1 through V7. Otherwise finish the original 15 versions.",
+  "reason": "User authorized a V10 stop for lack of improvement. The three-round lookback follows the earlier validation patience rule.",
+  "selection": "Earliest maximum validation useful F1 among completed versions"
+}

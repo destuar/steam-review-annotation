@@ -152,7 +152,18 @@ def asset(name):
     return (ROOT / "web" / name).read_text(encoding="utf-8")
 
 
+def current_codebook():
+    markdown = (ROOT / "results/m2/codebook.md").read_text(encoding="utf-8")
+    fields = ("question", "positive", "negative", "rules", "examples")
+    sections = markdown.split("\n## ")[1:]
+    if len(sections) != len(fields):
+        raise ValueError("Expected five M2 codebook sections.")
+    return {field: section.split("\n", 1)[1].strip().replace("**", "")
+            for field, section in zip(fields, sections)}
+
+
 def page(tags, script):
+    tags += data_tag("current-codebook", current_codebook())
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
             'content="width=device-width, initial-scale=1"><title>Review Workbench</title><link rel="icon" href="data:,">'
             '<style>'+asset("style.css")+'</style></head><body><div id="app"></div>'

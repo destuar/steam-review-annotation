@@ -1,0 +1,72 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "ambiguous symptom",
+      "assessment": "The loading joke suggests interruptions but does not distinguish frequent transitions, long waits, or another loading problem. The paired review pins down a specific limitation: the main quest is short. Confidence 18 overstates how clearly the joke identifies an investigation target.",
+      "contributing_rule": "The prompt accepts a clearly described problem without reproduction steps but does not explain how to distinguish a symptom from a figurative complaint.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "unsupported inference",
+      "assessment": "The reviewer names spacecraft flight but leaves what would make it meaningful unspecified. Inferring a missing maneuver, travel capability, or activity would add evidence. The paired review identifies repeated quest structure and fetch objectives. Confidence 18 gives too much weight to the apparent capability complaint.",
+      "contributing_rule": "The missing-functionality criterion can be applied too broadly when a reviewer names a feature without identifying what it cannot do.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "mixed evidence",
+      "assessment": "The playtime milestones show when enthusiasm waned, not what gameplay behavior caused it. The graphics optimization comment adds no observed symptom. The paired review identifies quest repetition and fetch objectives rather than relying on boredom alone. Confidence 17 overweights the combined detail.",
+      "contributing_rule": "The whole-review rule requires one qualifying observation, not several weak observations that collectively sound specific.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "scope",
+      "assessment": "The playtime discrepancy is concrete, but the review attributes the display to the storefront and supplies no link to game behavior. The paired review reports a visible character rendering problem in the game itself. Confidence 18 recognizes a symptom but misses the ownership question.",
+      "contributing_rule": "The instruction to identify a component or player experience does not explicitly separate developer-addressable behavior from platform-only complaints.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "ambiguous symptom",
+      "assessment": "The hardware model gives context, but poor performance does not identify what the player observed, such as unstable frame rate or stalls. The paired review instead identifies a specific unmet need: reasons to care about characters beyond their instrumental role. Confidence 18 treats setup detail as a substitute for a symptom.",
+      "contributing_rule": "The rule that no technical diagnosis is needed does not explicitly distinguish diagnostic context from an observed shortfall.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "design critique",
+      "assessment": "The review assigns a direction to narrative change but does not say what aspect of the story has narrowed. The paired review specifies both a visible defect and when it appeared. Confidence 16 reflects some uncertainty but still treats a comparative judgment as a concrete limitation.",
+      "contributing_rule": "The instruction to look for a limitation does not distinguish a broad comparative judgment from a shortfall on an identified design dimension.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "ambiguous symptom",
+      "assessment": "The analogy conveys resistance but leaves open whether the issue is input delay, movement speed, or handling. The paired review ties difficulty maintaining stable frame rates to specific hardware and settings. Confidence 18 overstates the precision of the analogy.",
+      "contributing_rule": "The component-plus-problem test can pass too easily if the model silently converts a metaphor into a specific symptom.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 8,
+      "category": "implicit request",
+      "assessment": "Despite its sarcastic wording, the review specifies an observable startup failure: the game window does not open. Like the paired review's quest-structure critique, it identifies what to investigate without a diagnosis. Confidence 20 is understandable under the written rule, although the fixed human code is negative.",
+      "contributing_rule": "The codebook accepts a clearly described problem without reproduction steps and directs the model to ignore tone.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 9,
+      "category": "implicit request",
+      "assessment": "The generation complaint does not identify which content repeats. The update complaint is stronger: repeated disappointment at patches without content supports a recognizable request for content updates. The paired review makes its preferred release model explicit by asking for expansions rather than microtransactions. Confidence 19 understates the ambiguity, but the implied update request creates tension with the negative code.",
+      "contributing_rule": "The one-observation rule and acceptance of unmet needs permit implicit requests, but the prompt does not distinguish a determinate request from dissatisfaction that leaves the desired change open.",
+      "possible_label_conflict": true
+    }
+  ],
+  "patterns": "The only observed round has 25 true positives, 9 false positives, and no false negatives (useful-class F1: 0.847). All misses were high-confidence positives (16–20). Most substitute a named component, technical context, metaphor, or broad design judgment for an observable shortfall. One is a platform-scope error. The startup failure and implied content-update request show why tightening the rule indiscriminately could sacrifice valid positives.",
+  "hypothesis": "Adding an ordered scope, evidence, and actionability check to the provided baseline will reduce false positives on generic complaints while preserving recall on concrete failures, specific design limitations, and determinate requests. Test by comparing confusion matrices and useful-class F1 against the baseline with human codes unchanged.",
+  "change": "Keep the existing component-and-reason test, but apply it only after identifying an in-scope observation. Require the proposed investigation to follow from a stated behavior, limitation, unmet need, or sufficiently determinate request rather than from an inferred symptom. Assess observations separately and calibrate confidence independently of tone or detail.",
+  "rationale": "The observed opportunity is precision, not broader positive coverage. Separating scope, evidence, and actionability addresses the main false-positive mechanisms without imposing requirements for diagnosis, reproduction steps, or a proposed fix. Preserving concrete failures and clear implicit requests avoids overfitting to potentially inconsistent human codes.",
+  "guidance": "Evaluate each potentially actionable observation in order:\n\n1. **Scope:** Identify the game behavior, design decision, or player experience the developer could address. A problem attributed only to an external service does not qualify unless the review connects it to the game or its integration.\n2. **Evidence:** Identify what happens, what is missing, or what change the player wants. A feature name plus an unfavorable judgment is not enough. Setup details and play history can narrow a stated problem but cannot substitute for one. For figurative or indirect language, keep only the meaning the wording supports. If several materially different symptoms or requests remain plausible, do not pick one for the reviewer.\n3. **Actionability:** Complete the investigation statement with a target and a reason that adds information beyond the judgment itself. A concrete failure, a shortfall on an identifiable design dimension, or a clear change can qualify even when brief or implicit. Do not require a cause, fix, measurement, or reproduction steps.\n\nApply these checks to each observation independently. One that passes is sufficient; several vague complaints do not combine into a concrete one. Ignore praise, tone, and recommendation when deciding. Set confidence by how clearly the evidence supports the assigned label on the existing scale."
+}

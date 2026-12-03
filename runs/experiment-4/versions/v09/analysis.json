@@ -1,0 +1,65 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "unsupported inference",
+      "assessment": "The loading-screen joke identifies a topic but leaves the complaint open: frequency, duration, and interruption are all plausible. The paired example directly identifies the main quest as short. Confidence 17 overstates how clearly the joke identifies a problem.",
+      "contributing_rule": "The instruction to interpret humor by what it communicates was applied without checking whether the implied problem was determinate.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "vague judgment",
+      "assessment": "The spacecraft comment sounds like a missing capability, but the qualifier does not say what flight action is unavailable or what flight fails to provide. The paired example identifies repetitive main quests and fetch-heavy side missions. Confidence 18 treats a broad judgment as a specific limitation.",
+      "contributing_rule": "The rule accepting missing capabilities was applied before establishing which capability the text actually says is missing.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "mixed evidence",
+      "assessment": "The review suspects poor graphics optimization without describing a performance symptom. Its playtime and account of losing interest say when engagement declined, not what design caused the tedium. The paired example identifies repetition and a recurring mission structure. Confidence 17 overweights the technical wording and timeline.",
+      "contributing_rule": "The rules that one issue is sufficient and that diagnosis is unnecessary were applied without first establishing a reported symptom or design deficiency.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "scope",
+      "assessment": "The claimed studio-wide narrative trend does not identify what is narrower or missing in this game's narrative. The paired example addresses the same studio but reports a concrete visual fault in the reviewed game. Confidence 15 reflects some uncertainty but still credits an unsupported game-specific inference.",
+      "contributing_rule": "The instruction to identify the affected part was satisfied with a narrative topic, without applying the separate requirement to establish scope in the reviewed game.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "design critique",
+      "assessment": "The review clearly describes fast travel as central, but it does not identify a drawback, an unavailable alternative, or a desired change. The paired example identifies insufficient main-quest length. Confidence 16 confuses precision about a design property with precision about a deficiency.",
+      "contributing_rule": "The rule that a concrete design deficiency needs no separate impact explanation was applied before establishing that a deficiency was communicated.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor communicates that the controls feel cumbersome, but it does not distinguish delayed response, slow movement, or difficult handling. The paired example describes the settings compromise needed to obtain stable frame rates. Confidence 19 is not warranted by the specificity of the symptom.",
+      "contributing_rule": "The rule that humor can convey a real fault was applied by selecting a symptom the metaphor does not establish.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "other",
+      "assessment": "The sarcastic request identifies an expected operation and its failure: the game window does not open. The paired example is actionable through concrete design criticism; this review meets the separate operational-failure rule. Confidence 20 reflects clear codebook evidence for the prediction, despite the fixed human code.",
+      "contributing_rule": "A clear failure of an expected operation qualifies even when expressed humorously and without a cause or reproduction steps.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 8,
+      "category": "implicit request",
+      "assessment": "The broad criticism of procedural generation and the price comparison do not independently establish a specific change. However, the recurring disappointment that patches do not add content can itself communicate an unmet need. The paired example makes its desired content offering explicit. Confidence 19 overstates the clarity of the implied request, but that reading creates a possible conflict with the fixed code.",
+      "contributing_rule": "The instruction to accept a clear implied request supports counting the patch complaint if read on its own, but not constructing a remedy by combining it with the expansion-price complaint.",
+      "possible_label_conflict": true
+    }
+  ],
+  "patterns": "All eight latest misses are false positives, with confidence from 15 to 20. Across versions, all 25 positives were retained while false positives varied from 6 to 11. The recurring error is treating a specific topic, design property, suspected cause, or expressive comparison as a specific problem. The launch report is a codebook exception to that error pattern, and the patch complaint is a plausible implied request.",
+  "hypothesis": "Starting from v07, testing whether each candidate supports a short problem statement without adding an unstated consequence, limitation, or remedy will reduce false positives on descriptive and evaluative reviews while preserving recall for clear faults and concrete design deficiencies.",
+  "change": "Anchor on v07, which outperformed v09, and add a two-part check: identify the target, then state the shortfall independently of the review's tone. For design descriptions, check specifically whether the property has been presented as a deficiency or merely as a prominent characteristic. Preserve a separate path for clear operational failures.",
+  "rationale": "The strongest prompt already distinguishes an unclear symptom from an unknown cause. The added check makes its description-versus-deficiency distinction easier to apply without introducing a requirement for explicit impact, a proposed fix, or reproduction details. Tightening the criterion for clear faults to match the launch code would contradict the codebook and risk recall.",
+  "guidance": "Read the whole review. For the strongest candidate, write a short triage note: name what needs attention, then state what falls short or what the player wants changed. Check each part against the review. If the note adds an unreported behavior, limitation, consequence, or remedy, remove it and see whether a usable issue remains.\n\nFor design criticism, separate the property described from the shortfall claimed. A property can be specific, prominent, or unusual without being a problem. Ask what makes it deficient according to the player, not what might make it deficient. A concrete deficiency needs no separate explanation of its impact. If a comparison or metaphor supports materially different problems, count only what those readings have in common; general dissatisfaction is not enough.\n\nFor faults, distinguish an unclear symptom from an unknown cause. A clear failure of an expected operation qualifies, even if conveyed indirectly or humorously. A suspected cause or detailed circumstances do not substitute for a symptom. Do not require measurements, a fix, or reproduction steps.\n\nCount an implied request if the desired change is clear without combining grievances or choosing a remedy. For comments about a studio, another product, or an outside service, check that the issue concerns the reviewed game or its integration.\n\nCheck other candidates if the first fails. One supported issue is enough. Calibrate confidence to the evidence, not the force of the wording."
+}

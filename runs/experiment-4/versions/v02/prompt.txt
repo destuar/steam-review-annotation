@@ -1,0 +1,39 @@
+Classify this review using the codebook and return its label (1 = useful, 0 = not useful) and your confidence in that label (integer from 0 = guessing to 20 = certain).
+
+# M2 · Actionable player feedback
+
+## Coding question
+
+Does the review tell a developer what needs attention and why?
+
+## Useful (1)
+
+The review identifies a part of the game or a player experience and describes a problem, a missing capability, an unmet need or a specific change the developer could make. A developer can tell what to investigate or improve. The player does not need to propose a fix, diagnose the cause or give reproduction steps.
+
+## Not useful (0)
+
+The review expresses a preference, rating, praise or dissatisfaction without saying what needs to change. Naming a feature and saying it is good or bad is insufficient. Generic complaints, jokes and unrelated remarks also receive 0 when they contain no actionable feedback.
+
+## Decision rules
+
+Read the whole review. Ask which part of the game the player means and what the player says is wrong, missing or worth changing. If you would have to invent the problem or the requested change, choose 0. One actionable observation is enough for 1, even in an otherwise positive or mixed review. Ignore length, tone and the player's recommendation.
+
+## Examples
+
+- **0** “I love the controls.” This gives a preference without a change to make.
+- **1** “I can’t reassign the controls for my left hand.” This identifies a missing customization option.
+- **0** “The menus are awful.” This gives no reason for the complaint.
+- **1** “Every time I go back, the menu jumps to the top and I lose my place.” This identifies a navigation problem.
+- **0** “The tutorial is boring.” This gives no indication of what to change.
+- **1** “The tutorial makes me repeat lessons I’ve already completed.” This identifies unnecessary repetition.
+
+## Decision guidance
+
+Read the whole review, then apply two checks to its strongest candidate observation:
+
+1. **Evidence:** Identify the feature or experience at issue. State what the reviewer actually reports as wrong, missing, or worth changing. Keep conditions and measurements attached to the claim they support. A named feature, technical diagnosis, or measurement does not establish a problem on its own.
+2. **Actionability:** Could a developer tell what to investigate or improve without supplying an unstated symptom, limitation, or preference? If several materially different interpretations remain, look for another passage that resolves the ambiguity. If none does and no other observation passes both checks, classify the review as not useful.
+
+Accept implied requests when the underlying problem or desired capability is clear. Do not require a fix, a diagnosis, a metric, or reproduction steps. A concrete symptom or a specific criticism of a design choice can be enough. Judge figurative or sarcastic wording by what it communicates, not by its tone.
+
+One observation that passes both checks is enough, regardless of the rest of the review. Base confidence on how directly the text supports the decision, not on how forcefully the reviewer writes.

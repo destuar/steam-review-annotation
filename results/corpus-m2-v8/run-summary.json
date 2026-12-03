@@ -1,0 +1,40 @@
+{
+  "prompt": "experiment-4-v08",
+  "prompt_sha256": "c9f9d87d1d58fd63b4a0d275aea6cf0015ab9614519d6fcf627ab4c858b43890",
+  "config_sha256": "78f686f0d006cb518d1b83a7ef668417610a30925db0e1f79000aefc28c72b53",
+  "corpus_sha256": "748357dd3db645030c4d2347fae95a363b2585a35a509729761a73395c3d7683",
+  "labels_sha256": "a48a20291cb3787f4cf1f0b42027cae6a54f3d6975542379436e1fadca3e9ce0",
+  "target": 118663,
+  "valid": 118663,
+  "unique_response_ids": 118663,
+  "useful": 48477,
+  "not_useful": 70186,
+  "confidence_counts": {
+    "12": 1,
+    "13": 2,
+    "14": 37,
+    "15": 318,
+    "16": 1739,
+    "17": 4365,
+    "18": 5863,
+    "19": 10202,
+    "20": 96136
+  },
+  "estimated_total_usd": 121.3603145,
+  "conservative_total_usd": 121.3603145,
+  "estimated_validation_usd": 0.1028395,
+  "cap_usd": 150.0,
+  "batch_states": {
+    "completed": 266
+  },
+  "first_event_utc": "2026-12-03T03:03:57+00:00",
+  "last_event_utc": "2026-12-03T05:20:35+00:00",
+  "attempts": {
+    "1": 118663
+  },
+  "test_sample_size": 100,
+  "test_ids_with_reference_text": 0,
+  "test_ids_with_reference_author": 0,
+  "distinct_test_text_groups": 100,
+  "test_ids_sha256": "73f5ff05c8b3339f7bb661d614781a364dbf4ab1c73a751d29956e2d5ccefe34"
+}

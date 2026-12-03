@@ -1,0 +1,65 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "scope",
+      "assessment": "Exploration and narrative depth are broad judgments. The comment about handcrafted design is framed as a prediction about a future title, not a specific change to the reviewed game. The paired positive identifies concrete gaps in how settlements and their surroundings are depicted. Confidence 16 still overstates the evidence for a positive label.",
+      "contributing_rule": "The instruction to credit implied requests can invite turning a prediction or design preference into a request about the reviewed game.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen joke identifies a source of annoyance but leaves open whether the issue is frequency, duration, or placement. The paired positive directly identifies the main quest's short length. Confidence 18 overstates how clearly the joke identifies a problem.",
+      "contributing_rule": "The instruction to interpret humor by what it communicates can lead to supplying a specific symptom instead of checking what the joke establishes.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "vague judgment",
+      "assessment": "The qualified complaint about spacecraft flight does not say which maneuver, destination, or gameplay function is unavailable; flight may exist and simply feel unrewarding. The paired positive identifies concrete quest patterns, including repetition and fetch objectives. Confidence 18 is too high for the inferred capability gap.",
+      "contributing_rule": "The missing-capability route can be triggered by wording that sounds like inability even when the qualifier makes it an evaluation.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "mixed evidence",
+      "assessment": "The performance comment names no experienced symptom. The playtime figures describe the reviewer's progression and disengagement but do not establish what made play tedious. The paired positive names the actual quest patterns. Confidence 17 gives too much weight to a technical-sounding judgment and a detailed timeline.",
+      "contributing_rule": "The one-observation rule can prompt an early positive decision before checking whether the strongest candidate is concrete on its own.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "design critique",
+      "assessment": "The claim that narrative scope has narrowed does not specify what was lost or constrained. The gunplay praise supplies no missing detail. The paired positive reports a visible character-rendering failure at the start of a new game. Confidence 16 overstates the specificity of the comparative design critique.",
+      "contributing_rule": "The allowance for design limitations can be applied too broadly when a named design dimension is mistaken for a concrete limitation.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor conveys resistance or effort but does not distinguish delayed inputs, slow movement, or difficult handling. The paired positive links the performance complaint to frame-rate stability and the settings needed to obtain it. Confidence 19 is unwarranted for any one reading of the metaphor.",
+      "contributing_rule": "The instruction not to require technical wording can be misapplied as permission to choose a technical interpretation for figurative language.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "implicit request",
+      "assessment": "The sarcastic request identifies a failed expected operation: the game window does not open. The paired positive supplies concrete design problems rather than an operational fault, but both routes qualify under the written codebook. Confidence 20 is understandable for the codebook-based prediction despite the fixed negative code.",
+      "contributing_rule": "The explicit allowance for a clear failure of an expected operation without diagnosis or reproduction steps supports the positive prediction.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 8,
+      "category": "unsupported inference",
+      "assessment": "The jab at procedural generation does not identify what content repeats. The patch and expansion remarks express dissatisfaction but do not clearly settle what should be added, repriced, or delivered differently. The paired positive expressly asks for expansions that extend the game rather than microtransactions. Confidence 20 overlooks the inference needed to turn separate grievances into a proposal.",
+      "contributing_rule": "The instruction to credit implied requests can lead to combining adjacent complaints into a single proposal despite the existing warning.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "All eight misses are false positives, with confidence ranging from 16 to 20. Most arise from treating a topic, metaphor, comparative judgment, or surrounding detail as a concrete observation. The launch-failure review is the exception: the written codebook supports the prediction. The strongest round was v03 (7 false positives; F1 0.877), while the latest had 8 false positives and F1 0.862. Both retained all 25 positives.",
+  "hypothesis": "Starting from v03, testing faults and requests on separate branches will reduce false positives below seven while retaining all 25 positives. The key test is whether vague observations stop qualifying without losing concrete design critiques or clearly reported faults.",
+  "change": "Keep the strongest prompt's distinction between uncertainty about what happened and uncertainty about why. Turn it into two explicit routes: a reported fault or limitation, and a requested change or unmet need. Require each candidate observation to pass one route on its own.",
+  "rationale": "A fault can be actionable without a proposed fix, and a request can be actionable without a demonstrated failure. Separating those routes prevents the classifier from inventing a symptom for a vague complaint or manufacturing a proposal from several grievances. The change preserves the codebook rather than adding an exception for the conflicting launch-failure label.",
+  "guidance": "Read the whole review. Take its strongest candidate observation about the game and test it on two routes. Either route can qualify on its own.\n\n**Reported fault or limitation.** Identify the affected operation, design element, or player experience. Can you state what fails, is unavailable, or has a concrete shortcoming? A clear failure of an expected operation is enough. A design critique can also qualify if it describes a specific property or pattern rather than just an unfavorable impression. Do not require a cause, fix, measurement, or reproduction steps.\n\n**Requested change or unmet need.** Can you state what the player wants added, removed, or changed without choosing among materially different proposals for them? An implied request counts if the intended change is clear. Do not assemble separate grievances into one proposal or treat speculation about another product as feedback on the reviewed game.\n\nOn either route, use the narrowest restatement supported by the text. If plausible readings point to different issues and share only a feature and a negative reaction, that observation does not qualify. Humor, technical wording, and precise circumstances do not by themselves establish a specific issue. Count external-service issues only when tied to the game's behavior or integration.\n\nIf the strongest candidate fails, check the rest. One passing observation is enough, regardless of tone or verdict. Base confidence on the clarity of the evidence, not its intensity."
+}

@@ -1,0 +1,65 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "unsupported inference",
+      "assessment": "The review names exploration and narrative but gives broad verdicts rather than describing a deficiency in either. Its prediction about a future title does not establish what is wrong in this one. The paired review identifies specific gaps in how settlements and their surroundings are depicted. Confidence 17 overstates the evidence for a positive label.",
+      "contributing_rule": "The instruction to count indirect remarks that communicate a specific shortfall can be misapplied by treating production commentary as evidence of a current design problem.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen joke identifies a subject but leaves open whether the complaint is about duration, frequency, placement, or something else. The paired review directly identifies the main quest as too short without needing a measurement. Confidence 19 treats a plausible interpretation of the joke as explicit evidence.",
+      "contributing_rule": "The guidance allows metaphors to qualify, but its shared-shortfall test can be misapplied by treating a shared subject as a shared deficiency.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "design critique",
+      "assessment": "The spacecraft remark identifies a feature but does not specify which capability is unavailable or what makes the flight unsatisfying. The paired review describes repetitive main quests and side quests dominated by fetching. Confidence 18 overstates how clearly the qualification about flight identifies a missing capability.",
+      "contributing_rule": "The expected-operation rule can be triggered by the wording of inability even though the qualification leaves the relevant operation unspecified.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "mixed evidence",
+      "assessment": "The graphics optimization claim does not say what the player observed, and the playtime milestones say when interest faded without identifying what became tedious. The paired review describes repetitive quest structure and identifies a prevalent mission type. Confidence 17 gives too much weight to technical framing and elapsed time.",
+      "contributing_rule": "The one-actionable-observation rule can lead to an early positive decision if a broad technical judgment is counted before checking for a symptom.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "design critique",
+      "assessment": "The narrative critique gives a direction of change but does not identify what became narrower in practice. The paired review contains broad performance dissatisfaction too, but also reports a character appearing with an incorrectly oriented head. Confidence 16 reflects some uncertainty but still treats an unspecified design dimension as actionable.",
+      "contributing_rule": "The rule that a clear deficiency needs no separate impact explanation can be misapplied before establishing that the deficiency itself is clear.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "ambiguous symptom",
+      "assessment": "The control metaphor conveys difficulty but does not distinguish among delayed response, slow movement, or awkward handling. The paired review identifies unstable frame rates and the settings compromise needed to improve them. Confidence 19 conflates vividness with specificity.",
+      "contributing_rule": "The metaphor rule permits figurative evidence, but only when the plausible readings share a concrete shortfall, not merely a negative experience.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "other",
+      "assessment": "The sarcastic request conveys that an expected launch result does not occur: the game window does not open. The paired review provides concrete design criticism rather than a launch symptom, but both identify what needs attention. Confidence 20 is understandable under the written rule, despite disagreement with the fixed human code.",
+      "contributing_rule": "A clear failure of an expected operation qualifies without a diagnosis or reproduction steps, and sarcasm does not erase the reported failure.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 8,
+      "category": "implicit request",
+      "assessment": "The procedural-generation criticism does not identify what repeats, and the patch and pricing remarks do not clearly settle whether the player wants more content, a different update policy, or a different price. The paired review explicitly prefers expansions over microtransactions. Confidence 20 overstates the evidence for any one inferred request.",
+      "contributing_rule": "The implied-request rule is meant to prevent combining separate grievances or selecting a remedy, but the positive prediction is consistent with doing one or both.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "All indexed misses are false positives, with confidence scores of 16–20. Recurring errors convert a named area, vivid complaint, apparent diagnosis, or contextual detail into a specific shortfall the player did not state. Several reviews also tempt the classifier to combine weak observations into one inferred request. The launch-window report is distinct: its positive prediction follows the written codebook.",
+  "hypothesis": "Anchoring on the strongest prompt and requiring a neutral restatement that preserves the review's qualifications will reduce false positives and improve useful-class F1 without sacrificing recall on clear faults, specific design deficiencies, or identifiable requests.",
+  "change": "Add a check for both the affected feature or experience and the stated deficiency, followed by a test of whether materially different readings imply different things to investigate. Explicitly distinguish evidence of a symptom from details that only make a complaint sound precise.",
+  "rationale": "The latest round trails the strongest observed performance because it produced more false positives at unchanged recall. The paired examples support targeting unsupported specificity rather than imposing a blanket requirement for measurements, literal wording, reproduction steps, or proposed fixes. A code-consistent launch report should remain actionable even when its fixed human code disagrees.",
+  "guidance": "Read the whole review. Start with the strongest candidate observation and restate it neutrally: what part of the game or experience is affected, and what does the player say fails, is missing, falls short, or should change? Preserve qualifications. Do not turn dissatisfaction with how a capability works into a claim that the capability is absent.\n\nCheck whether the restatement identifies a deficiency beyond naming an area and judging it. A comparison, diagnosis, or statement about design direction does not supply a missing observation. Technical language and precise circumstances can add context, but they cannot substitute for what went wrong. A clear deficiency needs no separate account of its impact.\n\nFor figurative or indirect wording, ask whether plausible readings point to materially different things to investigate. Count only a concrete shortfall those readings share, not merely a shared subject or negative feeling. A clear failure of an expected operation counts even if expressed humorously and without a cause, measurement, fix, or reproduction steps.\n\nCount an implied request only when the desired change is clear without combining grievances or choosing a remedy. Count external-service problems only when linked to the game's behavior or integration.\n\nCheck each observation separately. One supported observation is enough regardless of the overall verdict. Base confidence on how clearly the wording supports the decision, not on its vividness or force."
+}

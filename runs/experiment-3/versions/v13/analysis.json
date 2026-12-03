@@ -1,0 +1,86 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "unsupported inference",
+      "assessment": "The review gives broad verdicts about exploration and storytelling, then speculates about a future title. The paired positive identifies specific gaps in how settlements are depicted. Confidence 16 overstates the evidence for a current-game world-design problem.",
+      "contributing_rule": "The concrete-improvement test can invite the evaluator to turn production commentary into a diagnosis of the current game.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen joke names a source of frustration but does not establish the pattern of interruption. The paired positive identifies a specific property of the main quest: its short duration. Confidence 18 treats the joke as a more definite report than the text supports.",
+      "contributing_rule": "The instruction to count a shared concrete outcome in indirect wording can be misapplied when plausible readings share only the topic and dissatisfaction.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "ambiguous symptom",
+      "assessment": "The spacecraft complaint does not say what the player cannot do; it could concern where they can fly, how they control the ship, or what flying accomplishes. The paired positive names recurring quest structures. Confidence 17 assumes a specific flight limitation the review does not establish.",
+      "contributing_rule": "The rule allowing a clearly described limitation can be misapplied when qualified inability is read as a literal missing capability.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "mixed evidence",
+      "assessment": "The review gives a broad graphics-performance verdict and describes losing interest over time, but neither establishes a symptom or a design pattern behind the decline. The paired positive identifies repetitive main quests and fetch-oriented side missions. Confidence 17 gives too much weight to the playtime details.",
+      "contributing_rule": "The guidance accepts recurring patterns and practical compromises; time spent and the decision to quit can be mistaken for evidence of the underlying shortfall.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "mixed evidence",
+      "assessment": "The review mentions a learning curve without identifying an obstacle, and its frame-rate figure does not establish instability or a required settings compromise. The paired positive independently identifies missing save thumbnails. Confidence 16 treats a measurement and an anticipated patch as evidence of a specific problem.",
+      "contributing_rule": "The one-qualifying-observation rule can encourage accepting a concrete detail before checking whether it actually describes a shortfall.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "vague judgment",
+      "assessment": "The hardware model locates the experience, but the performance verdict does not distinguish low frame rate, stutter, or another symptom. The paired positive specifies that characters offer little reason to care about them beyond their utility. Confidence 18 mistakes setup and severity for symptom evidence.",
+      "contributing_rule": "The rule that context can narrow a problem was applied as though hardware context could supply the missing symptom.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "design critique",
+      "assessment": "The review claims narrative scope is shrinking without identifying what has narrowed, such as branching or variety. The paired positive reports a specific character-rendering failure at the start of a new game. Confidence 16 treats the direction of the comparison as a defined design property.",
+      "contributing_rule": "The allowance for subjective design critiques can be stretched to cover a broad comparative judgment that does not identify the affected property.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 8,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor could describe input delay, slow movement, or cumbersome handling. The paired positive identifies a settings compromise made to achieve stable frame rates. Confidence 18 gives too much weight to the vividness of the metaphor.",
+      "contributing_rule": "The indirect-wording rule permits a shared concrete outcome, but these readings share only dissatisfaction with how control feels.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 9,
+      "category": "implicit request",
+      "assessment": "The sarcasm still communicates a concrete failure: the game window does not open. The paired positive grounds its critique in recurring quest behavior; this review instead names a failed functional outcome. Confidence 20 is understandable under the written codebook despite the negative human code.",
+      "contributing_rule": "The rule that a clear functional failure needs no measurements, reproduction steps, or diagnosis directly supports the prediction.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 10,
+      "category": "implicit request",
+      "assessment": "The review does not identify what generated content is reused or what new content it wants; the expansion price provides context but no specific change is requested. The paired positive explicitly asks for more expansions rather than microtransactions. Confidence 19 overstates the strength of the inferred request.",
+      "contributing_rule": "The exception for specific requests without a separate rationale can be misapplied by turning an implied preference into a request.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 11,
+      "category": "design critique",
+      "assessment": "The review names writing and narration but judges effort and genre feel without identifying the property that undermines either. The paired positive names both a missing capability and a recurring exploration sequence. Confidence 16 gives too much weight to the review's detail and forcefulness.",
+      "contributing_rule": "The allowance for subjective design criticism can be misapplied when an attribution about developer effort is treated as an observed shortfall.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "The latest round has 11 false positives and no false negatives, versus six false positives and one false negative in the strongest round. Most misses treat a named component plus a negative judgment as actionable, with hardware, playtime, comparisons, or figurative wording supplying a false sense of specificity. All misses scored at least 16. The game-window report is distinct: its negative human code appears inconsistent with the codebook's treatment of clear functional failures.",
+  "hypothesis": "Replacing overlapping tests with two evidence routes—a supported shortfall or a specific requested change—and checking whether plausible readings agree on either will reduce false positives relative to the latest round without materially increasing false negatives. Evaluate useful-class F1 and both error counts against the strongest round, with human codes fixed.",
+  "change": "Anchor on the strongest prompt's distinction between evidence and context. Consolidate the guidance into a single per-observation test with separate routes for reported shortfalls and requested changes, plus a shared-reading check for indirect wording.",
+  "rationale": "The two routes resolve the apparent conflict between requiring a separate reason and accepting a specific request on its own. The shared-reading check tests whether the text distinguishes one concern from others about the same component, without demanding a cause, reproduction steps, or quantitative evidence. It also preserves concrete failures reported tersely or sarcastically rather than creating an exception for a single disputed code.",
+  "guidance": "For each observation, identify the part of the game or the interaction involving the game, then state either what falls short or what specific change the player asks for. A reported shortfall must distinguish the concern from other complaints about the same part: identify a failed outcome, a limiting property, a recurring pattern, or a practical compromise. A specific request qualifies without a separate rationale. Do not convert dissatisfaction into a request.\n\nKeep context separate from evidence. Setup details, comparisons, measurements, and play history can narrow a reported issue but cannot supply a missing shortfall. For indirect wording, ask what remains true across plausible readings. If they imply different problems and share only the topic and dissatisfaction, do not choose one. If they share a concrete outcome or change, count it even if the cause or implementation is unclear. A clear functional failure needs no diagnosis, measurement, or reproduction steps. A subjective critique can qualify if it identifies what property falls short.\n\nCheck the whole review: one qualifying observation is enough. Base confidence on how clearly the text supports the decision, not on its tone or detail."
+}

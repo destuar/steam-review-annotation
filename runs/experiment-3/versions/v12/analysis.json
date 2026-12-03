@@ -1,0 +1,72 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen joke conveys frustration but does not distinguish frequent interruptions from long waits or otherwise describe what happens during play. The paired positive identifies a specific property of the main quest: its short length. Confidence 17 overstates how clearly the joke supports a particular shortfall.",
+      "contributing_rule": "Preserving indirect feedback can be misapplied by turning satire into a specific symptom the reviewer did not state.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "ambiguous symptom",
+      "assessment": "The exception to improved polish locates a concern in stealth missions but does not say what goes wrong in them. The paired positive names both a missing capability and a recurring exploration sequence. Confidence 16 gives too much weight to the named activity and update history.",
+      "contributing_rule": "The rule that one qualifying observation is enough can lead to counting a bounded complaint before checking whether it contains an actual symptom.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "unsupported inference",
+      "assessment": "The qualifier about meaningful flight leaves open which flight capability, if any, is missing; it does not establish that the player cannot fly. The paired positive describes repeated main-quest play and a prevalent side-mission structure. Confidence 16 is too high for any specific inference about flight.",
+      "contributing_rule": "The missing-capability criterion can be misapplied by reading a qualified judgment about an activity as a literal inability to perform it.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "mixed evidence",
+      "assessment": "The optimization remark names neither a technical symptom nor a practical compromise. The play history explains when the reviewer disengaged, not which design property made play tedious. The paired positive identifies repetition and fetch-quest structure. Confidence 17 overweights the combination of two weak observations.",
+      "contributing_rule": "Allowing unmeasured performance reports can be mistaken for accepting an optimization verdict with no reported behavior; observations still need to qualify independently.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "scope",
+      "assessment": "The discrepancy in displayed hours is concrete, but the reviewer attributes it to the storefront and supplies no link to the game or its integration. The paired positive reports a visible character defect during game startup. Confidence 18 fits the clarity of the discrepancy, not the evidence that it is in scope.",
+      "contributing_rule": "The rule that a concrete failed outcome can stand on its own does not eliminate the need to locate that failure within the game or its interaction with another product.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "ambiguous symptom",
+      "assessment": "The graphics card gives setup context, but the reviewer describes performance only in evaluative terms. The paired positive is also subjective, yet it identifies a specific engagement problem: characters matter only for their instrumental role in advancing goals. Confidence 19 is not supported by the hardware detail or intensity of the complaint.",
+      "contributing_rule": "The allowance for bounded performance reports without measurements can be misread as treating a hardware model as a substitute for the performance outcome.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 7,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor could refer to delay, sluggish movement, or some other sense of resistance; it does not resolve which aspect of the controls falls short. The paired positive reports a settings compromise needed for stable frame rates. Confidence 18 treats vividness as specificity.",
+      "contributing_rule": "The instruction to preserve clear implications should not be used to choose among distinct control symptoms suggested by a metaphor.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 8,
+      "category": "other",
+      "assessment": "The sarcastic wording directly identifies a failed outcome: the game window does not open. Like the paired positive's description of repeated quest structure, it gives a developer something identifiable to investigate without explaining the cause. Confidence 20 is understandable under the written codebook; the fixed negative is in tension with that codebook.",
+      "contributing_rule": "The rules that a clearly described failure suffices and that sarcasm does not disqualify it both support the prediction.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 9,
+      "category": "implicit request",
+      "assessment": "The procedural-generation complaint does not say what recurs or how it affects play. The edit conveys disappointment with patches and expansion pricing, but leaves the desired content or delivery change unstated. The paired positive explicitly states a preference for expansions over microtransactions. Confidence 18 overstates how much of a concrete change can be recovered without inference.",
+      "contributing_rule": "The rule that a specific request needs no separate rationale can be misapplied by first converting dissatisfaction into an unstated request.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "All nine latest misses are false positives at confidence 16–20. Most substitute something that locates or emphasizes a concern—hardware, play history, a feature name, or a vivid comparison—for the shortfall itself. Others infer a missing capability or desired change, or admit a concrete symptom without checking scope. The startup report is distinct: it meets the written failed-outcome criterion despite the fixed negative code.",
+  "hypothesis": "Against v11, requiring an observation to pass a scope check and support either a concrete shortfall or a specific change should reduce false positives from descriptive context and implied requests. Preserving indirect wording when it establishes the same concrete outcome across plausible readings should recover borderline positives. Test for higher useful-class F1 against v11, checking both false-positive and true-positive counts.",
+  "change": "Anchor on v11, the strongest observed prompt, rather than the underperforming latest revision. Replace the general supported-link check with two explicit routes to actionability and a test of whether the shortest supported claim distinguishes the concern from other complaints about the same component.",
+  "rationale": "Separating reported shortfalls from requested changes prevents inferred fixes from rescuing vague criticism and avoids imposing a separate justification on a concrete request. Checking scope before evidence strength excludes unrelated failures. Keeping observable outcomes independent of causal diagnosis protects brief functional reports and indirect but specific design feedback.",
+  "guidance": "Evaluate each observation on its own. First check scope: the evidence must link the concern to the game or to how it interacts with another product. A problem attributed only to the other product does not qualify.\n\nThen write the shortest supported statement of either what falls short or what the player wants changed. For a shortfall, identify a failed outcome, limiting property, recurring pattern, or practical compromise. Ask whether the statement distinguishes this concern from other complaints about the same component. If it only names where the player was dissatisfied, discard it. Context can narrow a reported problem, but cannot supply one. For a requested change, the wording must identify the change itself; a separate rationale is not required.\n\nFor indirect wording, keep what plausible readings agree on. If they share a concrete outcome or change, count it even if they differ on the cause or implementation. If they share only dissatisfaction, do not guess. A clear functional failure does not need measurements, reproduction steps, or a technical diagnosis. A subjective design critique can qualify when it identifies the property or experience that falls short rather than just rating it.\n\nCheck the rest of the review before deciding. One qualifying observation is enough. Set confidence by how clearly the evidence supports the decision, not by tone, length, or precision of incidental details."
+}

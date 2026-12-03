@@ -1,0 +1,58 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen joke signals frustration but leaves the issue open: frequency, duration, or interruptions. The paired example identifies a specific shortfall in main-quest length. Confidence 19 overstates what can be inferred from the joke.",
+      "contributing_rule": "Interpret humor by what it communicates; do not fill in missing details.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "design critique",
+      "assessment": "The reviewer finds spacecraft flight unsatisfying but does not identify a maneuver, destination, or other capability that is unavailable. The paired example identifies a recurring side-mission structure: fetch quests. Confidence 17 treats a broad qualifier as evidence of a specific limitation.",
+      "contributing_rule": "A specific design limitation can qualify without a fix, but the limitation itself must be supported.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "mixed evidence",
+      "assessment": "The graphics comment names no performance symptom, and the playtime milestones establish when interest faded, not which design behavior made play tedious. The paired example identifies repetition in the main quest and fetch objectives in side missions. Confidence 16 gives too much weight to detail that does not establish the problem.",
+      "contributing_rule": "Keep measurements tied to the claim they actually support, and test the strongest observation rather than combining weak ones.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "scope",
+      "assessment": "The discrepancy is specific, but the reported failure is in Steam's display; the review supplies no evidence of game or integration behavior beyond the hours being for this title. The paired example places a visible character defect inside the game at startup. Confidence 18 reflects symptom clarity without accounting for scope.",
+      "contributing_rule": "Count an external-service issue only when the review connects the failure to the game or its integration.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "ambiguous symptom",
+      "assessment": "The metaphor conveys burdensome controls but does not distinguish slow movement, delayed response, or difficult handling. The paired example links unstable frame rate to a concrete settings compromise. Confidence 18 confuses vivid wording with a determinate symptom.",
+      "contributing_rule": "When plausible readings point to materially different problems, look for clarification rather than choosing one.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 6,
+      "category": "implicit request",
+      "assessment": "The sarcastic request identifies an expected operation that fails: the game window does not appear. Like the paired example's recurring mission patterns, this gives a developer something concrete to investigate. Confidence 20 is understandable under the written rule; the fixed human code conflicts with that rule.",
+      "contributing_rule": "A clear failure of an expected operation qualifies without reproduction steps; sarcasm does not negate the report.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 7,
+      "category": "implicit request",
+      "assessment": "The procedural-generation criticism does not identify what repeats, and the patch and pricing remarks do not establish a specific requested content or pricing change. The paired example explicitly asks for expansions that broaden the game rather than microtransactions. Confidence 19 overstates the evidence for stitching the grievances into a request.",
+      "contributing_rule": "Do not combine separate complaints into a request the player never made.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "All seven remaining errors are false positives at confidence 16–20. Most convert a vivid judgment, a precise but incidental detail, or a loosely implied preference into a stronger claim than the review supports. One is a scope error, and one is a clear operation failure that the codebook would count despite the fixed human code. Across the three rounds, false positives fell from 11 to 7 while all 25 positives were retained.",
+  "hypothesis": "Requiring one text-supported statement of an in-scope problem or change will reduce false positives from ambiguous judgments, incidental detail, and inferred requests without losing any of the 25 detected positives. The launch-failure disagreement may remain because the revision preserves the codebook.",
+  "change": "Build on the strongest prompt by making the minimum evidence test explicit: require an in-scope target paired with a concrete failure, limitation, unmet need, or improvement. For indirect wording, test what the plausible readings share rather than selecting the most actionable interpretation.",
+  "rationale": "The test makes the classifier check both what the review establishes and whether it is within scope. It does not require a cause, a fix, or extra detail once the problem itself is clear, so a short report can still qualify.",
+  "guidance": "Read the whole review, then test its strongest observation. State in one sentence what part of the game or player experience is at issue and what fails, is missing, or should change. Both parts must come from the review. If the second part only says the experience is bad or disappointing, or if you have to supply a symptom or request, the observation does not qualify.\n\nFor humor, figurative language, and implied requests, ask what the plausible readings have in common. Count that shared meaning if it identifies a concrete problem or change. If the readings point to materially different issues and the rest of the review does not resolve them, do not pick the most actionable reading. Uncertainty about the cause does not weaken a clearly reported failure.\n\nUse measurements and circumstances only as evidence for the claim they actually support. Do not merge separate grievances into a proposal. For an external service, require a link between the reported problem and the game's behavior or integration, not merely that the service is displaying information about the game.\n\nOne qualifying observation is enough, even in a short, sarcastic, or otherwise positive review. Do not require a diagnosis, fix, or reproduction steps. Base confidence on how clearly the review meets or falls short of this test, not on how forcefully it is worded."
+}

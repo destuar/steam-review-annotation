@@ -1,0 +1,51 @@
+{
+  "reviews": [
+    {
+      "index": 1,
+      "category": "ambiguous symptom",
+      "assessment": "The loading-screen metaphor identifies a source of frustration but does not distinguish frequent interruptions from long waits or another pacing problem. The paired review explicitly identifies the main quest's short duration. Confidence 17 overstates how clearly the metaphor supports a specific finding.",
+      "contributing_rule": "The rule allowing figurative wording when plausible readings converge may have been applied to a shared topic rather than a shared outcome.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 2,
+      "category": "design critique",
+      "assessment": "The qualifier about meaningful flight leaves unclear which activity is unavailable or what makes flight unsatisfying. The paired review identifies repeated main-quest activity and fetch-heavy side missions. Confidence 17 is too high for a positive that depends on interpreting a value judgment as a missing capability.",
+      "contributing_rule": "The missing-capability rule may have been applied without checking whether the review actually names the capability that is missing.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 3,
+      "category": "mixed evidence",
+      "assessment": "The review gives a frame-rate figure and resolution but does not say what performance outcome failed or what settings compromise was necessary. Time spent learning the building systems is not presented as a problem. The paired review explicitly identifies missing save-file thumbnails. Confidence 16 overstates what the technical detail establishes.",
+      "contributing_rule": "The one-qualifying-observation rule may have encouraged counting a plausible issue before checking whether the measurement establishes a shortfall or merely provides context.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 4,
+      "category": "ambiguous symptom",
+      "assessment": "The analogy conveys difficulty or sluggishness but does not distinguish input delay, slow movement, or difficult handling. The paired review describes a concrete compromise: reducing resolution and settings on specified hardware to get stable frame rates. Confidence 18 treats an evocative description as a determinate symptom.",
+      "contributing_rule": "The figurative-language rule requires convergence on a concrete outcome, not merely a common negative impression.",
+      "possible_label_conflict": false
+    },
+    {
+      "index": 5,
+      "category": "other",
+      "assessment": "The sarcastic request identifies a concrete failed outcome: the game window does not open. Like the paired review's observations about repetitive quests and fetch-heavy side missions, it identifies what warrants attention without diagnosing why. Confidence 20 is understandable under the written rule, though it leaves no room for ambiguity in the sarcastic phrasing. The fixed human code is a potential discrepancy.",
+      "contributing_rule": "The codebook explicitly says that a clear failure qualifies without diagnosis or reproduction steps and that tone does not determine usefulness.",
+      "possible_label_conflict": true
+    },
+    {
+      "index": 6,
+      "category": "implicit request",
+      "assessment": "The procedural-generation criticism does not identify what content repeats or how it limits play. The patch and expansion remarks signal disappointment but do not specify a content or pricing change. The paired review explicitly asks for expansions that broaden the game rather than microtransactions. Confidence 19 overstates the evidence for either inferred request.",
+      "contributing_rule": "The unmet-need rule may have been applied to dissatisfaction that the prompt explicitly warns against turning into an unstated request.",
+      "possible_label_conflict": false
+    }
+  ],
+  "patterns": "The final round is the strongest observed round: useful-class F1 is 0.893, with six false positives and no false negatives. Five misses are explainable as overreading negative judgments, contextual detail, metaphors, or implied requests. The sixth is a plausible codebook discrepancy involving a concrete failure. All six predictions were made with high confidence (16–20).",
+  "hypothesis": "On a fresh validation set, requiring a neutral, text-supported statement of the failure, limitation, or requested change before assigning a positive label will reduce false positives without materially reducing recall for explicit failures and requests.",
+  "change": "No replacement guidance is issued in this final audit. For a future test, separate the evidence that identifies the component from the evidence that establishes the shortfall, and check whether alternative readings change what a developer would investigate.",
+  "rationale": "This targets the recurring inference error without adding requirements for diagnosis, reproduction steps, or a proposed fix. Tightening the rule specifically to reject a clearly stated launch failure would fit one fixed code at the expense of the written definition.",
+  "guidance": ""
+}
