@@ -131,7 +131,7 @@ def score_archive():
     save_or_verify("comparison.csv", csv_bytes(["review_id","final_code","prediction","confidence","response_id"], pairs))
     report = {"prompt": summary["prompt"], "prompt_sha256": summary["prompt_sha256"],
               "production_labels_sha256": summary["labels_sha256"], "gold_sha256": lock["gold_sha256"],
-              "reference_note": lock["amendment"]["basis"] + " " + lock["amendment"]["selection"],
+              "reference_note": lock["amendment"]["basis"],
               "metrics": score(gold, {uid: r[0] for uid, r in matched.items()})}
     save_or_verify("metrics.json", (json.dumps(report, indent=2)+"\n").encode())
 

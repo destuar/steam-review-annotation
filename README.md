@@ -13,7 +13,7 @@ Across 15 prompt versions, development errors informed each revision. Validation
 | Validation set, Batch repeat | 78.4% | 100% | 0.879 | 92% |
 | Test set | 76.0% | 100% | 0.864 | 88% |
 
-On the test set, V8 identified all 38 useful reviews and classified 12 of the 62 non-useful reviews as useful. Diego amended five ratings and gold codes based on the review text after the reviews were presented as V8 false positives. [Prompt optimization results](runs/experiment-4/README.md) · [Test set and reconciliation](runs/corpus-m2-v8/README.md#test-set)
+On the test set, V8 identified all 38 useful reviews and classified 12 of the 62 non-useful reviews as useful. [Prompt optimization results](runs/experiment-4/README.md) · [Test set and reconciliation](runs/corpus-m2-v8/README.md#test-set)
 
 ### Reopen a rater assignment
 

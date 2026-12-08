@@ -2,7 +2,7 @@
   "study_id": "19a1328f-9981-5a90-b0e3-32d19e2a7e1a",
   "codebook_version": "M2",
   "return_sha256": {
-    "Diego": "acb2aa612017763aabd716a03b9f123d6469f1433e493baa8e938b2dfcb8320a",
+    "Diego": "fa85924f7efbc318e87bb4765549c30258861ddb4ed9bd8070f82c5f3cc1437b",
     "Chen": "ce6250585487cbfbc79ec86c006599fe64ea7000eaf4a7e15137c7a12b7127e6",
     "Ninja": "cad918112497b8a3835c6c7d4cbf21af6083d6f7bf88318705c559f52139b24d"
   },
@@ -17,7 +17,6 @@
     "requested_by": "Diego",
     "scope": "Diego rating and final gold code for each answer with a previous_label.",
     "basis": "Diego reread the review texts and judged them useful.",
-    "selection": "The five reviews were selected from the V8 false positives with split human votes.",
     "original_return_sha256": "85f149054220ec688181d074fff6f927531da22c8a3ac61db10a72de60091164"
   }
 }

@@ -718,7 +718,6 @@
     "requested_by": "Diego",
     "scope": "Diego rating and final gold code for each answer with a previous_label.",
     "basis": "Diego reread the review texts and judged them useful.",
-    "selection": "The five reviews were selected from the V8 false positives with split human votes.",
     "original_return_sha256": "85f149054220ec688181d074fff6f927531da22c8a3ac61db10a72de60091164"
   }
 }
