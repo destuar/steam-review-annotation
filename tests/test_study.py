@@ -1,8 +1,12 @@
 import copy
+import csv
+import io
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from threading import Event
 from unittest.mock import patch
 
 import evaluate
@@ -17,6 +21,32 @@ class RaterNameTests(unittest.TestCase):
             self.assertEqual(run.rater_slot(str(slot + 1), names), slot)
         with self.assertRaisesRegex(ValueError, "Unknown rater"):
             run.rater_slot("unknown", names)
+
+    def test_named_launch_opens_each_raters_blinded_test(self):
+        with (run.ROOT / "runs/corpus-m2-v8/test-reviews.csv").open(encoding="utf-8", newline="") as source:
+            expected = [{"id": r["review_id"], "text": r["review_text"]} for r in csv.DictReader(source)]
+        self.assertEqual(len(expected), 100)
+        tokens = set()
+        for slot, name in enumerate(("diego", "chen", "ninja")):
+            port = 8201 + slot
+            opened = Event()
+            with self.subTest(rater=name), patch("sys.argv", ["run.py", "--rater", name]), \
+                    patch.object(run, "ThreadingHTTPServer") as serve, \
+                    patch.object(run.webbrowser, "open", side_effect=lambda url: opened.set()) as browser, \
+                    redirect_stdout(io.StringIO()):
+                server = serve.return_value
+                server.server_port = port
+                run.main()
+                serve.assert_called_once_with(("127.0.0.1", port), run.Handler)
+                self.assertTrue(opened.wait(2))
+                browser.assert_called_once_with(f"http://127.0.0.1:{port}/")
+                study, phase = server.assignment
+                self.assertEqual(server.slot, slot)
+                self.assertEqual(study["plan"]["roundLabel"], "Test round")
+                self.assertEqual(study["draw"][phase], expected)
+                self.assertEqual(study["rounds"][phase]["version"], "M2")
+                tokens.add(study["rounds"][phase]["tokens"][slot])
+        self.assertEqual(len(tokens), 3)
 
 
 class CheckpointTests(unittest.TestCase):

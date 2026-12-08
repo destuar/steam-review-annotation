@@ -42,7 +42,7 @@ function renderPacket() {
     </div></header>
     <main class="packet">
       ${work.final ? finalScreen() : `
-        <div class="progressLine"><span>${esc(packet.validation?"Validation round":packet.phase==="main"?"Main round":"Pilot round")}</span><span role="status">${fmt(count)} of ${fmt(total)} labeled</span></div>
+        <div class="progressLine"><span>${esc(packet.roundLabel || (packet.validation?"Validation round":packet.phase==="main"?"Main round":"Pilot round"))}</span><span role="status">${fmt(count)} of ${fmt(total)} labeled</span></div>
         <progress value="${count}" max="${total}" aria-label="Labeled reviews"></progress>
         <div class="reviewHead">
           <h1 id="reviewTitle" tabindex="-1">Review ${fmt(work.index+1)}</h1>

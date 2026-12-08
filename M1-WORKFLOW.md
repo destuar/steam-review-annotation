@@ -14,10 +14,10 @@ Run `git pull --ff-only origin main` to get the completed CSV. Join `review_id` 
 
 ```sh
 git pull --ff-only origin main
-python3 run.py --rater diego
+python3 run.py --validation --rater diego
 ```
 
-Stop any older server with Ctrl+C before pulling. Chen runs `python3 run.py --rater chen` and Ninja runs `python3 run.py --rater ninja`. Open the printed address (Diego 8101, Chen 8102, Ninja 8103), label the 100 reviews independently, and follow the completion screen to push your validation return when all three raters have finalized. The validation round has separate assignments and saved progress. [Validation instructions, sampling and F1 analysis](runs/validation/README.md)
+Stop any older server with Ctrl+C before pulling. Chen runs `python3 run.py --validation --rater chen` and Ninja runs `python3 run.py --validation --rater ninja`. Open the printed address (Diego 8101, Chen 8102, Ninja 8103), label the 100 reviews independently, and follow the completion screen to push your validation return when all three raters have finalized. The validation round has separate assignments and saved progress. [Validation instructions, sampling and F1 analysis](runs/validation/README.md)
 
 ## Final codes for the development study
 

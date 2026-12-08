@@ -4,17 +4,24 @@ Diego Estuar, Chen Yun Wen and Ninja coded Starfield reviews for feedback a deve
 
 ## Human test · Ready for independent coding
 
-Update your existing clone from the repository root.
+From your own clone, pull the latest version once.
 
 ```sh
 git pull --ff-only origin main
 ```
 
-1. Read the [M2 codebook](results/m2/codebook.md). Assign **1** when the review identifies an actionable problem, unmet need or specific change. Assign **0** when it gives no such information.
-2. Each rater opens a private copy of the [blinded test CSV](runs/corpus-m2-v8/test-reviews.csv). It contains the same 100 IDs and review texts for everyone. Record one binary rating per ID and save your own copy.
-3. Once all three raters finish, collect the independent votes for agreement analysis and record the team's reconciled label for each review. Keep model labels and confidence hidden until those decisions are final.
+Run the command beside your name from the repository root. It opens your assignment in your default browser. On Windows, use `py -3` in place of `python3`.
 
-The localhost app's default assignment opens the earlier validation round. The blinded test uses the CSV above. [Test sampling and coverage](runs/corpus-m2-v8/README.md#coverage-and-test-sample)
+| Rater | Command |
+| --- | --- |
+| Diego | `python3 run.py --rater diego` |
+| Chen | `python3 run.py --rater chen` |
+| Ninja | `python3 run.py --rater ninja` |
+
+1. Check that the page shows **Test round** and your name. Everyone receives the same 100 blinded reviews in their own order. Keep the terminal open while labeling. If your browser doesn’t open, use the localhost URL printed in the terminal.
+2. Use **Codebook** to read M2. Choose **Useful** if the review identifies an actionable problem, unmet need or specific change. Otherwise choose **Not useful**. Click **Save rating** after each review.
+3. To pause, save your current rating and press Ctrl+C in the terminal. Run your command again in the same clone to resume. **Download progress** creates a backup you can restore in your own assignment.
+4. At 100 of 100, choose **Finalize assignment**. Once everyone has finalized independently, follow the Git commands on the completion screen to share your return. Record agreement and reconcile the human labels before looking at the model’s predictions or confidence. [Test sampling and coverage](runs/corpus-m2-v8/README.md#coverage-and-test-sample)
 
 ## Production results · Experiment 4 V8
 

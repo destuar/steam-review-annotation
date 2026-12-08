@@ -1,6 +1,8 @@
 """Serve one local coordinator or rater from a Git checkout. Python 3.9+."""
 import argparse
 import base64
+import csv
+import errno
 import gzip
 import hashlib
 import json
@@ -8,10 +10,11 @@ import os
 import sqlite3
 import tempfile
 import uuid
+import webbrowser
 from contextlib import closing, contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Lock
+from threading import Lock, Thread
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
@@ -96,6 +99,35 @@ def current(validation=False):
         return None
     p = read_json(pointer)
     return read_json(round_dir(p["study"], p["phase"]) / "protocol.json"), p["phase"]
+
+
+def frozen_test_assignment():
+    folder = ROOT / "runs/corpus-m2-v8"
+    with (folder / "test-reviews.csv").open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != ["review_id", "review_text"]:
+            raise ValueError("Expected the blinded test file with only review IDs and text.")
+        units = [{"id": row["review_id"], "text": row["review_text"]} for row in reader]
+    with (folder / "test-ids.csv").open(encoding="utf-8", newline="") as stream:
+        ids = [row["review_id"] for row in csv.DictReader(stream)]
+    if len(ids) != 100 or len(set(ids)) != 100 or [u["id"] for u in units] != ids:
+        raise ValueError("The test reviews must match the 100 frozen test IDs.")
+
+    config = read_json(folder / "config.json")
+    markdown = (ROOT / "results/m2/codebook.md").read_text(encoding="utf-8")
+    if hashlib.sha256(markdown.encode()).hexdigest() != config["reference_sha256"]["codebook.md"]:
+        raise ValueError("The test assignment requires the frozen M2 codebook.")
+    # Stable across clones so each rater can resume or submit the same assignment.
+    study_id = uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/destuar/steam-review-annotation/test/m2-v8")
+    names = ["Diego", "Chen", "Ninja"]
+    return {
+        "id": str(study_id),
+        "plan": {"title": "Actionable player feedback", "roundLabel": "Test round",
+                 "names": names, "seed": str(study_id)},
+        "draw": {"main": units},
+        "rounds": {"main": {"version": config["codebook_version"], "book": current_codebook(),
+                            "tokens": [str(uuid.uuid5(study_id, name)) for name in names]}},
+    }, "main"
 
 
 def check_final(study, phase, slot, value):
@@ -186,6 +218,8 @@ def rater_page(study, phase, slot):
               "title":study["plan"]["title"],"validation":bool(study["plan"].get("excludeStudy")),"version":r["version"],"book":r["book"],"token":r["tokens"][slot],
               "orderSeed":f'{study["plan"]["seed"]}|order|{phase}|{slot}',
               "units":[{"id":u["id"],"text":u["text"]} for u in study["draw"][phase]]}
+    if "roundLabel" in study["plan"]:
+        packet["roundLabel"] = study["plan"]["roundLabel"]
     final = round_dir(study["id"],phase) / "returns" / f"rater-{slot+1}.json"
     if final.exists():
         previous = read_json(final)
@@ -315,12 +349,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rater", metavar="NAME", help="Open your assignment by roster name (e.g. diego, chen, ninja). Omit for the coordinator.")
     parser.add_argument("--port",type=int,help="Override the localhost port printed at startup.")
+    parser.add_argument("--no-browser", action="store_true", help="Print the test URL without opening a browser.")
     rounds = parser.add_mutually_exclusive_group()
-    rounds.add_argument("--validation", dest="validation", action="store_true", help="Open the second study on ports 8100–8103.")
-    rounds.add_argument("--development", dest="validation", action="store_false", help="Reopen the original study or manage new studies on ports 8000–8003.")
-    parser.set_defaults(validation=(STUDIES / "validation.json").is_file())
+    rounds.add_argument("--test", dest="round_name", action="store_const", const="test", help="Open the blinded test (default with --rater).")
+    rounds.add_argument("--validation", dest="round_name", action="store_const", const="validation", help="Open the second study on ports 8100–8103.")
+    rounds.add_argument("--development", dest="round_name", action="store_const", const="development", help="Reopen the original study or manage new studies on ports 8000–8003.")
     args = parser.parse_args()
-    assignment = current(args.validation) if args.rater is not None else None
+    round_name = args.round_name
+    if round_name is None:
+        if args.rater is not None:
+            round_name = "test"
+        else:
+            round_name = "validation" if (STUDIES / "validation.json").is_file() else "development"
+    if round_name == "test" and args.rater is None:
+        parser.error("Choose a test rater with --rater diego, chen or ninja.")
+    validation = round_name == "validation"
+    assignment = None
+    if args.rater is not None:
+        assignment = frozen_test_assignment() if round_name == "test" else current(validation)
     if args.rater is not None and not assignment:
         parser.exit(1,"No released study. Pull the coordinator’s release, then restart.\n")
     slot = None
@@ -333,17 +379,28 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
         role = f"{names[slot]} · {phase} round"
-    if args.validation:
+    if round_name == "test":
+        role += " · blinded test"
+    elif validation:
         role += " · validation"
-    port = args.port if args.port is not None else (8000 if slot is None else 8001 + slot)
-    if args.validation and args.port is None:
-        port += 100
-    with ThreadingHTTPServer(("127.0.0.1",port), Handler) as server:
-        server.validation = args.validation
+    base_port = {"development": 8000, "validation": 8100, "test": 8200}[round_name]
+    port = args.port if args.port is not None else base_port + (0 if slot is None else slot + 1)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE or round_name != "test" or args.port is not None:
+            raise
+        # A prior tab or another clone may still be using the default port.
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    with server:
+        server.validation = validation
         server.slot = slot
         server.assignment = assignment
         server.write_lock = Lock()
-        print(f"{role}   http://127.0.0.1:{server.server_port}/",flush=True)
+        url = f"http://127.0.0.1:{server.server_port}/"
+        print(f"{role}   {url}", flush=True)
+        if round_name == "test" and not args.no_browser:
+            Thread(target=webbrowser.open, args=(url,), daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:

@@ -10,10 +10,10 @@ From your repository clone, run the following commands. Chen and Ninja replace `
 
 ```sh
 git pull --ff-only origin main
-python3 run.py --rater diego
+python3 run.py --validation --rater diego
 ```
 
-Stop any older annotation server first. The same named command now selects validation by default. Open the printed localhost URL. Diego uses port 8101, Chen 8102 and Ninja 8103. Each assignment presents the same 100 reviews in the rater’s own order. Read M1, save each rating and download progress when pausing. The same command resumes your saved ratings. When finished, click **Finalize assignment**. Once everyone has finalized independently, use the Git commands on your completion screen to push your own return. The study ID for this round is `0a9b17e7-b5f2-46c0-9b39-98190756e622`. The original development returns have their own study ID. [Shared save and recovery instructions](../../M1-WORKFLOW.md#save-pause-and-resume)
+Stop any older annotation server first. Open the printed localhost URL. Diego uses port 8101, Chen 8102 and Ninja 8103. Each assignment presents the same 100 reviews in the rater’s own order. Read M1, save each rating and download progress when pausing. The same command resumes your saved ratings. When finished, click **Finalize assignment**. Once everyone has finalized independently, use the Git commands on your completion screen to push your own return. The study ID for this round is `0a9b17e7-b5f2-46c0-9b39-98190756e622`. The original development returns have their own study ID. [Shared save and recovery instructions](../../M1-WORKFLOW.md#save-pause-and-resume)
 
 ## Sample and blinding
 
