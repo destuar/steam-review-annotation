@@ -1,4 +1,4 @@
-# Production labeling · Experiment 4 V8
+# Production labeling and test set evaluation
 
 The team selected the earliest maximum validation useful F1. V8 tied V9 and V11 at 0.889 in Experiment 4. The production journal uses the selected prompt, M2 codebook and the original strict label-plus-confidence schema. [Selection](../experiment-4/README.md) · [Prompt](../experiment-4/versions/v08/prompt.txt) · [Batch request settings](config.json)
 
@@ -6,13 +6,13 @@ The team selected the earliest maximum validation useful F1. V8 tied V9 and V11 
 
 All 118,663 review IDs have one valid label and confidence score. V8 classified 48,477 as useful (40.9%) and 70,186 as not useful (59.1%). All 266 corpus batches completed and every review succeeded on its first attempt. Estimated costs were USD 121.26 for the corpus and USD 121.36 including paired validation. The model assigned 20/20 confidence on 96,136 reviews (81.0%). These counts describe model predictions.
 
-The offline audit checked every exported label, confidence and response ID against the raw provider results and the eligible corpus. Reproduce it from the coordinator checkout with `python3 runs/corpus-m2-v8/verify.py`. [Final CSV](../../results/corpus-m2-v8/labels.csv) · [Counts and file fingerprints](../../results/corpus-m2-v8/run-summary.json)
+From a fresh clone, `python3 runs/corpus-m2-v8/verify.py --published` checks the export counts, IDs, confidence values, test sample and checksums against the shared frame and run summary. The coordinator audit additionally compares every result to the raw Batch responses and journal using `python3 runs/corpus-m2-v8/verify.py`. [Final CSV](../../results/corpus-m2-v8/labels.csv) · [Counts and file fingerprints](../../results/corpus-m2-v8/run-summary.json)
 
 ## Coverage and test sample
 
 The frozen cleaned Starfield frame has 118,863 rows. The worker verifies its fingerprint, then excludes the 100 development and 100 validation IDs from the M2 reference. Blinded test sampling uses the remaining 118,663 IDs, independent of any original or new model output. The 100 sampled IDs remain in the production frame. The test sample is fixed by ordering all frame IDs by the SHA-256 of the UTF-8 string `M2-test-100-20261202|` followed by the ID and taking the first 100. [Test IDs](test-ids.csv) · [M2 reference](../../results/m2/README.md)
 
-The [blinded test file](test-reviews.csv) contains only review ID and cleaned text. All 100 have distinct exact-text groups, and none share an exact-text or author group with development or validation. For the human test, hide both the model labels and confidence through reconciliation, then compare the locked human reference with the already archived production predictions. The team can report text overlap and retain the sample IDs as an exclusion list for subsequent training.
+The [blinded test file](test-reviews.csv) contains only review ID and cleaned text. All 100 have distinct exact-text groups, and none share an exact-text or author group with development or validation. The annotation app presented the review text and codebook. Test scoring joined the human labels to the archived production predictions by review ID.
 
 <a id="held-out-human-test"></a>
 
@@ -40,9 +40,9 @@ python3 runs/corpus-m2-v8/test_reference.py freeze
 python3 runs/corpus-m2-v8/test_reference.py score
 ```
 
-## Run and monitor
+## Production execution
 
-Use the same coordinator checkout. Python 3.12 with the OpenAI SDK in `../corpus-v9/requirements.txt` runs the online commands. The status, watch and export commands use the Python standard library. The worker reads the existing corpus Keychain item or OPENAI_CORPUS_API_KEY.
+The following commands document production execution on the coordinator machine. The online worker used Python 3.12 and the SDK version in [requirements.txt](requirements.txt). The status, watch and export commands use the Python standard library. The worker reads the existing corpus Keychain item or OPENAI_CORPUS_API_KEY.
 
 ```sh
 python3 runs/corpus-m2-v8/run_batch.py prepare

@@ -11,18 +11,8 @@ import time
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0,str(ROOT/"runs/corpus-v9"))
 import corpus as c
-import validation_batch as validation
 
-c.PROFILE = "experiment-4-v08"
-c.WITH_CONFIDENCE = True
-c.DATA = ROOT/".local/corpus-m2-v8"
-c.ARCHIVE = HERE
-c.CFG_HASH = "78f686f0d006cb518d1b83a7ef668417610a30925db0e1f79000aefc28c72b53"
-c.GOLDS = {"results/m2/development.csv":"bb609cb67ac2620a49869f92ea4f90295337e036d1b99505634202aa5fd216b9",
-           "results/m2/validation.csv":"a6efe01314395f7bb72be6cc92d16b53432d5b2016748484e1be00dc60f82abd"}
-c.CAP = 150*c.DOLLAR
 CHECK = c.DATA/"validation-batch"
 REPORT = HERE/"validation-batch"
 FINAL = ROOT/"results/corpus-m2-v8"
@@ -59,11 +49,35 @@ def client():
                   base_url="https://api.openai.com/v1",max_retries=0,timeout=90)
 
 
+def prepare_validation(db):
+    cfg = json.loads((c.ARCHIVE/"config.json").read_bytes())
+    request = c.archived_request()
+    raw = (HERE / "validation-batch/inputs.jsonl").read_bytes()
+    if c.sha(raw) != cfg["inputs_sha256"]:
+        raise ValueError("Validation input hash mismatch.")
+    if c.setting(db,"config"):
+        if c.setting(db,"config") != c.CFG_HASH:
+            raise ValueError("Different validation protocol in journal.")
+        return
+    rows = [json.loads(line) for line in raw.splitlines()]
+    if len(rows)!=100 or len({r["id"] for r in rows})!=100 or any(set(r)!={"id","text"} for r in rows):
+        raise ValueError("Expected the frozen 100 label-free validation records.")
+    with db:
+        for r in rows:
+            bound=(len(c.encoded({**request,"input":r["text"]}))+2048)*c.INPUT_UPPER+request["max_output_tokens"]*c.OUTPUT
+            db.execute("INSERT INTO reviews(id,text,ceiling) VALUES(?,?,?)",(r["id"],r["text"],bound))
+        c.put(db,"config",c.CFG_HASH)
+        c.put(db,"run",c.uuid.uuid4().hex)
+        c.put(db,"chunk",100)
+        c.put(db,"pilot",100)
+        c.put(db,"cap",c.CAP)
+
+
 def check_batch(master):
     sys.path.insert(0,str(ROOT))
     from evaluate import score
     db = c.db_open(CHECK)
-    validation.prepare_validation(db)
+    prepare_validation(db)
     with master:
         c.put(master,"validation_reserve",db.execute("SELECT SUM(ceiling) FROM reviews").fetchone()[0]*c.MAX_TRIES)
     if c.setting(db,"status")!="Complete":

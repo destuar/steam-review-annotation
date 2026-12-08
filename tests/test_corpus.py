@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("v9_corpus", ROOT/"runs/corpus-v9/corpus.py")
+spec = importlib.util.spec_from_file_location("corpus", ROOT/"runs/corpus-m2-v8/corpus.py")
 c = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(c)
 
@@ -38,7 +38,7 @@ class PipelineTest(unittest.TestCase):
     def record(self, i, label):
         return {"custom_id":str(i),"response":{"status_code":200,"body":{"id":f"resp_{i}","model":c.MODEL,
                 "status":"completed","usage":{"input_tokens":100,"output_tokens":14},
-                "output":[{"type":"message","content":[{"type":"output_text","text":json.dumps({"label":label})}]}]}}}
+                "output":[{"type":"message","content":[{"type":"output_text","text":json.dumps({"label":label,"confidence":20})}]}]}}}
 
     def test_lost_acknowledgement_is_reconciled_without_resubmission(self):
         try:

@@ -1,6 +1,6 @@
-# Experiment 4 · Identifying actionable player feedback in Steam reviews
+# Iterative prompt optimization
 
-**December 2, 2026 · IST 332**
+**December 2, 2026**
 
 Diego Estuar, Chen Yun Wen and Ninja
 
@@ -12,7 +12,7 @@ Diego Estuar, Chen Yun Wen and Ninja
 
 We tested whether iterative prompt revision could improve the identification of feedback that gives game developers something actionable to investigate or change. The three researchers used two fixed 100-review samples and reconciled 62 disagreements. The remaining 138 originally unanimous decisions carried forward. The development set contained 25 useful reviews and validation contained 29.
 
-GPT-6.2 Sol evaluated each review individually. The baseline contained only the M2 codebook and one sentence requesting a label and a 0–20 confidence score. For each of 14 revisions, a separate Sol call examined every development error alongside a similar correct case, the confusion matrix, prior F1 scores and the strongest development prompt. It proposed one replacement guidance section for each next round. A final development audit closed V15. After V7, the user authorized stopping at V10 if the preceding three rounds showed no validation improvement. V8 set a new high, so all 15 versions ran. The earliest validation maximum won. [Full methods, settings, pricing and reproduction](METHODS.md)
+GPT-6.2 Sol evaluated each review individually. The baseline contained only the M2 codebook and one sentence requesting a label and a 0–20 confidence score. For each of 14 revisions, a separate Sol call examined every development error alongside a similar correct case, the confusion matrix, prior F1 scores and the strongest development prompt. It proposed one replacement guidance section for each next round. A final development audit closed V15. After V7, the team specified a V10 stopping check based on the preceding three validation scores. V8 set a new high, so all 15 versions ran. The earliest validation maximum won. [Full methods, settings, pricing and reproduction](METHODS.md)
 
 ## Performance by prompt
 
@@ -46,7 +46,7 @@ V8 used an original library self-checkout example to distinguish a broad complai
 
 ## Development fit and generalization
 
-The highest development F1 was 0.893 at V7, with 6 false positives and 0 false negatives. Its validation F1 was 0.871. The development target of 1.00 remained out of reach. Over the full search, 5 development reviews and 5 validation reviews were misclassified in all 15 passes. Errors occurred at least once on 14 distinct development reviews and 10 distinct validation reviews. [Review histories](review-history.csv)
+The highest development F1 was 0.893 at V7, with 6 false positives and 0 false negatives. Its validation F1 was 0.871. Over the full search, 5 development reviews and 5 validation reviews were misclassified in all 15 passes. Errors occurred at least once on 14 distinct development reviews and 10 distinct validation reviews. [Review histories](review-history.csv)
 
 ![Difference between development and validation F1](figures/04-f1-gap.png)
 
@@ -68,20 +68,11 @@ V8 returned the maximum confidence on 89 validation reviews, including two mista
 
 ![Confusion matrices](figures/06-matrices.png)
 
-## Comparison with the developer-framed baseline
-
-| Experiment | Starting dev F1 | Best dev F1 | Starting validation F1 | Best validation F1 |
-| --- | ---: | ---: | ---: | ---: |
-| [3 · Developer investigation test](../experiment-3/README.md) | .847 | .893 | .839 | .875 |
-| 4 · Codebook and one task sentence | .820 | .893 | .875 | .889 |
-
-The simpler baseline left more room for improvement on development. Both searches reached the same development maximum. V7, V11 and V15 reached it here, each with six false positives and zero false negatives. The final version returned to the baseline validation F1. Additional optimization did not yield a consistent validation gain. The two observed trajectories do not establish that the earlier starting prompt caused a local optimum. Each condition ran once, and the second was designed after viewing the first.
-
 ## Interpretation limits
 
 The paired change in validation F1 was +0.014, with a descriptive 95% paired bootstrap interval of 0.000 to 0.047. We used the same 2,000 stratified draws for both prompts. The interval treats the selected prompt as fixed. It omits the uncertainty introduced by choosing among 15 candidates.
 
-The validation reviews had already informed earlier experiments. Their scores also determined whether the V10 checkpoint would end this run. This run withheld their contents and metrics from the optimizer, then used validation to select a prompt. A fresh human-coded test set would be required for an independent performance estimate. One classification per review per version leaves inference variability mixed with prompt effects. A single game's English-language reviews also limit claims about other games and languages.
+The validation reviews had already informed earlier experiments. Their scores also determined whether the V10 checkpoint would end this run. This run withheld their contents and metrics from the optimizer, then used validation to select a prompt. The selected prompt was subsequently evaluated on the separate [100-review test set](../corpus-m2-v8/README.md#test-set). One classification per review per version leaves inference variability mixed with prompt effects. A single game's English-language reviews also limit claims about other games and languages.
 
 ## Archive and usage
 

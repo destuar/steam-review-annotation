@@ -1,24 +1,25 @@
-# Corpus and sampling methods
+# Corpus preparation and sampling
 
-| Frame | Supplied rows | Eligible | Excluded after cleaning |
-| --- | ---: | ---: | ---: |
-| Starfield | 119,183 | 118,863 | 320 empty texts |
-| Slay the Spire 2 practice frame | 3 | 3 | 0 |
+## Review frame
 
-The Starfield collection state reports 1,193 pages and 119,183 saved reviews. The pipeline checked its saved count against the input. Eligibility uses Steam’s English tag and one nonempty review per valid review ID. The state file is collection metadata. Query-summary totals in the three-review file are platform statistics and do not add observations to that frame.
+The Starfield collection supplied 119,183 review records across 1,193 pages. Eligibility required a valid review ID, Steam’s English language tag and nonempty text. Cleaning excluded 320 empty texts, leaving 118,863 distinct review IDs. The three Slay the Spire 2 records supplied with the project served as practice examples in the annotation app. All reported findings concern Starfield. [Cleaning report](data/cleaning-report.json) · [Cleaning script](scripts/clean.py)
 
-The cleaning script preserves the wording, emoji, negation and capitalization, removes common Steam markup and replaces links, email addresses and Steam account IDs. Stable review IDs allow reconciliation with the source snapshot. Within-corpus author groups and exact-text hashes support grouped model evaluation. Free text and review IDs can still lead back to public reviews. Review any excerpts before public sharing.
+Cleaning preserved wording, emoji, negation and capitalization. It removed common Steam markup and replaced links, email addresses and Steam account IDs. The frame retains 739 symbol-only texts and 8,969 repeated-text rows beyond the first exact match. Distinct review IDs can therefore contain the same wording. The language designation comes from Steam. [Cleaned review frame](data/starfield.clean.jsonl.gz)
 
-Starfield includes 739 symbol-only texts and 8,969 repeated-text rows beyond the first exact match, both retained as eligible review IDs. Exact-text groups can represent repeated short phrases as well as copies. Check for near duplicates and keep related groups within the same model partition. A pilot and main sample cannot share a review ID, but different review IDs can repeat the same wording. Preserve source files and hashes if reproducing the corpus.
+## Human samples
 
-The proportional design uses playtime **at posting**, in minutes. Bands are 0–120, 121–720, 721–1,440, over 1,440, and missing. No Starfield records in this snapshot have missing playtime at posting. A simple random sample is also available. The algorithm sorts review IDs lexicographically, allocates proportional integer quotas by largest remainder, and shuffles without replacement with the saved seed. The main draw takes priority. A separate pilot is drawn from the remainder. Small strata can receive zero slots due to rounding. See the draw preview before freezing.
+| Sample | Eligible frame | Draw | Use |
+| --- | ---: | ---: | --- |
+| Development | 118,863 | 100 | Prompt revision using classification errors |
+| Validation | 106,577 | 100 | Prompt selection and paired Batch comparison |
+| Test | 118,663 | 100 | Evaluation of the selected prompt’s production labels |
 
-## Interpreting agreement for publication
+Development and validation used proportional sampling without replacement by playtime at posting. The bands in minutes were 0–120, 121–720, 721–1,440, over 1,440, and missing. The development allocations were 3, 15, 12, 70 and 0. Validation excluded development IDs, known author groups and matching normalized texts, then retained the first eligible ID in lexical order per known author and normalized text. Validation allocations were 4, 14, 12, 70 and 0. Both frozen protocols record the seeds and selected IDs. [Development protocol](studies/d0e61dd4-84b7-4931-85c4-86438fc86587/main/protocol.json) · [Validation protocol](studies/0a9b17e7-b5f2-46c0-9b39-98190756e622/main/protocol.json)
 
-Report the eligible frame, study dates, inclusion decisions, exact band counts, actual labeled sample, codebook version, rater training, class frequencies and agreement before reconciliation. The bootstrap resamples whole reviews within sampled strata while keeping the three original ratings together. It estimates uncertainty conditional on these raters and the observed sample. It omits undefined replicates, reports their count and suppresses the interval when fewer than 95% are defined. With a single unit or nearly constant labels, the interval can be unavailable. Rater prevalence differences and small samples can materially affect kappa.
+The production frame excluded the 200 development and validation IDs. Sorting the remaining 118,663 IDs by a seeded SHA-256 hash and taking the first 100 fixed the test set independently of model output. Each test review has a distinct exact-text group. No test review shares an exact-text or known author group with development or validation. [Test sampling rule and checks](runs/corpus-m2-v8/README.md#coverage-and-test-sample)
 
-The displayed coefficients are unweighted descriptions of the realized sample. For inference to a larger population, consider unequal inclusion probabilities, repeated wording, finite-population corrections and the selection of people who post English-tagged Steam reviews. The sampling manifest records each represented stratum’s frame size and inclusion probability.
+## Measurement and evaluation
 
-Use the pilot to evaluate ambiguity and workload. Specify the desired precision and study-specific decision criterion before main coding. Do not combine pilot ratings under a different rubric with main-study reliability. If the research claim concerns usefulness to actual game developers, collect independent developer judgments on a prespecified sample and report their correspondence with the research team’s labels. Inter-rater reliability alone measures consistency within this team.
+Three researchers supplied independent ratings. The primary outcome was F1 for the useful class, defined by the M2 actionability codebook. Human agreement is measured on individual submissions before reconciliation. Final human labels are the reference for model evaluation. [Codebook and adjudication](results/m2/README.md) · [Test set agreement](runs/corpus-m2-v8/README.md#test-set)
 
-The agreement calculations follow [Fleiss, 1971, Measuring nominal scale agreement among many raters](https://doi.org/10.1037/h0031619) and [Cohen, 1960, A coefficient of agreement for nominal scales](https://doi.org/10.1177/001316446002000104).
+Prompt revisions used development errors. Validation scores determined selection and informed an intermediate stopping decision. The optimizer had no access to validation examples or scores. The team had used the same validation sample in earlier work. The test set was held out of prompt selection. The confidence scores are ordinal model self-reports. Findings apply to English-tagged Starfield reviews evaluated under the research team’s codebook. [Prompt study methods and uncertainty](runs/experiment-4/METHODS.md)

@@ -1,4 +1,4 @@
-# M2 · Human reference and evaluation plan
+# Human reference labels and M2 codebook
 
 **December 2, 2026 · Actionability study.** [Codebook](codebook.md) · [Development](development.csv) · [Validation](validation.csv)
 
@@ -13,25 +13,16 @@ The team supplied revised votes for every original disagreement in Sheet1 of Cod
 
 Use `final_code` for evaluation. The columns `diego`, `chen` and `ninja` reflect the team's final responses. For `meeting_consensus`, all three agreed in the recorded `workbook_row`. For `original_unanimous`, their original votes carry forward. The workbook covers only disagreements, so 138 reviews have no documented second assessment under M2. The `original_majority` field records the prior decision.
 
-Calculate pre-discussion agreement from the original [development](../gold/final-codes.csv) and [validation](../../runs/validation/gold.csv) votes. The post-meeting votes are dependent. The earlier M1 experiments and V9 corpus labels are historical.
+Use independent submissions for pre-discussion agreement. The disagreement export identifies the review IDs and original votes for the meeting. [Development submissions](../../studies/d0e61dd4-84b7-4931-85c4-86438fc86587/main/returns/) · [Validation submissions](../../studies/0a9b17e7-b5f2-46c0-9b39-98190756e622/main/returns/) · [62 initial disagreements](initial-disagreements.csv)
 
-[Completed run and charts](../../runs/m2/RESULTS.md) · [Methods and reproduction](../../runs/m2/README.md)
+## Use in the study
 
-## Experiment design
-
-1. The [protocol](../../runs/m2/experiment/protocol.json) records the SHA-256 hashes of both reference files and the codebook. V1 combines the classification task, confidence instructions and verbatim codebook. Submit one review per request, with only its text as input. Keep model, reasoning effort and output format fixed. [M2 settings](../../runs/m2/protocol.py)
-2. Score each complete development round using useful F1 = 2TP / (2TP + FP + FN). Review false positives and false negatives from development only. Revise general decision rules without copying reviews or IDs. Save each prompt, rationale, settings, responses, predictions, confidence and metrics.
-3. Count a version as an improvement only if its unrounded validation useful F1 exceeds the best earlier score. Stop after three consecutive ties or declines relative to that best. V1 establishes the baseline.
-4. Freeze each prompt before applying it to both splits. Only the stopping and selection logic uses validation scores. Select the highest validation useful F1, breaking ties in favor of the earliest version. The same 100 validation reviews were used for M1 selection. Describe this as reused validation and reserve a fresh human-coded test sample for an independent estimate of the selected model's performance.
-
-### Design change before V1
-
-The initial plan used development F1 for stopping and deferred all validation until the end. The team requested validation-based stopping before the first M2 inference. Each round now evaluates both splits. Only development data enter prompt revision. The stopping signal makes the length of the search adaptive to validation performance.
+The optimizer used development errors to generate guidance. The earliest prompt with the highest validation useful F1 was selected for the separate production and test set evaluations. [Prompt methods](../../runs/experiment-4/METHODS.md) · [All 15 versions](../../runs/experiment-4/README.md) · [Test set reference](../corpus-m2-v8/test/gold.csv)
 
 ## Confidence
 
-Require an integer label (0 or 1) and an integer confidence score from 0 (guessing) to 20 (certain) for that chosen label. A high score can accompany either label. The task instructions and response schema both specify the scale. Missing or out-of-range scores invalidate a response. Preserve raw values and use useful F1 alone for optimization and selection.
+Each model response contains a binary label and an integer confidence score from 0 (guessing) to 20 (certain) for that label. The runner checked both fields and retained their raw values. Useful F1 determined prompt selection.
 
-Dai and Wang found better discrimination between correct and incorrect answers with 0–20 than with 0–100 across the models and datasets they studied. This motivates testing the scale here. [Rescaling confidence](https://arxiv.org/abs/2603.09309)
+Dai and Wang found better discrimination between correct and incorrect answers with 0–20 than with 0–100 across the models and datasets they studied. This finding motivated the scale used here. [Rescaling confidence](https://arxiv.org/abs/2603.09309)
 
-Xiong et al. observed overconfidence in verbalized scores. Treat these as ordinal self-reports. On validation, report counts and observed accuracy for scores 0–5, 6–10, 11–15 and 16–20. Show empty bands and distinguish sparse estimates. A score of 18 does not establish 90% accuracy. [Can LLMs Express Their Uncertainty?](https://arxiv.org/abs/2306.13063)
+Xiong et al. observed overconfidence in verbalized scores. We interpret these scores as ordinal self-reports. The prompt study reports their distribution separately for correct and incorrect classifications. [Can LLMs Express Their Uncertainty?](https://arxiv.org/abs/2306.13063)

@@ -11,7 +11,6 @@
 # Preserve the exact exported bytes used in the V8 verification record.
 results/corpus-m2-v8/labels.csv -text !eol whitespace=cr-at-eol
 # The original disagreement export has CRLF records and multiline review text.
-results/human-rater-disagreements.csv -text !eol whitespace=cr-at-eol
+results/m2/initial-disagreements.csv -text !eol whitespace=cr-at-eol
 # Matplotlib exports use spaces between SVG path commands across lines.
 runs/experiment-*/figures/*.svg -whitespace
-runs/m2/useful-f1.svg -whitespace

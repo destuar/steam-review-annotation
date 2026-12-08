@@ -1,9 +1,0 @@
-{
-  "version": 12,
-  "prompt_sha256": "fb6d098ae59d630e6319eb94aa3c4d068ecc862cf290d189c46edf0307e7f212",
-  "development_f1": 0.847457627118644,
-  "validation_f1": 0.8387096774193549,
-  "best_development": "v11",
-  "best_validation": 2,
-  "best_validation_f1": 0.875
-}
