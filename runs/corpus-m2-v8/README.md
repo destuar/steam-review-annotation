@@ -14,22 +14,24 @@ The frozen cleaned Starfield frame has 118,863 rows. The worker verifies its fin
 
 The [blinded test file](test-reviews.csv) contains only review ID and cleaned text. All 100 have distinct exact-text groups, and none share an exact-text or author group with development or validation. For the human test, hide both the model labels and confidence through reconciliation, then compare the locked human reference with the already archived production predictions. The team can report text overlap and retain the sample IDs as an exclusion list for subsequent training.
 
-## Held-out human test
+<a id="held-out-human-test"></a>
+
+## Test set
 
 Diego, Chen and Ninja each coded all 100 reviews under M2. At independent submission they agreed unanimously on 76, including one flagged review. Pairwise agreement and Cohen’s κ were 88% and 0.662 for Diego–Chen, 83% and 0.622 for Diego–Ninja, and 81% and 0.570 for Chen–Ninja. The five later corrections in Diego’s return carry a `previous_label` and a dated amendment so the independent votes can be reconstructed. [Rater submissions](../../studies/19a1328f-9981-5a90-b0e3-32d19e2a7e1a/main/returns/)
 
-The team recorded codes for all 24 split votes and the one flagged unanimous review in the meeting workbook. The other 75 unanimous codes carried forward. Diego later requested five changes to his rating and the final gold code, based on rereading the review text. Those reviews had been presented as V8 false positives with split human votes. The revised reference contains 38 useful and 62 non-useful reviews. [Meeting workbook](../../results/corpus-m2-v8/test/reconciliation.xlsx) · [Current gold labels](../../results/corpus-m2-v8/test/gold.csv) · [Source hashes and amendment](../../results/corpus-m2-v8/test/gold-lock.json)
+The team recorded codes for all 24 split votes and the one flagged unanimous review in the meeting workbook. The other 75 unanimous codes carried forward. Diego later requested five changes to his rating and the final gold code, based on rereading the review text. Those reviews had been presented as V8 false positives with split human votes. The test set contains 38 useful and 62 non-useful reviews. [Meeting workbook](../../results/corpus-m2-v8/test/reconciliation.xlsx) · [Current gold labels](../../results/corpus-m2-v8/test/gold.csv) · [Source hashes and amendment](../../results/corpus-m2-v8/test/gold-lock.json)
 
 In the gold CSV, `diego` and `final_code` include the corrections. The five affected rows have `decision_source=diego_text_review`. The `original_majority` field uses the three votes at independent submission. Use the review ID to find the corresponding meeting entry in the workbook.
 
 Each test ID matched one archived production prediction from Experiment 4 V8. Scoring used the archived binary label at every confidence level.
 
-| Revised human code | V8 useful | V8 not useful | Total |
+| Human label | V8 useful | V8 not useful | Total |
 | --- | ---: | ---: | ---: |
 | Useful | 38 | 0 | 38 |
 | Not useful | 12 | 50 | 62 |
 
-Against the revised reference, useful precision was 38/50 (0.760), recall was 38/38 (1.000), and F1 was 76/88 (0.864). Accuracy was 88/100 (88%). The test reviews were held out of prompt selection. The reported comparison uses five gold amendments made during model-error review. [Per-review comparison](../../results/corpus-m2-v8/test/comparison.csv) · [Full metrics](../../results/corpus-m2-v8/test/metrics.json)
+On the test set, useful precision was 38/50 (0.760), recall was 38/38 (1.000), and F1 was 76/88 (0.864). Accuracy was 88/100 (88%). The test reviews were held out of prompt selection. The reported comparison uses five gold amendments made during model-error review. [Per-review comparison](../../results/corpus-m2-v8/test/comparison.csv) · [Full metrics](../../results/corpus-m2-v8/test/metrics.json)
 
 To verify the saved files, run these commands from the repository root. The first uses Python with `openpyxl` to validate the original votes against the meeting workbook and apply Diego’s documented corrections. The second uses the Python standard library to verify the reference and production export, repeat the join, and recompute the scores.
 

@@ -11,4 +11,4 @@ The same 100 human-coded validation reviews received fresh, independent Response
 
 Of 100 paired predictions, 97 labels and 91 confidence values matched. Of the 3 label changes, 1 corrected a previous error and 2 introduced a new one. The Batch confusion matrix had 29 true positives, 63 true negatives, eight false positives and zero false negatives. The estimated Batch cost was USD 0.1028.
 
-One run per delivery mode combines normal inference variation with any delivery-mode difference. This comparison establishes successful end-to-end collection using the production settings. The independent production test remains pending human coding. [Comparison CSV](comparison.csv) · [Metrics](metrics.json)
+One run per delivery mode combines normal inference variation with any delivery-mode difference. This comparison establishes successful end-to-end collection using the production settings. [Comparison CSV](comparison.csv) · [Metrics](metrics.json) · [Test set results](../README.md#test-set)

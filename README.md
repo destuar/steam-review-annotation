@@ -1,10 +1,19 @@
 # Identifying actionable player feedback in Steam reviews
 
-Diego Estuar, Chen Yun Wen and Ninja coded Starfield reviews for feedback a developer could investigate or improve. The study uses 100 development reviews, 100 validation reviews and 118,663 production reviews. The final human test is a frozen sample of 100 from production.
+Diego Estuar, Chen Yun Wen and Ninja coded Starfield reviews for feedback a developer could investigate or improve. The study uses 100 development reviews, 100 validation reviews and 118,663 production reviews. The test set contains 100 reviews sampled from production.
 
-## Human test · Completed
+## Prompt selection and test set results
 
-V8 identified all 38 useful reviews in the revised 100-review reference and classified 12 of the 62 non-useful reviews as useful. Useful precision was 76%, recall was 100%, F1 was 0.864, and accuracy was 88%. Diego amended five ratings and gold codes based on the review text after the reviews were presented as V8 false positives. [Test results and reconciliation](runs/corpus-m2-v8/README.md#held-out-human-test)
+Across 15 prompt versions, development errors informed each revision. Validation useful-class F1 rose from 0.875 at baseline to 0.889 at V8, the earliest version to reach the maximum. The Batch repeat used the same 100 validation reviews to check the production pipeline.
+
+| V8 evaluation | Useful precision | Useful recall | Useful F1 | Accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| Development set | 71.4% | 100% | 0.833 | 90% |
+| Validation set | 82.4% | 96.6% | 0.889 | 93% |
+| Validation set, Batch repeat | 78.4% | 100% | 0.879 | 92% |
+| Test set | 76.0% | 100% | 0.864 | 88% |
+
+On the test set, V8 identified all 38 useful reviews and classified 12 of the 62 non-useful reviews as useful. Diego amended five ratings and gold codes based on the review text after the reviews were presented as V8 false positives. [Prompt optimization results](runs/experiment-4/README.md) · [Test set and reconciliation](runs/corpus-m2-v8/README.md#test-set)
 
 ### Reopen a rater assignment
 
