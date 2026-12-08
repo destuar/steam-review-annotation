@@ -2,7 +2,11 @@
 
 Diego Estuar, Chen Yun Wen and Ninja coded Starfield reviews for feedback a developer could investigate or improve. The study uses 100 development reviews, 100 validation reviews and 118,663 production reviews. The final human test is a frozen sample of 100 from production.
 
-## Human test · Ready for independent coding
+## Human test · Completed
+
+V8 identified all 33 reviews the team coded useful. It also marked 17 of the 67 non-useful reviews useful. Useful precision was 66%, recall was 100%, F1 was 0.795, and accuracy was 83% on the 100-review test. [Test results and reconciliation](runs/corpus-m2-v8/README.md#held-out-human-test)
+
+### Reopen a rater assignment
 
 From your own clone, pull the latest version once.
 
@@ -31,7 +35,7 @@ Run the command beside your name from the repository root. It opens your assignm
 
 To analyze the corpus, join `review_id` in the final CSV to `id` in the compressed review frame. Each prediction includes the binary label and the model's 0–20 confidence in that label. The export includes the 100 reserved test IDs. [Final labels CSV](results/corpus-m2-v8/labels.csv) · [Cleaned review frame](data/starfield.clean.jsonl.gz) · [Run summary and checksums](results/corpus-m2-v8/run-summary.json)
 
-V8 tied V9 and V11 at **0.889 validation useful F1** and won under the earliest-version tie-break. A fresh Batch run on the same validation 100 scored **0.879**. All 266 production batches completed, and every review succeeded on its first attempt. Estimated cost including Batch validation was **$121.36**. Human test F1 is pending. [Selected prompt](runs/experiment-4/versions/v08/prompt.txt) · [Paired Batch validation](runs/corpus-m2-v8/validation-batch/README.md) · [Production methods and audit](runs/corpus-m2-v8/README.md)
+V8 tied V9 and V11 at **0.889 validation useful F1** and won under the earliest-version tie-break. A fresh Batch run on the same validation 100 scored **0.879**. All 266 production batches completed, and every review succeeded on its first attempt. Estimated cost including Batch validation was **$121.36**. [Selected prompt](runs/experiment-4/versions/v08/prompt.txt) · [Paired Batch validation](runs/corpus-m2-v8/validation-batch/README.md) · [Production methods and audit](runs/corpus-m2-v8/README.md)
 
 ## Research records
 
