@@ -78,7 +78,7 @@ def freeze():
                 raise ValueError(f"Review or original votes mismatch at row {row_num}.")
             if type(row[6]) not in (int, str) or str(row[6]) not in {"0", "1"}:
                 raise ValueError(f"Missing or invalid team code at row {row_num}.")
-            decisions[uid] = int(row[6]), row_num, row[7]
+            decisions[uid] = int(row[6])
     finally:
         book.close()
     if set(decisions) != queue or not revised_codes.keys() <= decisions.keys():
@@ -86,15 +86,14 @@ def freeze():
     rows = []
     for uid, labels in independent.items():
         majority = int(sum(labels) >= 2)
-        final, row_num, reason = decisions.get(uid, (majority, None, None))
+        final = decisions.get(uid, majority)
         source = "workbook_team_code" if uid in decisions else "original_unanimous"
         if uid in revised_codes:
             final = revised_codes[uid]
             source = "diego_text_review"
-            reason = amendment["basis"]
-        rows.append([uid, *current[uid], majority, ",".join(flags[uid]), row_num, reason, source, final])
+        rows.append([uid, *current[uid], majority, ",".join(flags[uid]), source, final])
     gold = csv_bytes(["review_id", *[n.lower() for n in raters], "original_majority", "flagged_by",
-                      "workbook_row", "decision_reason", "decision_source", "final_code"], rows)
+                      "decision_source", "final_code"], rows)
     save_or_verify("gold.csv", gold)
     lock = {"study_id": study["id"], "codebook_version": study["rounds"][phase]["version"],
             "return_sha256": hashes, "reconciliation_xlsx_sha256": digest(path.read_bytes()),

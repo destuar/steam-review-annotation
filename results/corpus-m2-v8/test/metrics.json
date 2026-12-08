@@ -2,7 +2,7 @@
   "prompt": "experiment-4-v08",
   "prompt_sha256": "c9f9d87d1d58fd63b4a0d275aea6cf0015ab9614519d6fcf627ab4c858b43890",
   "production_labels_sha256": "a48a20291cb3787f4cf1f0b42027cae6a54f3d6975542379436e1fadca3e9ce0",
-  "gold_sha256": "fe80741c6486a2147e6360a3089140621ece60eb384cb22938569e1de77948e6",
+  "gold_sha256": "3e35408351b639f3dd8ffdb44e8d3675d3b2ee7bc392305e5fb1b258acbfe7bc",
   "reference_note": "Diego reread the review texts and judged them useful. The five reviews were selected from the V8 false positives with split human votes.",
   "metrics": {
     "n": 100,

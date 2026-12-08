@@ -20,7 +20,7 @@ Diego, Chen and Ninja each coded all 100 reviews under M2. At independent submis
 
 The team recorded codes for all 24 split votes and the one flagged unanimous review in the meeting workbook. The other 75 unanimous codes carried forward. Diego later requested five changes to his rating and the final gold code, based on rereading the review text. Those reviews had been presented as V8 false positives with split human votes. The revised reference contains 38 useful and 62 non-useful reviews. [Meeting workbook](../../results/corpus-m2-v8/test/reconciliation.xlsx) · [Current gold labels](../../results/corpus-m2-v8/test/gold.csv) · [Source hashes and amendment](../../results/corpus-m2-v8/test/gold-lock.json)
 
-In the gold CSV, `diego` and `final_code` include the corrections. The five affected rows have `decision_source=diego_text_review`. The `original_majority` field uses the three votes at independent submission. The workbook row identifies the earlier meeting entry.
+In the gold CSV, `diego` and `final_code` include the corrections. The five affected rows have `decision_source=diego_text_review`. The `original_majority` field uses the three votes at independent submission. Use the review ID to find the corresponding meeting entry in the workbook.
 
 Each test ID matched one archived production prediction from Experiment 4 V8. Scoring used the archived binary label at every confidence level.
 

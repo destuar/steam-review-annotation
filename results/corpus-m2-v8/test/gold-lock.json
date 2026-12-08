@@ -8,7 +8,7 @@
   },
   "reconciliation_xlsx_sha256": "e026b0c43275c3b7becc7219c7f2fabd4eb966e2c55d265a20440de72cb940a8",
   "test_reviews_sha256": "9cf845d05c67699b96a852967db89b293c2b1c394dac3d118cc4bc485b3d9288",
-  "gold_sha256": "fe80741c6486a2147e6360a3089140621ece60eb384cb22938569e1de77948e6",
+  "gold_sha256": "3e35408351b639f3dd8ffdb44e8d3675d3b2ee7bc392305e5fb1b258acbfe7bc",
   "n": 100,
   "workbook_decisions": 25,
   "text_review_amendments": 5,
