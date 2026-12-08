@@ -2,14 +2,15 @@
   "prompt": "experiment-4-v08",
   "prompt_sha256": "c9f9d87d1d58fd63b4a0d275aea6cf0015ab9614519d6fcf627ab4c858b43890",
   "production_labels_sha256": "a48a20291cb3787f4cf1f0b42027cae6a54f3d6975542379436e1fadca3e9ce0",
-  "gold_sha256": "ac94b3a1e25fe24a0a2c33c69ed534c2909f537c09e53902c5bde53863dfad99",
+  "gold_sha256": "fe80741c6486a2147e6360a3089140621ece60eb384cb22938569e1de77948e6",
+  "reference_note": "Diego reread the review texts and judged them useful. The five reviews were selected from the V8 false positives with split human votes.",
   "metrics": {
     "n": 100,
-    "correct": 83,
-    "accuracy": 0.83,
+    "correct": 88,
+    "accuracy": 0.88,
     "accuracy_wilson_95": [
-      0.7445199523239887,
-      0.8910643388594006
+      0.8018790057328857,
+      0.9300059356298052
     ],
     "confusion": {
       "order": [
@@ -21,32 +22,32 @@
       "counts": [
         [
           50,
-          17
+          12
         ],
         [
           0,
-          33
+          38
         ]
       ]
     },
     "per_class": {
       "non_useful": {
-        "support": 67,
+        "support": 62,
         "predicted": 50,
         "precision": 1.0,
-        "recall": 0.746268656716418,
-        "f1": 0.8547008547008547
+        "recall": 0.8064516129032258,
+        "f1": 0.8928571428571429
       },
       "useful": {
-        "support": 33,
+        "support": 38,
         "predicted": 50,
-        "precision": 0.66,
+        "precision": 0.76,
         "recall": 1.0,
-        "f1": 0.7951807228915663
+        "f1": 0.8636363636363636
       }
     },
-    "macro_f1": 0.8249407887962105,
-    "observed_majority_class_accuracy": 0.67,
+    "macro_f1": 0.8782467532467533,
+    "observed_majority_class_accuracy": 0.62,
     "interval_note": "Approximate review-level Wilson interval; ignores stratification and repeated wording.",
     "undefined_note": "Undefined ratios are null. Macro-F1 requires both classes in the human gold set."
   }

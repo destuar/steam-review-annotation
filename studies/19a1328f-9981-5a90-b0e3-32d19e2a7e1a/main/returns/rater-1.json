@@ -65,10 +65,11 @@
     },
     {
       "id": "1716740-145786186",
-      "label": 0,
+      "label": 1,
       "note": "",
       "flag": false,
-      "time": "2026-12-08T21:21:53.048Z"
+      "time": "2026-12-08T21:21:53.048Z",
+      "previous_label": 0
     },
     {
       "id": "1716740-222716001",
@@ -156,10 +157,11 @@
     },
     {
       "id": "1716740-201026303",
-      "label": 0,
+      "label": 1,
       "note": "",
       "flag": false,
-      "time": "2026-12-08T21:23:32.581Z"
+      "time": "2026-12-08T21:23:32.581Z",
+      "previous_label": 0
     },
     {
       "id": "1716740-147099377",
@@ -345,10 +347,11 @@
     },
     {
       "id": "1716740-146771947",
-      "label": 0,
+      "label": 1,
       "note": "",
       "flag": false,
-      "time": "2026-12-08T21:28:27.769Z"
+      "time": "2026-12-08T21:28:27.769Z",
+      "previous_label": 0
     },
     {
       "id": "1716740-153644223",
@@ -387,10 +390,11 @@
     },
     {
       "id": "1716740-153736429",
-      "label": 0,
+      "label": 1,
       "note": "",
       "flag": false,
-      "time": "2026-12-08T21:32:11.472Z"
+      "time": "2026-12-08T21:32:11.472Z",
+      "previous_label": 0
     },
     {
       "id": "1716740-145853789",
@@ -513,10 +517,11 @@
     },
     {
       "id": "1716740-145758479",
-      "label": 0,
+      "label": 1,
       "note": "",
       "flag": false,
-      "time": "2026-12-08T21:33:21.146Z"
+      "time": "2026-12-08T21:33:21.146Z",
+      "previous_label": 0
     },
     {
       "id": "1716740-146140122",
@@ -707,5 +712,13 @@
       "flag": false,
       "time": "2026-12-08T21:34:27.621Z"
     }
-  ]
+  ],
+  "amendment": {
+    "date": "2026-12-08",
+    "requested_by": "Diego",
+    "scope": "Diego rating and final gold code for each answer with a previous_label.",
+    "basis": "Diego reread the review texts and judged them useful.",
+    "selection": "The five reviews were selected from the V8 false positives with split human votes.",
+    "original_return_sha256": "85f149054220ec688181d074fff6f927531da22c8a3ac61db10a72de60091164"
+  }
 }

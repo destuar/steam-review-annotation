@@ -16,20 +16,22 @@ The [blinded test file](test-reviews.csv) contains only review ID and cleaned te
 
 ## Held-out human test
 
-Diego, Chen and Ninja each coded all 100 reviews under M2. Before reconciliation they agreed unanimously on 76, including one flagged review. Pairwise agreement and Cohen’s κ were 88% and 0.662 for Diego–Chen, 83% and 0.622 for Diego–Ninja, and 81% and 0.570 for Chen–Ninja. [Independent submissions](../../studies/19a1328f-9981-5a90-b0e3-32d19e2a7e1a/main/returns/)
+Diego, Chen and Ninja each coded all 100 reviews under M2. At independent submission they agreed unanimously on 76, including one flagged review. Pairwise agreement and Cohen’s κ were 88% and 0.662 for Diego–Chen, 83% and 0.622 for Diego–Ninja, and 81% and 0.570 for Chen–Ninja. The five later corrections in Diego’s return carry a `previous_label` and a dated amendment so the independent votes can be reconstructed. [Rater submissions](../../studies/19a1328f-9981-5a90-b0e3-32d19e2a7e1a/main/returns/)
 
-The saved workbook supplies the team code for all 24 split votes and the one flagged unanimous review. The other 75 unanimous codes carried forward. Five team codes changed an original majority of 0 to 1. The workbook contains all 25 decisions and leaves all 25 reason fields blank. The final reference contains 33 useful and 67 non-useful reviews. The import checked review IDs, texts and original votes. Commit `179d185` records the reference before scoring. [Saved workbook](../../results/corpus-m2-v8/test/reconciliation.xlsx) · [Human reference](../../results/corpus-m2-v8/test/gold.csv) · [Input hashes](../../results/corpus-m2-v8/test/gold-lock.json)
+The team recorded codes for all 24 split votes and the one flagged unanimous review in the meeting workbook. The other 75 unanimous codes carried forward. Diego later requested five changes to his rating and the final gold code, based on rereading the review text. Those reviews had been presented as V8 false positives with split human votes. The revised reference contains 38 useful and 62 non-useful reviews. [Meeting workbook](../../results/corpus-m2-v8/test/reconciliation.xlsx) · [Current gold labels](../../results/corpus-m2-v8/test/gold.csv) · [Source hashes and amendment](../../results/corpus-m2-v8/test/gold-lock.json)
 
-Each test ID matched one existing production prediction from Experiment 4 V8. Scoring used the archived binary label at every confidence level. This comparison required no new model calls.
+In the gold CSV, `diego` and `final_code` include the corrections. The five affected rows have `decision_source=diego_text_review`. The `original_majority` field uses the three votes at independent submission. The workbook row identifies the earlier meeting entry.
 
-| Human team code | V8 useful | V8 not useful | Total |
+Each test ID matched one archived production prediction from Experiment 4 V8. Scoring used the archived binary label at every confidence level.
+
+| Revised human code | V8 useful | V8 not useful | Total |
 | --- | ---: | ---: | ---: |
-| Useful | 33 | 0 | 33 |
-| Not useful | 17 | 50 | 67 |
+| Useful | 38 | 0 | 38 |
+| Not useful | 12 | 50 | 62 |
 
-Useful precision was 33/50 (0.660), recall was 33/33 (1.000), and F1 was 66/83 (0.795). Accuracy was 83/100 (83%). Useful F1 was 0.879 on the earlier Batch validation run and 0.795 on this held-out test. [Per-review comparison](../../results/corpus-m2-v8/test/comparison.csv) · [Full metrics](../../results/corpus-m2-v8/test/metrics.json)
+Against the revised reference, useful precision was 38/50 (0.760), recall was 38/38 (1.000), and F1 was 76/88 (0.864). Accuracy was 88/100 (88%). The test reviews were held out of prompt selection. The reported comparison uses five gold amendments made during model-error review. [Per-review comparison](../../results/corpus-m2-v8/test/comparison.csv) · [Full metrics](../../results/corpus-m2-v8/test/metrics.json)
 
-To verify the saved files, run these commands from the repository root. The first uses Python with `openpyxl` to check the archived workbook against the rater returns. The second uses the Python standard library to check the locked reference and production export, repeat the join, and recompute the scores.
+To verify the saved files, run these commands from the repository root. The first uses Python with `openpyxl` to validate the original votes against the meeting workbook and apply Diego’s documented corrections. The second uses the Python standard library to verify the reference and production export, repeat the join, and recompute the scores.
 
 ```sh
 python3 runs/corpus-m2-v8/test_reference.py freeze

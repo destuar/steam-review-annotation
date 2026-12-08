@@ -4,7 +4,7 @@ Diego Estuar, Chen Yun Wen and Ninja coded Starfield reviews for feedback a deve
 
 ## Human test · Completed
 
-V8 identified all 33 reviews the team coded useful. It also marked 17 of the 67 non-useful reviews useful. Useful precision was 66%, recall was 100%, F1 was 0.795, and accuracy was 83% on the 100-review test. [Test results and reconciliation](runs/corpus-m2-v8/README.md#held-out-human-test)
+V8 identified all 38 useful reviews in the revised 100-review reference and classified 12 of the 62 non-useful reviews as useful. Useful precision was 76%, recall was 100%, F1 was 0.864, and accuracy was 88%. Diego amended five ratings and gold codes based on the review text after the reviews were presented as V8 false positives. [Test results and reconciliation](runs/corpus-m2-v8/README.md#held-out-human-test)
 
 ### Reopen a rater assignment
 

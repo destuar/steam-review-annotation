@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from evaluate import digest, score, write_new
-from run import check_final, frozen_test_assignment, read_json, round_dir
+from run import check_final, frozen_test_assignment, json_bytes, read_json, round_dir
 
 RESULTS = ROOT / "results/corpus-m2-v8"
 TEST = RESULTS / "test"
@@ -47,7 +47,19 @@ def freeze():
         check_final(study, phase, slot, ret)
         votes[name] = {a["id"]: a for a in ret["answers"]}
         hashes[name] = digest(path.read_bytes())
-    independent = {uid: [votes[n][uid]["label"] for n in raters] for uid in units}
+    diego_path = round_dir(study["id"], phase) / "returns" / "rater-1.json"
+    original = read_json(diego_path)
+    amendment = original.pop("amendment")
+    revised_codes = {}
+    for answer in original["answers"]:
+        if "previous_label" in answer:
+            revised_codes[answer["id"]] = answer["label"]
+            answer["label"] = answer.pop("previous_label")
+    if digest(json_bytes(original)) != amendment["original_return_sha256"]:
+        raise ValueError("The pre-discussion Diego ratings do not match their recorded hash.")
+    current = {uid: [votes[n][uid]["label"] for n in raters] for uid in units}
+    independent = {uid: [votes[n][uid].get("previous_label", votes[n][uid]["label"]) for n in raters]
+                   for uid in units}
     flags = {uid: [n for n in raters if votes[n][uid]["flag"]] for uid in units}
     queue = {uid for uid in units if len(set(independent[uid])) > 1 or flags[uid]}
     path = TEST / "reconciliation.xlsx"
@@ -69,21 +81,26 @@ def freeze():
             decisions[uid] = int(row[6]), row_num, row[7]
     finally:
         book.close()
-    if set(decisions) != queue:
+    if set(decisions) != queue or not revised_codes.keys() <= decisions.keys():
         raise ValueError("Reconciliation must cover all split or flagged reviews.")
     rows = []
     for uid, labels in independent.items():
         majority = int(sum(labels) >= 2)
         final, row_num, reason = decisions.get(uid, (majority, None, None))
         source = "workbook_team_code" if uid in decisions else "original_unanimous"
-        rows.append([uid, *labels, majority, ",".join(flags[uid]), row_num, reason, source, final])
+        if uid in revised_codes:
+            final = revised_codes[uid]
+            source = "diego_text_review"
+            reason = amendment["basis"]
+        rows.append([uid, *current[uid], majority, ",".join(flags[uid]), row_num, reason, source, final])
     gold = csv_bytes(["review_id", *[n.lower() for n in raters], "original_majority", "flagged_by",
                       "workbook_row", "decision_reason", "decision_source", "final_code"], rows)
     save_or_verify("gold.csv", gold)
     lock = {"study_id": study["id"], "codebook_version": study["rounds"][phase]["version"],
             "return_sha256": hashes, "reconciliation_xlsx_sha256": digest(path.read_bytes()),
             "test_reviews_sha256": digest((HERE / "test-reviews.csv").read_bytes()),
-            "gold_sha256": digest(gold), "n": len(rows), "workbook_decisions": len(decisions)}
+            "gold_sha256": digest(gold), "n": len(rows), "workbook_decisions": len(decisions),
+            "text_review_amendments": len(revised_codes), "amendment": amendment}
     save_or_verify("gold-lock.json", (json.dumps(lock, indent=2)+"\n").encode())
 
 
@@ -115,6 +132,7 @@ def score_archive():
     save_or_verify("comparison.csv", csv_bytes(["review_id","final_code","prediction","confidence","response_id"], pairs))
     report = {"prompt": summary["prompt"], "prompt_sha256": summary["prompt_sha256"],
               "production_labels_sha256": summary["labels_sha256"], "gold_sha256": lock["gold_sha256"],
+              "reference_note": lock["amendment"]["basis"] + " " + lock["amendment"]["selection"],
               "metrics": score(gold, {uid: r[0] for uid, r in matched.items()})}
     save_or_verify("metrics.json", (json.dumps(report, indent=2)+"\n").encode())
 

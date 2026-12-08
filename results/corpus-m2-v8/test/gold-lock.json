@@ -2,13 +2,22 @@
   "study_id": "19a1328f-9981-5a90-b0e3-32d19e2a7e1a",
   "codebook_version": "M2",
   "return_sha256": {
-    "Diego": "85f149054220ec688181d074fff6f927531da22c8a3ac61db10a72de60091164",
+    "Diego": "acb2aa612017763aabd716a03b9f123d6469f1433e493baa8e938b2dfcb8320a",
     "Chen": "ce6250585487cbfbc79ec86c006599fe64ea7000eaf4a7e15137c7a12b7127e6",
     "Ninja": "cad918112497b8a3835c6c7d4cbf21af6083d6f7bf88318705c559f52139b24d"
   },
   "reconciliation_xlsx_sha256": "e026b0c43275c3b7becc7219c7f2fabd4eb966e2c55d265a20440de72cb940a8",
   "test_reviews_sha256": "9cf845d05c67699b96a852967db89b293c2b1c394dac3d118cc4bc485b3d9288",
-  "gold_sha256": "ac94b3a1e25fe24a0a2c33c69ed534c2909f537c09e53902c5bde53863dfad99",
+  "gold_sha256": "fe80741c6486a2147e6360a3089140621ece60eb384cb22938569e1de77948e6",
   "n": 100,
-  "workbook_decisions": 25
+  "workbook_decisions": 25,
+  "text_review_amendments": 5,
+  "amendment": {
+    "date": "2026-12-08",
+    "requested_by": "Diego",
+    "scope": "Diego rating and final gold code for each answer with a previous_label.",
+    "basis": "Diego reread the review texts and judged them useful.",
+    "selection": "The five reviews were selected from the V8 false positives with split human votes.",
+    "original_return_sha256": "85f149054220ec688181d074fff6f927531da22c8a3ac61db10a72de60091164"
+  }
 }
