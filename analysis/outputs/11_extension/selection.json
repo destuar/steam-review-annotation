@@ -1,0 +1,90 @@
+{
+  "selected": "r5a",
+  "validation": {
+    "r0": 0.8571428571428571,
+    "r1a": 0.8695652173913043,
+    "r5a": 0.9090909090909091,
+    "r6a": 0.8955223880597015,
+    "r8a": 0.8823529411764706
+  },
+  "history": [
+    {
+      "round": 0,
+      "incumbent": "r0",
+      "accepted": true,
+      "development": 0.8266666666666667,
+      "validation": 0.8571428571428571
+    },
+    {
+      "round": 1,
+      "incumbent": "r1a",
+      "accepted": true,
+      "development": 0.8571428571428571,
+      "validation": 0.8695652173913043
+    },
+    {
+      "round": 2,
+      "incumbent": "r1a",
+      "accepted": false,
+      "development": 0.8571428571428571,
+      "validation": 0.8695652173913043
+    },
+    {
+      "round": 3,
+      "incumbent": "r1a",
+      "accepted": false,
+      "development": 0.8571428571428571,
+      "validation": 0.8695652173913043
+    },
+    {
+      "round": 4,
+      "incumbent": "r1a",
+      "accepted": false,
+      "development": 0.8571428571428571,
+      "validation": 0.8695652173913043
+    },
+    {
+      "round": 5,
+      "incumbent": "r5a",
+      "accepted": true,
+      "development": 0.8615384615384616,
+      "validation": 0.9090909090909091
+    },
+    {
+      "round": 6,
+      "incumbent": "r6a",
+      "accepted": true,
+      "development": 0.8823529411764706,
+      "validation": 0.8955223880597015
+    },
+    {
+      "round": 7,
+      "incumbent": "r6a",
+      "accepted": false,
+      "development": 0.8823529411764706,
+      "validation": 0.8955223880597015
+    },
+    {
+      "round": 8,
+      "incumbent": "r8a",
+      "accepted": true,
+      "development": 0.9090909090909091,
+      "validation": 0.8823529411764706
+    },
+    {
+      "round": 9,
+      "incumbent": "r8a",
+      "accepted": false,
+      "development": 0.9090909090909091,
+      "validation": 0.8823529411764706
+    },
+    {
+      "round": 10,
+      "incumbent": "r8a",
+      "accepted": false,
+      "development": 0.9090909090909091,
+      "validation": 0.8823529411764706
+    }
+  ],
+  "prompt_sha256": "9304300fe827ec5c098ef0d574c12fc53967bee0bc5a3719aeb44d0268cf708c"
+}

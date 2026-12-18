@@ -1,0 +1,14 @@
+topic,terms,n_later,n_current,share_later,share_current,cosine,coherence,teacher_positive,recommend,hours
+-1,Mixed or no matching terms,10,0,0.00327439,0.00000000,,,0.90000000,0.10000000,123.64166667
+0,ship | building | combat | planets | space | different | ship building | ships | planet | base | experience | build,1417,350,0.46398166,0.51244510,0.93719515,0.23893662,0.87209960,0.52292020,107.16666667
+1,screens | loading screens | loading | load screens | screens loading | does | insane | space | load | average | used | screens boring,48,7,0.01571709,0.01024890,0.99690608,0.12339454,0.67272727,0.29090909,42.25000000
+2,mods | paid | paid mods | modding | creation | creations | mod | club | pay | creation club | community | modders,177,41,0.05795678,0.06002928,0.98818435,0.30305925,0.81192661,0.33944954,132.58333333
+3,screen | loading screen | loading | screen simulator | simulator | screen loading | planet | planet loading | ship loading | load screen | jump | asleep,43,9,0.01407990,0.01317716,0.98920230,0.26545100,0.78846154,0.15384615,62.45833333
+4,crashes | save | years | bugs | load | fix | pc | tried | minutes | run | issue | bug,425,99,0.13916176,0.14494876,0.94660313,0.12364352,0.79580153,0.16603053,70.40000000
+5,boring | planets | waste | repetitive | characters | story | money | bland | terrible | waste money | generated | gameplay,173,26,0.05664702,0.03806735,0.28331549,0.13699771,0.80402010,0.07035176,54.10000000
+6,star | star wars | wars | genesis | wars genesis | mod | genesis mod | mod pack | pack | base | bought | star citizen,56,8,0.01833661,0.01171303,0.98996431,0.50024221,0.68750000,0.48437500,52.15833333
+7,fallout | skyrim | scrolls | elder | elder scrolls | skyrim fallout | better | oblivion | new | fallout skyrim | did | people,256,63,0.08382449,0.09224012,0.93007345,0.25053220,0.77115987,0.40752351,71.88333333
+8,travel | fast | fast travel | space | space travel | sky | planet | exploration | fly | ship | land | man's,86,23,0.02815979,0.03367496,0.79873039,0.26912130,0.82568807,0.34862385,41.71666667
+9,world | open | open world | space | rpg | world space | exploration | explore | world rpg | worlds | stories | story,78,9,0.02554028,0.01317716,0.97309907,0.20307484,0.79310345,0.34482759,80.51666667
+10,update | free | lanes | free lanes | lanes update | dlc | new | terran | armada | terran armada | content | added,102,10,0.03339882,0.01464129,0.79763336,0.44375960,0.77678571,0.44642857,131.74166667
+11,main | story | quest | main story | quests | main quest | line | faction | story line | quest line | companions | finish,183,38,0.05992141,0.05563690,0.87842703,0.27348032,0.80995475,0.44343891,79.80000000

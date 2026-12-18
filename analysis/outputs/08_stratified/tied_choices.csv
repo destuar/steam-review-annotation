@@ -1,0 +1,3 @@
+policy,n,confidence,tied,positives_tied,expected_hits,minimum_hits,maximum_hits,expected_recall
+top_fifth_of_posts,20,20,24,22,18.333333,18,20,0.611111
+top_fifth_of_flags,7,20,24,22,6.416667,5,7,0.213889

@@ -2,40 +2,53 @@
 
 Diego Estuar, Chen Yun Wen and Ninja · IST 332
 
-How well can a language model find Steam reviews that tell a developer what to investigate or change? We evaluated GPT-6.2 Sol against ratings from three researchers, then used the selected prompt to classify English-tagged *Starfield* reviews. On the **100-review test set**, V8 identified all **38** reviews coded useful and flagged **12** additional reviews. Useful precision was **76%**, recall **100%**, and F1 **0.864**. [Codebook](results/m2/codebook.md) · [Test set and reconciliation](runs/corpus-m2-v8/README.md#test-set)
+A player can recommend a game and still describe a problem a developer could fix. In our sample of 300 *Starfield* reviews, **35 of the 92 reviews judged actionable recommended the game**. This repository contains the annotation app, the human decisions, the prompt search, and the models we trained to prioritize incoming reviews.
 
-## Process
+[Codebook](results/m2/codebook.md) · [Annotation app](studies/README.md) · [Current analysis](analysis/README.md) · [Selected prompt](analysis/outputs/11_extension/r5a/prompt.txt) · [Machine labels](analysis/outputs/10_corpus/labels.csv)
 
-1. **Prepare the corpus.** Of 119,183 source reviews, 118,863 had eligible, nonempty text. We sampled 100 reviews for development and a separate 100 for validation, stratifying by playtime. We reserved a further 100 from the production frame for the test set. [Sampling methods](METHODS.md)
-2. **Establish the human reference.** Three researchers rated each review. A useful review identifies an actionable problem, unmet need, or specific change. The team resolved 62 split votes across development and validation. The test raters initially agreed unanimously on 76 reviews. [Development and validation labels](results/m2/README.md) · [Test labels](results/corpus-m2-v8/test/gold.csv)
-3. **Optimize and select the prompt.** Starting with the codebook and one task sentence, a separate optimizer call used development errors to revise the prompt over 14 rounds. Validation useful F1 rose from 0.875 at baseline to 0.889, a gain of one correct classification. V8, V9 and V11 tied. The prespecified earliest-version rule selected V8. [All 15 prompts and scores](runs/experiment-4/README.md) · [Selected prompt](runs/experiment-4/versions/v08/prompt.txt)
-4. **Label and evaluate the production corpus.** Each review received one binary prediction and a confidence score from 0 to 20. We repeated validation through the Batch pipeline and evaluated the archived production predictions on the test set. [Production methods and audit](runs/corpus-m2-v8/README.md)
+## Verify the results
 
-## Findings
-
-Precision, recall and F1 refer to the useful class. Each evaluation contains 100 reviews. The Batch repeat used the same validation reviews as prompt selection.
-
-| V8 evaluation | Useful precision | Useful recall | Useful F1 | Accuracy | False positives | False negatives |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Development set | 71.4% | 100% | 0.833 | 90% | 10 | 0 |
-| Validation set | 82.4% | 96.6% | 0.889 | 93% | 6 | 1 |
-| Validation set, Batch repeat | 78.4% | 100% | 0.879 | 92% | 8 | 0 |
-| Test set | 76.0% | 100% | 0.864 | 88% | 12 | 0 |
-
-On the test set, 38 of the 50 reviews flagged by V8 met the team’s definition. Across all **118,663 production reviews**, V8 classified **48,477 (40.9%)** as useful and **70,186 (59.1%)** as not useful. The test reviews are included in those counts. All 266 production batches completed with zero unresolved reviews. Estimated cost was **$121.36** including Batch validation. [Production labels](results/corpus-m2-v8/labels.csv) · [Run summary](results/corpus-m2-v8/run-summary.json) · [Test predictions and human codes](results/corpus-m2-v8/test/comparison.csv)
-
-The 40.9% figure measures the share flagged by the model. The human evaluation covers one game, one language tag, and the research team’s definition of actionability. Validation informed prompt selection and had been used in preliminary work. [Interpretation and uncertainty](runs/experiment-4/README.md#interpretation-limits)
-
-## Reproduce the findings
-
-From the repository root, use Python 3.12 for the following offline checks. They use the files in this checkout and require no API key.
+From a clean checkout with Python 3.12, run the following commands. Both work offline with the standard library, without an API key or a second checkout.
 
 ```sh
-python3 runs/experiment-4/audit.py
-python3 runs/corpus-m2-v8/test_reference.py score
-python3 runs/corpus-m2-v8/verify.py --published
+python3 -B analysis/src/verify_study.py --checksums
+python3 -B -m unittest discover -s tests
 ```
 
-The checks replay the 15-version prompt study, score the test predictions against the locked human labels, and verify the production export and test sample against the review frame. To check the test labels against all three returns and the reconciliation workbook, install `openpyxl` in your Python environment and run `python3 runs/corpus-m2-v8/test_reference.py freeze`.
+The verifier reconstructs the human split, checks all 20 prompt proposals and their selection, and reproduces the reported classification counts from saved scores. It also checks the corpus membership, model comparisons, short-review experiment, confidence filters, and topic assignments.
 
-To analyze the production output, join `review_id` in the labels CSV to `id` in the [cleaned review frame](data/starfield.clean.jsonl.gz). The join supplies the text for each model decision. [Figure reproduction](runs/experiment-4/METHODS.md#accounting-and-reproducibility) · [Annotation app and original submissions](studies/README.md)
+## What the team evaluated
+
+Three researchers rated each review, then reconciled disagreements. We stratified the 300 decisions into three groups of 100. The development, validation and test groups contain 31, 31 and 30 actionable reviews respectively. The following results all use the same **100 human-coded test reviews**.
+
+| Screening method | Flagged | Actionable found | Missed | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Negative Steam recommendation | 38 | 18 | 12 | .474 | .600 | .529 |
+| Codebook prompt | 37 | 30 | 0 | .811 | 1.000 | .896 |
+| Selected prompt (r5a) | 32 | 29 | 1 | .906 | .967 | .935 |
+| Selected prompt, maximum confidence only | 24 | 22 | 8 | .917 | .733 | .815 |
+| Validation-selected local classifier | 34 | 28 | 2 | .824 | .933 | .875 |
+
+[Prompt and baseline counts](analysis/outputs/08_stratified/screen.csv) · [Local classifier on the human test](analysis/outputs/08_stratified/deployment/primary_human.csv) · [Paired uncertainty estimates](analysis/outputs/11_extension/test_uncertainty.json)
+
+The local classifier averages two logistic regression scores, one using TF–IDF and one using a frozen BGE representation. Both include review length. Its 20 highest-ranked human test reviews were all actionable, yet those reviews accounted for 65.6% of the words. An opening quota and a reading budget measure different costs.
+
+## Follow the analysis
+
+| Step | What to inspect |
+| --- | --- |
+| Prepare the corpus | [Cleaning report](data/cleaning-report.json) and [cleaning code](scripts/clean.py). Of 119,183 records, 118,863 had eligible text. |
+| Reconcile and stratify | [Human reference](analysis/outputs/08_stratified/reference.csv), [rater agreement](analysis/outputs/08_stratified/reference_summary.csv) and [split code](analysis/src/human_data.py). |
+| Optimize the prompt | [Candidates](analysis/outputs/11_extension/candidates.csv) and [retained trajectory](analysis/outputs/11_extension/trajectory.csv). Strict development improvement determined retention. Validation F1 determined selection. |
+| Label the other reviews | [Run summary](analysis/outputs/10_corpus/summary.json). The selected prompt flagged 42,638 of 118,563 reviews. We kept both classes at every confidence level. |
+| Compare representations and classifiers | [Human evaluation](analysis/outputs/08_stratified/metrics.csv), [length effects](analysis/outputs/08_stratified/length_deltas.csv), [short reviews](analysis/outputs/08_stratified/short/) and [confidence-filtered training](analysis/outputs/08_stratified/deployment/confidence_training.csv). |
+| Evaluate over time | [Period results](analysis/outputs/08_stratified/period_summary.csv) and [validation winners](analysis/outputs/08_stratified/period_selected.csv). These measure agreement with automated labels. |
+| Examine the review queue | [Reading budgets](analysis/outputs/08_stratified/queues.csv), [release windows](analysis/outputs/08_stratified/deployment/topic_counts.csv), [topics](analysis/outputs/08_stratified/topics.csv) and [stability](analysis/outputs/08_stratified/topic_stability.csv). |
+
+The 300 human judgments cover one game. The prompt search was extended after an initial evaluation, and the paired interval for the change from the codebook includes zero. The results support an exploratory case study. A topic can combine several issues, and word counts only approximate reading effort.
+
+## Repository layout
+
+Use [analysis/](analysis/) for the current experiment and [the reproduction guide](analysis/README.md) for dependencies, commands and output definitions. The project uses the cleaned corpus and annotation records already in this checkout.
+
+The [collection notes](METHODS.md), [annotation returns](studies/), [earlier prompt experiment](runs/experiment-4/) and [V8 archive](runs/corpus-m2-v8/) preserve the original data collection and earlier evaluations. The old V8 labels and scores belong to a separate experiment. Use the current [r5a labels](analysis/outputs/10_corpus/labels.csv) for supervised training.

@@ -1,0 +1,5 @@
+{
+  "round": 10,
+  "stale_rounds": 2,
+  "reason": "patience"
+}

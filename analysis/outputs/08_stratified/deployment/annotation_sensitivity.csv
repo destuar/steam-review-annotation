@@ -1,0 +1,5 @@
+model,group,n,useful,tp,fp,fn,tn,f1
+selected,all,100,30,29,3,1,67,0.9354838709677419
+selected,omit_earlier_unanimous,50,20,19,3,1,27,0.9047619047619048
+codebook,all,100,30,30,7,0,63,0.8955223880597015
+codebook,omit_earlier_unanimous,50,20,20,6,0,24,0.8695652173913043

@@ -1,0 +1,73 @@
+{
+  "study": "retained-m2-r5a",
+  "prompt_path": "outputs/09_search/r5a/prompt.txt",
+  "prompt_sha256": "9304300fe827ec5c098ef0d574c12fc53967bee0bc5a3719aeb44d0268cf708c",
+  "request": {
+    "model": "gpt-6.2-sol",
+    "reasoning": {
+      "effort": "low"
+    },
+    "max_output_tokens": 1024,
+    "store": false,
+    "tools": [],
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "actionability_m2",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            },
+            "confidence": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ],
+              "description": "Confidence in the chosen label. 0 means no confidence at all and 20 means absolute certainty. Use the same scale for either label."
+            }
+          },
+          "required": [
+            "label",
+            "confidence"
+          ]
+        }
+      }
+    }
+  },
+  "frame_sha256": "748357dd3db645030c4d2347fae95a363b2585a35a509729761a73395c3d7683",
+  "excluded_human_reviews": 300,
+  "folds_sha256": "4249751901c8c2a46cbfe0da3c37d6443f1b8d7539c08373309fa310e6b60b61",
+  "target": 118563,
+  "cap_usd": 197.8,
+  "method": "Batch API, one sanitized review per request, no human labels",
+  "pilot": 100,
+  "order": "SHA-256 of retained-corpus| followed by review ID"
+}

@@ -1,0 +1,12 @@
+{
+  "config_sha256": "4f6c3dc5f5b7f82b61da0eedee9653028a0f448dd34e5d4bdf7477a9f8240b1e",
+  "labels_sha256": "62bb4d962fc9f7c5bd43083055a79d4532bbdf1689585b2df41d273c93985107",
+  "target": 118563,
+  "valid": 118563,
+  "distinct_responses": 118563,
+  "useful": 42638,
+  "estimated_usd": 104.1783782,
+  "upper_usd": 104.1783782,
+  "cap_usd": 197.8,
+  "completed_batches": 462
+}

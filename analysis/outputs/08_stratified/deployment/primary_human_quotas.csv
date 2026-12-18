@@ -1,0 +1,11 @@
+model,read,hits,words
+deployed,5,5,2665
+longest,5,5,4019
+deployed,10,10,4297
+longest,10,8,5266
+deployed,20,20,6043
+longest,20,15,6671
+deployed,30,25,6817
+longest,30,21,7510
+deployed,40,30,7631
+longest,40,23,8096

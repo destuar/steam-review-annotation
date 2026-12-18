@@ -9,3 +9,21 @@ __pycache__/
 *-progress.json
 research-*.zip
 study-*-rev*.json
+
+# Reusable features, paid-run journals, local plots and writing files
+/analysis/figures/
+/analysis/artifacts/
+/analysis/data/
+/analysis/.venv*/
+/analysis/**/*.npz
+/analysis/**/*.npy
+/analysis/**/*.safetensors
+/analysis/**/*.sqlite*
+/analysis/**/*.log
+/analysis/**/*.pending
+/analysis/**/*.zip
+/analysis/**/*.pdf
+/analysis/**/*.docx
+/analysis/**/*.tex
+paper/
+manuscript/

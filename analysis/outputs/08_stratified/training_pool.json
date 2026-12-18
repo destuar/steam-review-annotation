@@ -1,0 +1,17 @@
+{
+  "incoming": 118563,
+  "matched_text": 960,
+  "train": 117603,
+  "positive": 42638,
+  "unique_text": 108314,
+  "all_words": 11375593,
+  "selected_words": 9022901,
+  "selected": 42638,
+  "recommended_selected": 14935,
+  "at_max": 95451,
+  "below_15": 17,
+  "min_confidence": 13,
+  "zero_words": 732,
+  "gpu_cos_min": 0.9999940991401672,
+  "gpu_cos_mean": 0.9999988079071045
+}

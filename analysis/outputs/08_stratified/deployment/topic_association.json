@@ -1,0 +1,10 @@
+{
+  "n": 3737,
+  "chi_squared": 179.17317368782668,
+  "df": 36,
+  "p": 6.608982263580148e-21,
+  "cramers_v": 0.12641957236321708,
+  "expected_min": 1.742039068771742,
+  "small_cells": 4,
+  "caution": "Conditional descriptive association. Unequal windows, repeated phrases and estimated cluster membership."
+}

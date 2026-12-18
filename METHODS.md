@@ -1,4 +1,6 @@
-# Corpus preparation and sampling
+# Corpus preparation and original sampling
+
+These records document how the 300 reviews were collected and the earlier V8 evaluation. The [current study](analysis/README.md) pools the reconciled decisions and assigns new roles by stratification. Use the [current reference](analysis/outputs/08_stratified/reference.csv) for model evaluation.
 
 ## Review frame
 

@@ -1,0 +1,5 @@
+# Separate Python 3.10 environment for the two frozen BGE encoders.
+numpy==1.26.4
+torch==2.7.0
+transformers==4.51.3
+spacy==3.8.2

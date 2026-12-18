@@ -1,0 +1,33 @@
+{
+  "summary": {
+    "round": 8,
+    "incumbent": "r8a",
+    "accepted": true,
+    "development": 0.9090909090909091,
+    "validation": 0.8823529411764706
+  },
+  "candidates": [
+    {
+      "round": 8,
+      "parent": "r6a",
+      "name": "r8a",
+      "words": 107,
+      "accepted": true,
+      "tp": 30,
+      "fp": 5,
+      "fn": 1,
+      "f1": 0.9090909090909091
+    },
+    {
+      "round": 8,
+      "parent": "r6a",
+      "name": "r8b",
+      "words": 101,
+      "accepted": false,
+      "tp": 31,
+      "fp": 13,
+      "fn": 0,
+      "f1": 0.8266666666666667
+    }
+  ]
+}
